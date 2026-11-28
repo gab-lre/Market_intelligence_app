@@ -11,6 +11,8 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 
 À chaque phase, des captures Playwright (1440×900) ont été comparées pixel par pixel. Le dossier `screenshots/` est ignoré par git et Playwright est installé en devDependency pour ça.
 
+**MVP Guichet-Emplois, étape 1** : fondation du pipeline Python dans `pipeline/` (`.venv`, DuckDB, pytest), script `explore.py` qui lit un fichier mensuel en TSV UTF-16, et premier test. Voir `docs/projet.md`.
+
 ## Décisions
 
 - **Rendu à chaque requête** : `export const dynamic = "force-dynamic"` dans `src/app/layout.tsx`. Sans ça, le build figeait le dashboard et ses chiffres ne suivaient pas les données.

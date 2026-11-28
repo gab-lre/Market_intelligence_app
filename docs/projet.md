@@ -1,0 +1,69 @@
+# Projet : MVP Guichet-Emplois
+
+Référence pour Claude Code. Mis à jour le 2026-11-28. Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
+
+## But
+
+Montrer pour quelles tâches automatisables les employeurs canadiens embauchent encore, et comment ce besoin évolue, à partir des offres du Guichet-Emplois (données ouvertes, Licence du gouvernement ouvert – Canada). La vitrine est en lecture seule. Le code doit rester simple et lisible : Gabriel est débutant et doit pouvoir expliquer chaque étape.
+
+## Architecture (hybride)
+
+1. `pipeline/download.py` (Mac) : liste les fichiers via l'API CKAN (`package_show`, id `ea639e28-c0fc-48bf-b5dd-b8899bd43072`) et télécharge ceux qui manquent dans `data/raw/`. Ne jamais deviner les URL : les noms de fichiers sont irréguliers.
+2. Conversion d'un mois : UTF-8, 18 colonnes utiles, format compressé (environ 2 Mo par mois).
+3. DuckDB local : toutes les offres. Recharger un mois remplace ce mois en entier (idempotent).
+4. SQL dans DuckDB : agrégats mois × CNP × province, puis les scores.
+5. Supabase : seulement les résultats (métiers et scores, comptes mensuels, exemples d'intitulés, historique des chargements).
+6. Frontend : `src/lib/data/index.ts` lit Supabase, avec les mêmes signatures qu'aujourd'hui.
+
+`data/` et `*.duckdb` ne sont jamais commités. Développer sur 3 mois, puis lancer tout l'historique une fois les tests au vert.
+
+## Les données
+
+- 88 fichiers mensuels, de janvier 2023 à octobre 2026, en FR et en EN. Ce sont **les mêmes offres** dans les deux langues : on ne charge **que l'anglais**.
+- Format : **tabulations, en UTF-16**, malgré l'extension `.csv`. Une valeur manquante s'écrit `NA` (parfois `*No data`). Il y a 64 colonnes en 2023 et 65 depuis 2026 (ajout de `Official Language`).
+- Un fichier = les offres **publiées pour la première fois ce mois-là**. `WIC Job Location Snapshot ID` est unique, et aucun identifiant ne se répète d'un mois à l'autre.
+- Volumes : de 50 000 à 110 000 offres par mois, soit de 2,5 à 3,5 millions au total.
+- Colonnes utiles : `WIC Job Location Snapshot ID`, `Job Title`, `Original Job Title` (vide à 56 %), `NOC21 Code` (vide à moins de 3 %), `First Posting Date`, `Vacancy Count`, `NAICS`, `External Indicator`, `Province/Territory`, `City`, `Economic  Region` (avec 2 espaces), `Employment Type`, `Employment Term Telework`, `Salary Per`, `Salary Minimum`, `Salary Maximum`.
+- `NAICS` est présent pour 100 % des offres directes (`External Indicator` = 0) et absent pour 100 % des offres des sites partenaires (= 1, de 57 à 70 % du total). Le filtre par secteur ne porte donc que sur les offres directes. On n'invente jamais un secteur.
+- Il n'y a ni employeur, ni taille d'entreprise, ni description de poste. On parle « d'employeurs canadiens », jamais de « PME ».
+- **Republications** : environ 11 % des offres ont le même contenu (intitulé, CNP, ville, salaire) qu'une offre des 60 jours précédents. On les **marque** sans les supprimer, et on calcule les scores avec et sans elles.
+
+## Les scores (par code CNP, de 0 à 100 en rang centile)
+
+- **Demande** : la part des offres du Canada que représente ce métier sur les 12 derniers mois.
+- **Dynamique** : la part sur les 3 derniers mois, comparée aux mêmes 3 mois de l'année précédente. Cela neutralise la saisonnalité et la taille du métier.
+- **Tension** : l'évolution sur un an du salaire horaire médian proposé.
+- **Automatisabilité** : un indice de tâches routinières tiré des activités de travail d'OaSIS, recoupé avec l'étude de Statistique Canada sur l'exposition à l'IA.
+- **Score général** : la moyenne pondérée des 4 (poids affichés sur la page Méthode).
+- Garde-fous : un seuil minimal de volume et un test de sensibilité aux poids. Pas de « Saturation » ni de « Gap outil » (ils ne sont pas mesurables).
+
+On traite les 497 codes CNP. Seuls les codes au-dessus d'un seuil d'automatisabilité vont dans la vitrine, après relecture par Gabriel. Les autres servent de groupe témoin.
+
+## Comment conclure
+
+On compare à un groupe témoin, on teste un effet de dose et on vérifie la robustesse. On écrit « associé à », jamais « causé par ». Les limites à afficher :
+- aucune période avant ChatGPT ;
+- un biais lié aux travailleurs étrangers temporaires (règles modifiées en 2024) ;
+- aucune mesure de la taille des entreprises.
+
+## Frontend
+
+Rien n'est supprimé. Les pages Rapports, Profil, Mes Documents et Aide, et les fenêtres de collecte et de rapport, sont masquées par un *feature flag*, puis rebranchées après le MVP. Une opportunité devient un métier ou une famille de tâches. La fiche réutilise ses 4 cases de score. La page Sources affiche l'historique des chargements. La page Méthode est à créer.
+
+## Les étapes (1 étape = 1 branche = 1 PR de moins de 400 lignes)
+
+0. ✅ Explorer les données.
+1. Fondation du pipeline et `explore.py` (Gabriel).
+2. Collecte (Gabriel).
+3. DuckDB et dédoublonnage, avec des tests (Gabriel pour le SQL).
+4. Référentiels CNP et OaSIS, et indice d'automatisabilité.
+5. Les 4 scores, le score général et le test de sensibilité (Gabriel pour le SQL).
+6. 🔴 Schéma Supabase : présenter le plan avant de coder.
+7. CI : lint, build et pytest.
+8. Couche de données Supabase et feature flag.
+9. Liste et fiche.
+10. Pages Sources et Méthode.
+11. Familles de tâches et conclusions (gabarit, sans IA).
+12. 🔴 IA pour les intitulés ambigus : probablement inutile.
+13. 🔴 Mise en ligne sur Vercel (Gabriel).
+14. README, CV, LinkedIn.

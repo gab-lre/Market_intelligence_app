@@ -27,3 +27,15 @@ Interdits dans `src/app` et `src/components` : `fetch`, client Supabase, import 
 - Fichiers courts : au-delà de ~300 lignes, découper en sous-composants.
 - Ne jamais lire, afficher ni commiter `.env*`.
 - Commits en français, un par étape. Ne jamais pousser ni merger.
+
+## Projet en cours : MVP Guichet-Emplois
+
+Avant toute tâche sur `pipeline/` ou sur les données, lis `docs/projet.md` (but, architecture, données, scores, étapes). Ne le lis pas pour une tâche purement visuelle.
+
+## Pipeline (Python)
+
+- Python + DuckDB dans `pipeline/`, tests avec `pytest`. Aucune autre bibliothèque sans accord.
+- Commandes : `source .venv/bin/activate`, `pytest pipeline`.
+- Les fichiers du Guichet-Emplois sont des **TSV en UTF-16** : `read_csv(f, delim='\t', encoding='utf-16', all_varchar=true)`. On charge seulement l'anglais.
+- `data/` et `*.duckdb` ne sont jamais commités.
+- Recharger un mois remplace ce mois en entier : aucun mois ni aucune offre n'est compté deux fois.
