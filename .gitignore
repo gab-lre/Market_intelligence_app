@@ -42,3 +42,10 @@ next-env.d.ts
 
 # captures visuelles
 /screenshots/
+
+# pipeline Python
+.venv/
+__pycache__/
+.pytest_cache/
+data/
+*.duckdb
