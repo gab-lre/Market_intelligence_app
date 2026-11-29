@@ -1,12 +1,9 @@
-"""Tests de pipeline/explore.py."""
+"""Tests de pipeline/explore.py.
 
-import sys
-from pathlib import Path
+pytest.ini (à la racine) rend le dossier pipeline/ importable.
+"""
 
-# Rend le dossier pipeline/ importable depuis les tests
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
-from explore import load_file  # noqa: E402
+from explore import load_file
 
 
 def test_load_file_reads_utf16_tsv(tmp_path):

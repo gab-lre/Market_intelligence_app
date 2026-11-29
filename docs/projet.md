@@ -19,12 +19,14 @@ Montrer pour quelles tâches automatisables les employeurs canadiens embauchent 
 
 ## Les données
 
-- 88 fichiers mensuels, de janvier 2023 à octobre 2026, en FR et en EN. Ce sont **les mêmes offres** dans les deux langues : on ne charge **que l'anglais**.
+- 46 mois, de janvier 2023 à octobre 2026, soit 92 ressources dans l'API (EN et FR ; le fichier FR d'avril 2026 n'a pas d'URL). Ce sont **les mêmes offres** dans les deux langues : on ne charge **que l'anglais**.
 - Format : **tabulations, en UTF-16**, malgré l'extension `.csv`. Une valeur manquante s'écrit `NA` (parfois `*No data`). Il y a 64 colonnes en 2023 et 65 depuis 2026 (ajout de `Official Language`).
+- **Exception, juin à septembre 2024** : de vrais CSV (virgules), 63 colonnes, **sans** `WIC Job Location Snapshot ID`. Encodage : UTF-8 en juin et septembre, **Windows-1252** en juillet et août. Le chargement doit détecter le format de chaque mois, et le dédoublonnage ne peut pas s'appuyer sur l'identifiant pour ces 4 mois.
 - Un fichier = les offres **publiées pour la première fois ce mois-là**. `WIC Job Location Snapshot ID` est unique, et aucun identifiant ne se répète d'un mois à l'autre.
 - Volumes : de 50 000 à 110 000 offres par mois, soit de 2,5 à 3,5 millions au total.
 - Colonnes utiles : `WIC Job Location Snapshot ID`, `Job Title`, `Original Job Title` (vide à 56 %), `NOC21 Code` (vide à moins de 3 %), `First Posting Date`, `Vacancy Count`, `NAICS`, `External Indicator`, `Province/Territory`, `City`, `Economic  Region` (avec 2 espaces), `Employment Type`, `Employment Term Telework`, `Salary Per`, `Salary Minimum`, `Salary Maximum`.
 - `NAICS` est présent pour 100 % des offres directes (`External Indicator` = 0) et absent pour 100 % des offres des sites partenaires (= 1, de 57 à 70 % du total). Le filtre par secteur ne porte donc que sur les offres directes. On n'invente jamais un secteur.
+- `Salary Minimum` et `Salary Maximum` mélangent les unités (heure, année, mois, semaine, jour) : il faut toujours les convertir en taux horaire avec `Salary Per` avant de comparer ou de calculer une médiane.
 - Il n'y a ni employeur, ni taille d'entreprise, ni description de poste. On parle « d'employeurs canadiens », jamais de « PME ».
 - **Republications** : environ 11 % des offres ont le même contenu (intitulé, CNP, ville, salaire) qu'une offre des 60 jours précédents. On les **marque** sans les supprimer, et on calcule les scores avec et sans elles.
 
@@ -53,8 +55,8 @@ Rien n'est supprimé. Les pages Rapports, Profil, Mes Documents et Aide, et les 
 ## Les étapes (1 étape = 1 branche = 1 PR de moins de 400 lignes)
 
 0. ✅ Explorer les données.
-1. Fondation du pipeline et `explore.py` (Gabriel).
-2. Collecte (Gabriel).
+1. ✅ Fondation du pipeline et `explore.py` (Gabriel).
+2. ✅ Collecte (Gabriel).
 3. DuckDB et dédoublonnage, avec des tests (Gabriel pour le SQL).
 4. Référentiels CNP et OaSIS, et indice d'automatisabilité.
 5. Les 4 scores, le score général et le test de sensibilité (Gabriel pour le SQL).

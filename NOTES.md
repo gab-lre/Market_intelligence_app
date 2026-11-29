@@ -13,6 +13,8 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 
 **MVP Guichet-Emplois, étape 1** : fondation du pipeline Python dans `pipeline/` (`.venv`, DuckDB, pytest), script `explore.py` qui lit un fichier mensuel en TSV UTF-16, et premier test. Voir `docs/projet.md`.
 
+**MVP Guichet-Emplois, étape 2** : collecte automatique avec `pipeline/download.py` (API CKAN, anglais seulement, vérification de l'en-tête UTF-16, journal `data/raw/manifest.csv`) et tests sans réseau. Les 46 mois sont collectés ; juin à septembre 2024 ont un autre format, à gérer à l'étape 3.
+
 ## Décisions
 
 - **Rendu à chaque requête** : `export const dynamic = "force-dynamic"` dans `src/app/layout.tsx`. Sans ça, le build figeait le dashboard et ses chiffres ne suivaient pas les données.
