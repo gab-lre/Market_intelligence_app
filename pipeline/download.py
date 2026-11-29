@@ -134,19 +134,30 @@ def download_month(month, url, force=False):
         raise ValueError("en-tête inattendu (ni UTF-16, ni CSV du Guichet-Emplois)")
 
     part.replace(target)
-    append_to_manifest(month, url, target.stat().st_size, sha256.hexdigest())
+    record_in_manifest(month, url, target.stat().st_size, sha256.hexdigest())
     return "téléchargé"
 
 
-def append_to_manifest(month, url, size_bytes, sha256):
-    """Ajoute une ligne au journal des téléchargements (data/raw/manifest.csv)."""
-    is_new = not MANIFEST_PATH.exists()
-    with open(MANIFEST_PATH, "a", newline="", encoding="utf-8") as file:
-        writer = csv.writer(file)
-        if is_new:
-            writer.writerow(MANIFEST_COLUMNS)
-        downloaded_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        writer.writerow([month, url, size_bytes, sha256, downloaded_at])
+def record_in_manifest(month, url, size_bytes, sha256, manifest_path=MANIFEST_PATH):
+    """Écrit la ligne du mois dans le journal des téléchargements.
+
+    Une seule ligne par mois : si le mois est déjà présent (retéléchargement
+    avec --force), son ancienne ligne est remplacée.
+    """
+    rows = []
+    if manifest_path.exists():
+        with open(manifest_path, newline="", encoding="utf-8") as file:
+            rows = [row for row in csv.DictReader(file) if row["month"] != month]
+    downloaded_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    rows.append({
+        "month": month, "url": url, "size_bytes": size_bytes,
+        "sha256": sha256, "downloaded_at": downloaded_at,
+    })
+    rows.sort(key=lambda row: row["month"], reverse=True)  # du plus récent au plus ancien
+    with open(manifest_path, "w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=MANIFEST_COLUMNS)
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 def main():

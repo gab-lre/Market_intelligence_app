@@ -15,6 +15,8 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 
 **MVP Guichet-Emplois, étape 2** : collecte automatique avec `pipeline/download.py` (API CKAN, anglais seulement, vérification de l'en-tête UTF-16, journal `data/raw/manifest.csv`) et tests sans réseau. Les 46 mois sont collectés ; juin à septembre 2024 ont un autre format, à gérer à l'étape 3.
 
+**MVP Guichet-Emplois, étape 3** : chargement des 46 mois dans DuckDB avec `pipeline/load.py` (3 formats, un mois par transaction, contrôles avec ROLLBACK) et marquage des republications (vue `postings_flagged`). Chiffres clés : 3 895 879 offres, dont 31,8 % de republications (60 jours, même clé de contenu).
+
 ## Décisions
 
 - **Rendu à chaque requête** : `export const dynamic = "force-dynamic"` dans `src/app/layout.tsx`. Sans ça, le build figeait le dashboard et ses chiffres ne suivaient pas les données.

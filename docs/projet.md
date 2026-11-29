@@ -1,6 +1,6 @@
 # Projet : MVP Guichet-Emplois
 
-Référence pour Claude Code. Mis à jour le 2026-11-28. Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
+Référence pour Claude Code. Mis à jour le 2026-11-29. Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
 
 ## But
 
@@ -10,7 +10,7 @@ Montrer pour quelles tâches automatisables les employeurs canadiens embauchent 
 
 1. `pipeline/download.py` (Mac) : liste les fichiers via l'API CKAN (`package_show`, id `ea639e28-c0fc-48bf-b5dd-b8899bd43072`) et télécharge ceux qui manquent dans `data/raw/`. Ne jamais deviner les URL : les noms de fichiers sont irréguliers.
 2. Conversion d'un mois : UTF-8, 18 colonnes utiles, format compressé (environ 2 Mo par mois).
-3. DuckDB local : toutes les offres. Recharger un mois remplace ce mois en entier (idempotent).
+3. DuckDB local : toutes les offres. Recharger un mois remplace ce mois en entier (idempotent). La base `data/market.duckdb` est recréable à tout moment : `schema.sql` utilise `IF NOT EXISTS` et ne modifie jamais une table existante. Pour changer le schéma, on supprime `data/market.duckdb` et on relance `python pipeline/load.py`.
 4. SQL dans DuckDB : agrégats mois × CNP × province, puis les scores.
 5. Supabase : seulement les résultats (métiers et scores, comptes mensuels, exemples d'intitulés, historique des chargements).
 6. Frontend : `src/lib/data/index.ts` lit Supabase, avec les mêmes signatures qu'aujourd'hui.
@@ -28,7 +28,24 @@ Montrer pour quelles tâches automatisables les employeurs canadiens embauchent 
 - `NAICS` est présent pour 100 % des offres directes (`External Indicator` = 0) et absent pour 100 % des offres des sites partenaires (= 1, de 57 à 70 % du total). Le filtre par secteur ne porte donc que sur les offres directes. On n'invente jamais un secteur.
 - `Salary Minimum` et `Salary Maximum` mélangent les unités (heure, année, mois, semaine, jour) : il faut toujours les convertir en taux horaire avec `Salary Per` avant de comparer ou de calculer une médiane.
 - Il n'y a ni employeur, ni taille d'entreprise, ni description de poste. On parle « d'employeurs canadiens », jamais de « PME ».
-- **Republications** : environ 11 % des offres ont le même contenu (intitulé, CNP, ville, salaire) qu'une offre des 60 jours précédents. On les **marque** sans les supprimer, et on calcule les scores avec et sans elles.
+- **Republications** : 32 % des offres ont la même clé de contenu qu'une offre publiée de 1 à 60 jours plus tôt (règle ci-dessous, mesurée sur les 46 mois). On les **marque** sans les supprimer, et on calcule les scores avec et sans elles. L'ancien chiffre de 11 % suivait une définition plus étroite : les contenus distincts d'octobre déjà vus en septembre, sans `Salary Per` et sans les republications du même mois.
+
+## Base DuckDB (étape 3)
+
+`python pipeline/load.py` remplit `data/market.duckdb` (environ 220 Mo, 40 s pour les 46 mois). Fichiers SQL dans `pipeline/sql/` : `schema.sql`, `macros.sql`, `republications.sql`, `report.sql`.
+
+- **Table `postings`** (une ligne par offre, 3 895 879 lignes) : `month`, `posting_id` (NULL de juin à septembre 2024), `job_title`, `original_job_title`, `noc21_code` (texte), `first_posting_date` (DATE), `vacancy_count` (INTEGER), `naics`, `is_external` (BOOLEAN), `province`, `city`, `economic_region`, `employment_type`, `telework`, `salary_per`, `salary_min` et `salary_max` (DOUBLE, bruts : la conversion en taux horaire se fait à l'étape 5), `content_key`, `source_format`. Les « NA » et « *No data » deviennent NULL.
+- **Table `load_runs`** : un chargement réussi par ligne (mois, date, lignes, format, durée).
+- **Chargement d'un mois** : format détecté (`tsv_utf16`, `csv_utf8` ou `csv_cp1252`, ce dernier converti en UTF-8 par Python), puis, dans une transaction, suppression du mois et insertion. Le mois est annulé (ROLLBACK) si l'un de ces contrôles échoue : date illisible (formats `%Y/%m/%d` et `%Y-%m-%d` seulement), date hors du mois du fichier, échec de `TRY_CAST` sur `vacancy_count`, `salary_min` ou `salary_max`, `External Indicator` différent de 0 et 1, `posting_id` en double dans le mois, ou nombre de lignes insérées différent du nombre de lignes du fichier.
+- **Clé de contenu** : md5 de `job_title`, `original_job_title`, `noc21_code`, `city`, `province`, `salary_min`, `salary_max` et `salary_per`, après normalisation (minuscules, accents retirés, espaces réduits). Macro `content_key` dans `macros.sql`.
+- **Règle des republications** (vue `postings_flagged`) : `is_republication` est vrai si une offre au même `content_key` a une `first_posting_date` de 1 à 60 jours plus tôt (fonction de fenêtre). `previous_posting_date` donne la date de cette offre. Une offre identique publiée le même jour est un **doublon exact** : elle n'est pas marquée, et elle est comptée à part dans le rapport. Janvier 2023, le premier mois, est sous-estimé (15 %), puisqu'il n'a pas de mois précédent.
+- **Points connus** :
+  - Environ 30 intitulés par mois (0,03 %) ont des accents abîmés dès la source (« QuÃ©bÃ©cois »), surtout dans `original_job_title`. On les laisse tels quels.
+  - De juin à septembre 2024 (les CSV), il y a 2 fois moins de doublons exacts que les mois voisins (environ 3 300 contre 6 500), pour un volume comparable.
+- **À prendre en compte à l'étape 5** (avant de calculer les scores) :
+  1. **Octobre 2024, une anomalie de flux** : 46 400 offres « English editor » (CNP 51110), publiées le même jour (17 octobre) par un même site partenaire. Elles expliquent le pic du mois (151 826 offres contre environ 105 000 pour ses voisins) et ses 53 080 doublons exacts. Il faut les traiter comme une anomalie de flux, pas comme une vraie demande.
+  2. **Le volume est divisé par 2 à partir de 2025** (de 100 000 à 110 000 offres par mois en 2023-2024, à 40 000 à 60 000 en 2025-2026). On compare donc des **parts** (la part des offres d'un métier), jamais des volumes bruts.
+  3. **`original_job_title` est vide pour 100 % des offres directes** (il n'est rempli que pour les sites partenaires). L'empreinte de contenu est donc grossière partout : ces offres ont 37 % de republications, contre 27 % pour les offres des sites partenaires qui ont un `original_job_title`.
 
 ## Les scores (par code CNP, de 0 à 100 en rang centile)
 
@@ -57,7 +74,7 @@ Rien n'est supprimé. Les pages Rapports, Profil, Mes Documents et Aide, et les 
 0. ✅ Explorer les données.
 1. ✅ Fondation du pipeline et `explore.py` (Gabriel).
 2. ✅ Collecte (Gabriel).
-3. DuckDB et dédoublonnage, avec des tests (Gabriel pour le SQL).
+3. ✅ DuckDB et dédoublonnage, avec des tests (Gabriel pour le SQL).
 4. Référentiels CNP et OaSIS, et indice d'automatisabilité.
 5. Les 4 scores, le score général et le test de sensibilité (Gabriel pour le SQL).
 6. 🔴 Schéma Supabase : présenter le plan avant de coder.
