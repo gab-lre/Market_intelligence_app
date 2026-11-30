@@ -17,6 +17,8 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 
 **MVP Guichet-Emplois, étape 3** : chargement des 46 mois dans DuckDB avec `pipeline/load.py` (3 formats, un mois par transaction, contrôles avec ROLLBACK) et marquage des republications (vue `postings_flagged`). Chiffres clés : 3 895 879 offres, dont 31,8 % de republications (60 jours, même clé de contenu).
 
+**MVP Guichet-Emplois, étape 4** : indice d'automatisabilité des 516 codes CNP à partir d'OaSIS 2025 (`pipeline/reference.py`, `pipeline/automation.py`, `pipeline/sql/automation_index.sql`). Il couvre 99,18 % des offres et reste stable si on change les poids (Spearman de 0,965), mais il dépend du choix d'exclure le manuel. Le seuil de la vitrine sera fixé à l'étape 5.
+
 ## Décisions
 
 - **Rendu à chaque requête** : `export const dynamic = "force-dynamic"` dans `src/app/layout.tsx`. Sans ça, le build figeait le dashboard et ses chiffres ne suivaient pas les données.

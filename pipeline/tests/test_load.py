@@ -151,6 +151,8 @@ def test_republication_window(tmp_path, con):
     (make_row(First_Posting_Date="05.01.2024"), "unparsed_dates"),
     (make_row(Salary_Minimum="1,200"), "bad_salary_min"),
     (make_row(Vacancy_Count="two"), "bad_vacancy_count"),
+    (make_row(External_Indicator="NA"), "bad_is_external"),  # vide → NULL
+    (make_row(External_Indicator="2"), "bad_is_external"),
     (make_row(id="1"), "duplicate_posting_ids"),
 ])
 def test_failed_check_rolls_back(tmp_path, con, bad_row, check):
