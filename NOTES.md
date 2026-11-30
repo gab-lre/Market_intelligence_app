@@ -23,6 +23,8 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 
 **MVP Guichet-Emplois, étape 6** : les résultats sont publiés dans Supabase (12 tables `mi_`, 28 114 lignes, environ 5 Mo) avec `pipeline/publish.py`, en une transaction idempotente ; la RLS laisse la clé anon lire, jamais écrire. Les 3,9 millions d'offres restent sur le Mac.
 
+**MVP Guichet-Emplois, étape 7** : CI GitHub Actions (`.github/workflows/ci.yml`) : lint sans avertissement, build et pytest à chaque PR vers `main`, en 2 jobs parallèles, sans aucun secret.
+
 ## Décisions
 
 - **Rendu à chaque requête** : `export const dynamic = "force-dynamic"` dans `src/app/layout.tsx`. Sans ça, le build figeait le dashboard et ses chiffres ne suivaient pas les données.

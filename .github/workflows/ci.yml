@@ -1,0 +1,52 @@
+# CI (intégration continue) : à chaque PR vers main et à chaque push sur main,
+# GitHub réinstalle le projet sur une machine neuve et lance les vérifications.
+# Une PR qui casse le lint, le build ou un test devient rouge avant la fusion.
+# Aucun secret : les tests n'ouvrent aucune connexion et le build utilise les données factices.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Le robot ne fait que lire le code (principe du moindre privilège).
+permissions:
+  contents: read
+
+# Un nouveau push sur la même branche annule le passage précédent, devenu inutile.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Job 1 : l'app Next.js
+  app:
+    name: App (lint et build)
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: 1          # pas de statistiques envoyées à Vercel
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1 # Playwright sert aux captures locales, pas à la CI
+    steps:
+      - uses: actions/checkout@v4         # récupère le code de la PR
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24                # même version que le Mac
+          cache: npm                      # garde les paquets d'un passage à l'autre
+      - run: npm ci                       # installe exactement les versions de package-lock.json
+      - run: npm run lint -- --max-warnings=0  # un avertissement fait échouer, comme le veut CLAUDE.md
+      - run: npm run build
+
+  # Job 2 : le pipeline Python (en parallèle du job 1)
+  pipeline:
+    name: Pipeline (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"           # même version que le Mac
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - run: pip install -r pipeline/requirements.txt  # duckdb et pytest, versions figées
+      - run: pytest                       # pytest.ini indique où sont les tests (sans réseau, sans data/)
