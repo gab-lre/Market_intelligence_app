@@ -169,7 +169,7 @@ Rien n'est supprimé. Les pages Rapports, Profil, Mes Documents et Aide, et les 
 4. ✅ Référentiels CNP et OaSIS, et indice d'automatisabilité.
 5. ✅ Les 4 scores, le score général, le test de sensibilité et la comparaison avec le groupe témoin (Gabriel pour le SQL).
 6. ✅ Schéma Supabase et publication des résultats.
-7. CI : lint, build et pytest.
+7. ✅ CI : lint, build et pytest (`.github/workflows/ci.yml`, 2 jobs en parallèle, à chaque PR vers `main` et à chaque push sur `main` ; Node 24 et Python 3.9 comme le Mac, Python sur Ubuntu 24.04 car `ubuntu-latest` (26.04) n'a plus 3.9 ; lint avec `--max-warnings=0` ; aucun secret).
 8. Couche de données Supabase et feature flag.
 9. Liste et fiche.
 10. Pages Sources et Méthode.

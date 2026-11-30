@@ -6,6 +6,7 @@ Frontend seul de Market Intelligence, une app qui repère des opportunités B2B.
 
 Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, Recharts, lucide-react.
 Commandes : `npm run dev`, `npm run build`, `npm run lint`. Les deux dernières doivent passer sans erreur ni avertissement.
+CI : `.github/workflows/ci.yml` lance `npm run lint -- --max-warnings=0`, `npm run build` et `pytest` à chaque PR vers `main`. Elle n'a aucun secret : n'y ajoute jamais `SUPABASE_DB_URL`. Si tu changes la version de Node ou de Python, change-la aussi dans ce fichier.
 
 ## Règle d'architecture
 

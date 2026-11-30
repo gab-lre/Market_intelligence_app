@@ -23,6 +23,8 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 
 **MVP Guichet-Emplois, étape 6** : les résultats sont publiés dans Supabase (12 tables `mi_`, 28 114 lignes, environ 5 Mo) avec `pipeline/publish.py`, en une transaction idempotente ; la RLS laisse la clé anon lire, jamais écrire. Les 3,9 millions d'offres restent sur le Mac.
 
+**MVP Guichet-Emplois, étape 7** : CI GitHub Actions (`.github/workflows/ci.yml`) : lint sans avertissement, build et pytest à chaque PR vers `main`, en 2 jobs parallèles, sans aucun secret.
+
 ## Décisions
 
 - **Rendu à chaque requête** : `export const dynamic = "force-dynamic"` dans `src/app/layout.tsx`. Sans ça, le build figeait le dashboard et ses chiffres ne suivaient pas les données.
@@ -54,6 +56,8 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 - [ ] Le bouton « Générer le Rapport IA » de la fiche opportunité n'a pas d'action.
 
 ### Points techniques
+
+- [ ] Passer le Mac et la CI de Python 3.9 (plus maintenu depuis octobre 2025) à Python 3.13 : installer 3.13, recréer `.venv`, relancer `pytest`, puis mettre `python-version: "3.13"` et `runs-on: ubuntu-latest` dans `.github/workflows/ci.yml`. En attendant, le job Pipeline tourne sur Ubuntu 24.04, le dernier qui fournit 3.9. À faire avant l'étape 13.
 
 - [ ] Les classes `plugin-noscrollbar` et `animate-in` / `fade-in` / `slide-in-*` ne sont définies nulle part (`globals.css` ne fait qu'importer Tailwind) : elles n'ont aucun effet. On les a gardées pour ne pas toucher au rendu.
 - [ ] Au build, Recharts affiche un avertissement sur la taille des graphiques (« width(-1) and height(-1) ») : il est sans effet à l'écran.
