@@ -64,9 +64,9 @@ class LoadError(Exception):
 
 
 def connect(db_path=DB_PATH):
-    """Ouvre la base et crée les tables, les macros et la vue si besoin."""
+    """Ouvre la base et crée les tables, les macros et les vues si besoin."""
     con = duckdb.connect(str(db_path))
-    for name in ["schema.sql", "macros.sql", "republications.sql"]:
+    for name in ["schema.sql", "macros.sql", "republications.sql", "unique_postings.sql"]:
         con.execute((SQL_DIR / name).read_text(encoding="utf-8"))
     return con
 

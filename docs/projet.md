@@ -1,6 +1,6 @@
 # Projet : MVP Guichet-Emplois
 
-Référence pour Claude Code. Mis à jour le 2026-11-29. Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
+Référence pour Claude Code. Mis à jour le 2026-11-30. Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
 
 ## But
 
@@ -73,22 +73,57 @@ Montrer pour quelles tâches automatisables les employeurs canadiens embauchent 
   - Les codes 951xx *Labourers in processing* (centiles 82 à 91) : même profil répétitif et contraint, avec un NR très bas. Ils sont écartés par la condition d'entrée.
   - **Des ex æquo** : les notes OaSIS sont entières (de 1 à 5), donc beaucoup de codes ont les mêmes z-scores (les 6 codes 951xx ont un profil identique).
 - **Condition d'entrée dans la vitrine** : `is_information_work` = grande catégorie 1 de la CNP (« Affaires, finance et administration ») **ou** une moyenne de z(Processing Information) et z(Documenting and Recording Information) supérieure à 0 (267 codes). Une moyenne seule ne suffisait pas : les notes entières d'OaSIS écartaient de justesse les réceptionnistes (−0,23) et les employés de soutien de bureau (−0,11), soit 12 000 offres en 12 mois. On s'appuie donc sur la classification officielle plutôt que d'ajuster le seuil.
-- **Seuil de la vitrine (le seuil final sera fixé à l'étape 5)**. Les parts sont calculées sur les 12 derniers mois :
-  - option A : centile ≥ 75 et `is_information_work`, soit 88 métiers et 13,4 % des offres ;
-  - option B : centile ≥ 80, au moins 500 offres en 12 mois et `is_information_work`, soit 36 métiers et 11,3 % des offres. Le seuil de 500 offres écarte le métier n° 1 (Data entry clerks, 338 offres) : on en tiendra compte à l'étape 5.
-  - Le **groupe témoin** : les métiers sous le centile 50, de même catégorie FEER (au moins 26 métiers par FEER qui a des métiers dans la vitrine).
+- **Seuil de la vitrine (choisi par Gabriel à l'étape 5) : option C**, soit centile ≥ 75, **au moins 200 offres uniques sur 12 mois** et `is_information_work`. Cela donne 50 métiers et 14,0 % des offres uniques de 2025-11 à 2026-10, Data entry clerks compris (290 offres). Les options écartées, recalculées sur les offres uniques :
+  - option A : centile ≥ 75 et `is_information_work`, soit 88 métiers et 14,7 % des offres (13,4 % sur toutes les offres à l'étape 4) ;
+  - option B : centile ≥ 80, au moins 500 offres et `is_information_work`, soit 32 métiers et 12,1 % des offres. Elle écarte le métier n° 1 (Data entry clerks).
+  - Le minimum de 200 offres fiabilise la Dynamique d'**un** métier (environ 30 offres par trimestre). Il écarte 38 métiers de A (0,7 % des offres), dont des métiers forts à l'indice qui sortent **faute de volume** : *Health information management* (centile 99,4, 69 offres), *Court reporters, medical transcriptionists* (99,6, 58 offres) et *Computer systems developers and programmers* (97, 164 offres). Les cas discutables *Air traffic controllers* (36 offres) et *Railway traffic controllers* (7) sortent aussi.
+- **Groupes de la comparaison (étape 5)**. Elle porte sur la part d'un **groupe**, qui additionne les offres de tous ses métiers : on n'y applique **pas** le minimum de 200 offres.
+  - groupe automatisable : la règle A (centile ≥ 75 et `is_information_work`, 88 métiers) ;
+  - groupe témoin : centile < 50, de la même FEER qu'au moins un métier du groupe automatisable, sans minimum d'offres ;
+  - en contrôle, la même comparaison avec le minimum de 200 offres dans les 2 groupes. Avec ce minimum, la FEER 4 n'a que 11 témoins ;
+  - l'effet de dose (la régression métier par métier) garde le minimum de 200 offres.
 - **À recouper** : l'étude de Statistique Canada sur l'exposition des professions à l'IA (par code CNP). Ne pas la télécharger par script : www150.statcan.gc.ca bloque les clients automatiques. Gabriel la récupérera à la main.
 
-## Les scores (par code CNP, de 0 à 100 en rang centile)
+## Les scores (étape 5, par code CNP, de 0 à 100 en rang centile)
 
-- **Demande** : la part des offres du Canada que représente ce métier sur les 12 derniers mois.
-- **Dynamique** : la part sur les 3 derniers mois, comparée aux mêmes 3 mois de l'année précédente. Cela neutralise la saisonnalité et la taille du métier.
-- **Tension** : l'évolution sur un an du salaire horaire médian proposé.
-- **Automatisabilité** : un indice de tâches routinières tiré des activités de travail d'OaSIS (`occupations.automation_percentile`, voir l'étape 4), à recouper avec l'étude de Statistique Canada sur l'exposition à l'IA.
-- **Score général** : la moyenne pondérée des 4 (poids affichés sur la page Méthode).
-- Garde-fous : un seuil minimal de volume et un test de sensibilité aux poids. Pas de « Saturation » ni de « Gap outil » (ils ne sont pas mesurables).
+`python pipeline/scores.py` (après `load.py` et `automation.py`) lance `score_weights.sql`, `scores.sql`, `robustness.sql` et `control_group.sql`, puis affiche les requêtes de `scores_report.sql` (2 à 3 s). Tables : `score_weights`, `score_periods`, `occupation_metrics`, `overall_scores`, `occupation_scores` (une ligne par code et par version), `score_robustness`, `control_groups`, `control_group_shares`, `control_group_monthly`, `dose_effect`.
 
-On traite les 497 codes CNP. Seuls les codes au-dessus d'un seuil d'automatisabilité vont dans la vitrine, après relecture par Gabriel. Les autres servent de groupe témoin.
+- **Deux versions des offres**. La version principale, `unique`, est la vue `unique_postings` (`unique_postings.sql`) : on retire les republications et on ne garde qu'une offre par doublon exact (même `content_key`, même `first_posting_date`). Elle garde 61 à 73 % des offres selon l'année (2,54 millions sur 3,90). La version de contrôle, `all`, contient toutes les offres. Les « English editor » du 17 octobre 2024 passent de 46 400 à **196** offres, et non à 1 : ce sont 98 lieux × 2 intitulés d'origine, et la clé contient la ville. On les garde sans règle spéciale (99,6 % de l'anomalie est retirée, et ces offres sont hors des fenêtres de 12 mois).
+- **Les fenêtres** (`score_periods`) sont calculées à partir du mois le plus récent, jamais écrites en dur. Avec 2026-10 : 12 derniers mois = 2025-11 à 2026-10 ; 12 mois précédents = 2024-11 à 2025-10 ; 3 derniers mois = 2026-08 à 2026-10 ; mêmes 3 mois un an plus tôt = 2025-08 à 2025-10. On compare toujours des **parts** (offres du métier ÷ offres du Canada sur la même période).
+- **Le salaire horaire** (macros `hourly_wage_raw` et `hourly_wage` dans `macros.sql`). On prend le milieu de la fourchette, ou `salary_min` seul. Conversion sur 37,5 h par semaine et 1 950 h par an : Hour tel quel, Day ÷ 7,5, Week ÷ 37,5, Bi-weekly ÷ 75, Month × 12 ÷ 1 950, Year ÷ 1 950. Une unité absente donne NULL : les 1 379 montants sans unité sont écartés, et 30,7 % des offres n'ont pas de salaire. Les valeurs hors de **15 à 200 $/h** deviennent NULL, soit 2,0 % des salaires de l'historique, et 1,03 % puis 1,02 % sur les 2 fenêtres de 12 mois (des parts comparables). Points connus :
+  - beaucoup de taux horaires sont étiquetés « Week » (47 % de cette unité sous 15 $/h) ou « Bi-weekly » (42 %), par exemple « 20 par semaine » : la borne basse les écarte, **sans correction** ;
+  - la borne écarte aussi environ 13 000 vrais salaires de 2023 (salaire minimum à 14 $ en Saskatchewan jusqu'en octobre 2023) et les salaires au pourboire (par exemple 12,90 $ au Québec). C'est sans effet sur la Tension, qui ne compare que 2024-11 à 2026-10.
+- **Demande** : la part des offres du Canada sur les 12 derniers mois.
+- **Dynamique** : `dynamic_ratio` = part sur les 3 derniers mois ÷ part sur les mêmes 3 mois un an plus tôt. Il est NULL sous 30 offres sur l'une des 2 périodes. Comparer les mêmes mois neutralise la saisonnalité.
+- **Tension** : la variation du salaire horaire médian, **calculée par unité de `salary_per`** (l'heure avec l'heure, l'année avec l'année), puis moyennée avec comme poids le nombre de salaires de la période précédente. Seules comptent les unités avec au moins 30 salaires dans chacune des 2 périodes. Une médiane globale mélangeait les unités : *Financial advisors* passait à +17,0 % (au lieu de +7,6 % par unité) parce que les offres « à l'heure », mieux payées, avaient doublé, et *Software developers* à +13,3 % (au lieu de +4,4 %) à cause d'un lot de 293 offres « au mois ». `wage_median_12m` (la médiane globale) reste affichée.
+- **Automatisabilité** : le rang centile de `automation_index` (étape 4), classé comme les 3 autres. L'écart avec `automation_percentile` (le centile parmi les 516 codes, qui sert au seuil de la vitrine) va de −1,7 à +0,9 point dans la vitrine.
+- **Rang centile** : `percent_rank() × 100`, par version, parmi les seuls métiers notés (au moins 200 offres uniques en 12 mois : 296 métiers en `unique`, 313 en `all`). Il met des unités différentes (une part, un ratio, des %) sur la même échelle de 0 à 100, et un métier extrême ne reçoit que 100.
+- **Score général** : la moyenne pondérée des 4 scores, avec les poids de la table `score_weights` (macro `weighted_score`). **Il n'est calculé que si les 4 scores existent**. Sinon, `overall_score` est NULL : le métier est « non classé » et `unranked_reason` en donne la raison. Un score absent ne fait jamais monter un métier. Dans la vitrine, 2 métiers sont non classés, faute de Dynamique : *Survey interviewers and statistical clerks* (14110) et *Customer services representatives – financial* (64400).
+- **Les poids** (choisis par Gabriel) : 25 % chacun (`equal`, le jeu principal). Pour le test de sensibilité : `automation_40` (20, 20, 20, 40) et `demand_dynamic` (35, 35, 10, 20).
+- **Robustesse** (Spearman sur les métiers classés, puis sur la vitrine, avec le nombre de métiers restés dans le top 20) : `automation_40` 0,917 / 0,982 (19 sur 20 dans la vitrine) ; `demand_dynamic` 0,892 / 0,819 (13 sur 20) ; versions `unique` contre `all` 0,941 / 0,854 (16 sur 20). Toutes les corrélations sont ≥ 0,8. Le top 20 de la vitrine dépend surtout du poids donné à la Demande et à la Dynamique.
+- **Résultat** (vitrine, version `unique`) : en tête, *Software developers and programmers* (77,7), *Business management consulting* (73,8), *Financial auditors and accountants* (69,1), *Receptionists* (69,0), *Procurement agents* (67,4). Seuls 8 des 50 métiers de la vitrine ont une part en hausse (ratio > 1).
+- **Cas notés** (on ne retouche pas les données) :
+  - *Survey interviewers and statistical clerks* (14110) : l'embauche du **Recensement de 2026** (de 166 à 225 offres par mois de janvier à juin 2026, contre moins de 10 avant). Elle gonfle sa Demande et sa Tension, et il n'a pas de Dynamique (moins de 30 offres de 2026-08 à 2026-10). Il est non classé, et **sa fiche devra le signaler**.
+  - **Les pics d'octobre 2025, venus des sites partenaires**. *Financial advisors* a 240 offres en octobre, contre environ 95 les autres mois (234 de partenaires), soit un ratio de 0,37. *Pharmacy technicians* a 178 offres, contre environ 33 (175 de partenaires), soit un ratio de 0,47. Octobre 2025 n'a **pas** de pic général (environ 38 800 offres uniques, contre 38 000 à 41 000 pour ses voisins). Avec une clé sans la ville, les ratios ne passent qu'à 0,45 et 0,64 : la plupart de ces offres ont des contenus différents. Comme cette variante change peu le classement (Spearman de 0,971), elle n'est pas gardée.
+  - **Octobre 2026, une 2ᵉ anomalie de flux** : environ 2 970 offres « inside sales representative » (64100, centile 51,5), publiées les 9 et 15 octobre par un site partenaire dans environ 725 villes. Elles gonflent d'environ 2,5 % le total des 3 derniers mois : tous les ratios baissent un peu, mais les rangs ne bougent pas. En revanche, elles font chuter les parts des 2 groupes en octobre 2026.
+  - L'effet de composition des salaires : voir Tension.
+- Garde-fous : le minimum de volume, le test de sensibilité aux poids et les 2 versions des offres. Pas de « Saturation » ni de « Gap outil » (ils ne sont pas mesurables).
+
+## Comparaison avec le groupe témoin (étape 5)
+
+Groupes définis dans la section « Groupes de la comparaison » (étape 4). La part de chaque groupe dans les offres du Canada, de janvier à octobre chaque année, en offres uniques et sans minimum :
+
+| | 2023 | 2024 | 2025 | 2026 | Évolution |
+|---|---|---|---|---|---|
+| Automatisables (88 métiers) | 16,1 % | 17,6 % | 17,2 % | 14,2 % | −11,7 % |
+| Témoin (247 métiers) | 43,5 % | 44,5 % | 45,1 % | 46,6 % | +7,2 % |
+
+- **Par FEER** : l'écart se retrouve en FEER 2 (−20 % contre +4 %), en FEER 3 (−23 % contre +15 %) et en FEER 4 (−3 % contre +39 %). **Exception en FEER 1** : les deux groupes baissent, et le témoin baisse plus (−7 % contre −14 %). La FEER 0 ne compte qu'un métier automatisable.
+- **Les contrôles ne changent pas la conclusion** : avec le minimum de 200 offres, −10,5 % contre +7,5 % ; sur toutes les offres, −16,8 % contre +8,4 %.
+- **Une pente, pas une cassure** : par mois, la part des automatisables baisse régulièrement depuis novembre 2025 (de 17,9 % à 12,9 % en 2026-09). De 2023 à 2025, elle montait.
+- **Par flux** (`control_group_monthly`, part à l'intérieur de chaque flux) : la baisse se voit dans les 2 flux, ce n'est donc pas qu'un artefact de la source. Dans les **offres directes**, la part des automatisables passe de 12,9 % (2025-01) à environ 8 % (2026-09), avec un témoin stable autour de 59-60 %. Dans les offres des **sites partenaires**, elle passe de 20,5 % à 16,3 %, avec un témoin de 37 à 42 %. Attention : les automatisables pèsent 2 fois plus chez les partenaires, et la part des partenaires est passée de 73 % à 61 %. Une partie de la baisse du total est donc **mécanique** : il faut lire les flux séparément.
+- **Effet de dose** (métiers notés, pente de ln(`dynamic_ratio`) sur `automation_percentile`) : quand le centile augmente de 10 points, le ratio de Dynamique est associé à une variation de −1,6 % (t = −2,21, R² = 1,7 %). Sans la grande catégorie 1 (affaires, finance, administration), la variation n'est plus que de −0,5 % (t = −0,62), ce qui n'est pas significatif. L'effet vient donc surtout des métiers de bureau de la catégorie 1 : il peut refléter l'automatisation, mais aussi un ralentissement propre à ce secteur.
+- **Conclusion prudente** : depuis fin 2025, la baisse de la part des offres des métiers automatisables est **associée** à leur automatisabilité, de façon nette dans les offres directes. Mais l'effet de dose est faible et tient surtout à la catégorie 1, et aucune période d'avant ChatGPT ne permet de comparer.
 
 ## Comment conclure
 
@@ -108,7 +143,7 @@ Rien n'est supprimé. Les pages Rapports, Profil, Mes Documents et Aide, et les 
 2. ✅ Collecte (Gabriel).
 3. ✅ DuckDB et dédoublonnage, avec des tests (Gabriel pour le SQL).
 4. ✅ Référentiels CNP et OaSIS, et indice d'automatisabilité.
-5. Les 4 scores, le score général et le test de sensibilité (Gabriel pour le SQL).
+5. ✅ Les 4 scores, le score général, le test de sensibilité et la comparaison avec le groupe témoin (Gabriel pour le SQL).
 6. 🔴 Schéma Supabase : présenter le plan avant de coder.
 7. CI : lint, build et pytest.
 8. Couche de données Supabase et feature flag.
