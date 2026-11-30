@@ -12,7 +12,7 @@ Montrer pour quelles tâches automatisables les employeurs canadiens embauchent 
 2. Conversion d'un mois : UTF-8, 18 colonnes utiles, format compressé (environ 2 Mo par mois).
 3. DuckDB local : toutes les offres. Recharger un mois remplace ce mois en entier (idempotent). La base `data/market.duckdb` est recréable à tout moment : `schema.sql` utilise `IF NOT EXISTS` et ne modifie jamais une table existante. Pour changer le schéma, on supprime `data/market.duckdb` et on relance `python pipeline/load.py`.
 4. SQL dans DuckDB : agrégats mois × CNP × province, puis les scores.
-5. Supabase : seulement les résultats (métiers et scores, comptes mensuels, exemples d'intitulés, historique des chargements).
+5. Supabase : seulement les résultats (métiers et scores, comptes mensuels, exemples d'intitulés, historique des chargements), publiés par `pipeline/publish.py` (voir « Publication dans Supabase »).
 6. Frontend : `src/lib/data/index.ts` lit Supabase, avec les mêmes signatures qu'aujourd'hui.
 
 `data/` et `*.duckdb` ne sont jamais commités. Développer sur 3 mois, puis lancer tout l'historique une fois les tests au vert.
@@ -125,6 +125,30 @@ Groupes définis dans la section « Groupes de la comparaison » (étape 4). La 
 - **Effet de dose** (métiers notés, pente de ln(`dynamic_ratio`) sur `automation_percentile`) : quand le centile augmente de 10 points, le ratio de Dynamique est associé à une variation de −1,6 % (t = −2,21, R² = 1,7 %). Sans la grande catégorie 1 (affaires, finance, administration), la variation n'est plus que de −0,5 % (t = −0,62), ce qui n'est pas significatif. L'effet vient donc surtout des métiers de bureau de la catégorie 1 : il peut refléter l'automatisation, mais aussi un ralentissement propre à ce secteur.
 - **Conclusion prudente** : depuis fin 2025, la baisse de la part des offres des métiers automatisables est **associée** à leur automatisabilité, de façon nette dans les offres directes. Mais l'effet de dose est faible et tient surtout à la catégorie 1, et aucune période d'avant ChatGPT ne permet de comparer.
 
+## Publication dans Supabase (étape 6)
+
+Seuls les agrégats partent en ligne. Le schéma est dans `supabase/migrations/0001_publication.sql`, la seule source de vérité, collée à la main dans l'éditeur SQL de Supabase. Le projet est dans la région `us-east-1` (Virginie) : les données sont ouvertes et anonymes, on le garde pour le MVP.
+
+- **12 tables `mi_`** dans le schéma `public` (le seul exposé par l'API, sans configuration) :
+
+  | Table | Une ligne = | Lignes | Pour |
+  |---|---|---|---|
+  | `mi_occupations` | un métier (nom, FEER, indice, centile, `is_information_work`, `is_showcase` de la version `unique`) | 516 | liste, fiche |
+  | `mi_occupation_scores` | un métier × une version (mesures, 4 scores, score général, `unranked_reason`) | 1 032 | liste, fiche |
+  | `mi_occupation_monthly` | un métier × un mois, **même à 0 offre** (offres et parts des 2 versions ; salaire horaire médian et `n_wages` en `unique`) | 23 736 | courbe de la fiche |
+  | `mi_occupation_titles` | un des 5 `job_title` les plus fréquents sur 12 mois (offres uniques) | 2 503 | exemples de la fiche |
+  | `mi_group_shares_yearly` | groupe × année × FEER (`feer` = 'toutes' pour le total) | 192 | Méthode |
+  | `mi_group_shares_monthly` | mois × flux | 66 | Méthode |
+  | `mi_score_weights`, `mi_score_robustness`, `mi_dose_effect`, `mi_score_periods` | comme dans DuckDB (fenêtres en mois inclus) | 3, 6, 4, 4 | Méthode |
+  | `mi_load_runs` | un chargement | 51 | Sources |
+  | `mi_publication` | la publication (date, premier et dernier mois, offres analysées) | 1 | Sources |
+
+- **Ce qui reste sur le Mac** : les 3,9 millions d'offres, `original_job_title`, les villes et les provinces (environ 220 Mo, près de la moitié du plan gratuit de 500 Mo, et l'app n'en a pas besoin). Le découpage par province (148 374 lignes) n'est pas publié pour le MVP.
+- **Clés étrangères** : `mi_occupation_scores`, `mi_occupation_monthly` et `mi_occupation_titles` font référence à `mi_occupations` (l'app peut faire la jointure en un appel).
+- **RLS** activée sur chaque table, avec une seule règle, « lecture publique » (`SELECT` pour `anon` et `authenticated`). Les droits d'écriture de ces 2 rôles sont retirés : seul le script, connecté avec le mot de passe de la base, écrit. Vérifié : la clé anon lit les 516 métiers, et un `INSERT` renvoie `permission denied`.
+- **Publication** : `python pipeline/publish.py --dry-run` (CSV dans `data/publish/`, sans connexion), puis `python pipeline/publish.py`, avec `SUPABASE_DB_URL` (l'URI du *Session pooler*) définie dans le terminal par `read -s "SUPABASE_DB_URL?URI Supabase : " && export SUPABASE_DB_URL`. Tout se fait dans **une transaction** (extension postgres de DuckDB, `ATTACH … (TYPE postgres)`) : DELETE puis INSERT des 12 tables, relecture des comptes en ligne, puis COMMIT seulement s'ils sont égaux aux comptes locaux, sinon ROLLBACK. Publier 2 fois donne les mêmes comptes (28 114 lignes).
+- **Point connu** : les `job_title` mélangent majuscules et minuscules dès la source (« census enumerator », « Telephone survey clerk ») ; on ne les retouche pas, et l'app pourra les mettre en forme à l'affichage.
+
 ## Comment conclure
 
 On compare à un groupe témoin, on teste un effet de dose et on vérifie la robustesse. On écrit « associé à », jamais « causé par ». Les limites à afficher :
@@ -144,7 +168,7 @@ Rien n'est supprimé. Les pages Rapports, Profil, Mes Documents et Aide, et les 
 3. ✅ DuckDB et dédoublonnage, avec des tests (Gabriel pour le SQL).
 4. ✅ Référentiels CNP et OaSIS, et indice d'automatisabilité.
 5. ✅ Les 4 scores, le score général, le test de sensibilité et la comparaison avec le groupe témoin (Gabriel pour le SQL).
-6. 🔴 Schéma Supabase : présenter le plan avant de coder.
+6. ✅ Schéma Supabase et publication des résultats.
 7. CI : lint, build et pytest.
 8. Couche de données Supabase et feature flag.
 9. Liste et fiche.
