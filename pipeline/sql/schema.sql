@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS postings (
     salary_per         VARCHAR,           -- Salary Per : unité du salaire (Hour, Year…)
     salary_min         DOUBLE,            -- Salary Minimum, brut, dans l'unité de salary_per
     salary_max         DOUBLE,            -- Salary Maximum, brut, dans l'unité de salary_per
-    content_key        VARCHAR NOT NULL,  -- empreinte md5 du contenu (voir content_key.sql)
+    content_key        VARCHAR NOT NULL,  -- empreinte md5 du contenu (voir macros.sql)
     source_format      VARCHAR NOT NULL
         CHECK (source_format IN ('tsv_utf16', 'csv_utf8', 'csv_cp1252'))
 );

@@ -156,7 +156,8 @@ SELECT
                      AND TRY_CAST(raw_salary_min AS DOUBLE) IS NULL) AS bad_salary_min,
     count(*) FILTER (WHERE raw_salary_max IS NOT NULL
                      AND TRY_CAST(raw_salary_max AS DOUBLE) IS NULL) AS bad_salary_max,
-    count(*) FILTER (WHERE raw_external NOT IN ('0', '1')) AS bad_is_external,
+    count(*) FILTER (WHERE raw_external IS NULL OR raw_external NOT IN ('0', '1'))
+        AS bad_is_external,
     count(posting_id) - count(DISTINCT posting_id) AS duplicate_posting_ids
 FROM staged
 """

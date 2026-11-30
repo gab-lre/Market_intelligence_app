@@ -17,10 +17,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 # On ne devine jamais les URL : on demande la liste des fichiers à l'API CKAN
-API_URL = (
-    "https://open.canada.ca/data/api/3/action/package_show"
-    "?id=ea639e28-c0fc-48bf-b5dd-b8899bd43072"
-)
+API_URL = "https://open.canada.ca/data/api/3/action/package_show?id="
+JOB_BANK_PACKAGE_ID = "ea639e28-c0fc-48bf-b5dd-b8899bd43072"
 RAW_DIR = Path(__file__).resolve().parent.parent / "data" / "raw"
 MANIFEST_PATH = RAW_DIR / "manifest.csv"
 MANIFEST_COLUMNS = ["month", "url", "size_bytes", "sha256", "downloaded_at"]
@@ -40,9 +38,9 @@ MONTHS = {
 }
 
 
-def fetch_resources():
+def fetch_resources(package_id=JOB_BANK_PACKAGE_ID):
     """Appelle l'API et renvoie la liste des ressources (une par fichier)."""
-    with urllib.request.urlopen(API_URL, timeout=TIMEOUT_SECONDS) as response:
+    with urllib.request.urlopen(API_URL + package_id, timeout=TIMEOUT_SECONDS) as response:
         data = json.load(response)
     return data["result"]["resources"]
 
@@ -105,11 +103,24 @@ def download_month(month, url, force=False):
     target = RAW_DIR / f"{month}.csv"
     if target.exists() and not force:
         return "déjà présent"
+    sha256 = download_file(
+        url, target, has_valid_header,
+        "en-tête inattendu (ni UTF-16, ni CSV du Guichet-Emplois)",
+    )
+    record_in_manifest(month, url, target.stat().st_size, sha256)
+    return "téléchargé"
 
+
+def download_file(url, target, is_valid, invalid_message):
+    """Télécharge url dans target (3 essais) et renvoie son empreinte sha256.
+
+    Le fichier n'est renommé en target que si is_valid(fichier) est vrai ;
+    sinon il est supprimé et ValueError(invalid_message) est levée.
+    """
     # On écrit d'abord dans un .part : un téléchargement coupé ne laisse
     # jamais un fichier incomplet sous le nom définitif
-    part = RAW_DIR / f"{month}.csv.part"
-    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    part = target.with_name(target.name + ".part")
+    target.parent.mkdir(parents=True, exist_ok=True)
 
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
@@ -129,13 +140,12 @@ def download_month(month, url, force=False):
             print(f"  essai {attempt} échoué ({error}), nouvel essai dans {pause} s")
             time.sleep(pause)
 
-    if not has_valid_header(part):
+    if not is_valid(part):
         part.unlink()
-        raise ValueError("en-tête inattendu (ni UTF-16, ni CSV du Guichet-Emplois)")
+        raise ValueError(invalid_message)
 
     part.replace(target)
-    record_in_manifest(month, url, target.stat().st_size, sha256.hexdigest())
-    return "téléchargé"
+    return sha256.hexdigest()
 
 
 def record_in_manifest(month, url, size_bytes, sha256, manifest_path=MANIFEST_PATH):
