@@ -57,5 +57,7 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 
 ### Points techniques
 
+- [ ] Passer le Mac et la CI de Python 3.9 (plus maintenu depuis octobre 2025) à Python 3.13 : installer 3.13, recréer `.venv`, relancer `pytest`, puis mettre `python-version: "3.13"` et `runs-on: ubuntu-latest` dans `.github/workflows/ci.yml`. En attendant, le job Pipeline tourne sur Ubuntu 24.04, le dernier qui fournit 3.9. À faire avant l'étape 13.
+
 - [ ] Les classes `plugin-noscrollbar` et `animate-in` / `fade-in` / `slide-in-*` ne sont définies nulle part (`globals.css` ne fait qu'importer Tailwind) : elles n'ont aucun effet. On les a gardées pour ne pas toucher au rendu.
 - [ ] Au build, Recharts affiche un avertissement sur la taille des graphiques (« width(-1) and height(-1) ») : il est sans effet à l'écran.

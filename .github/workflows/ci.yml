@@ -40,7 +40,9 @@ jobs:
   # Job 2 : le pipeline Python (en parallèle du job 1)
   pipeline:
     name: Pipeline (pytest)
-    runs-on: ubuntu-latest
+    # Ubuntu 24.04, pas ubuntu-latest (26.04) : GitHub n'y fournit plus Python 3.9.
+    # À changer quand le Mac passera à un Python maintenu (voir NOTES.md).
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
