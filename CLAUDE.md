@@ -40,6 +40,23 @@ Avant toute tâche sur `pipeline/` ou sur les données, lis `docs/projet.md` (bu
 - Chargement : `python pipeline/load.py --limit 3` (les 3 mois les plus récents ; `--month 2024-07` pour un mois ; sans option, tous les mois) dans `data/market.duckdb`. Pour changer le schéma, supprimer `data/market.duckdb` et relancer.
 - Indice d'automatisabilité : `python pipeline/reference.py` (télécharge OaSIS dans `data/reference/`), puis `python pipeline/automation.py` (tables `noc_names` et `occupations`, rapport de couverture et de robustesse).
 - Scores : `python pipeline/scores.py` (après les 2 précédents) : les 4 scores, le score général (table `occupation_scores`, versions `unique` et `all`), la robustesse et la comparaison avec le groupe témoin. Tout le calcul est en SQL dans `pipeline/sql/` ; le rapport est dans `scores_report.sql`.
+- Publication : `python pipeline/publish.py --dry-run` (les tables en CSV dans `data/publish/`, sans connexion), puis `python pipeline/publish.py` (après `scores.py`) : remplace tout le contenu des 12 tables `mi_` de Supabase dans une transaction. Le schéma en ligne est dans `supabase/migrations/0001_publication.sql` (seule source de vérité, à coller dans l'éditeur SQL de Supabase) ; les vues à publier dans `pipeline/sql/publish.sql` ont les mêmes colonnes (testé).
+- **`SUPABASE_DB_URL`** (la chaîne de connexion avec le mot de passe de la base) est une variable d'environnement que Gabriel définit dans son terminal. Jamais dans un fichier commité, jamais affichée, jamais demandée : le script n'affiche que l'hôte.
 - Les fichiers du Guichet-Emplois sont des **TSV en UTF-16** : `read_csv(f, delim='\t', encoding='utf-16', all_varchar=true)`. On charge seulement l'anglais. Exception : juin à septembre 2024 (CSV en UTF-8 ou Windows-1252, voir `docs/projet.md`).
 - `data/` et `*.duckdb` ne sont jamais commités.
 - Recharger un mois remplace ce mois en entier : aucun mois ni aucune offre n'est compté deux fois.
+
+## Façon de travailler avec Gabriel (MVP Guichet-Emplois)
+
+Gabriel ne code pas, mais il doit pouvoir expliquer chaque étape en entrevue. Il est débutant en Python, avec de bonnes bases en SQL et en statistiques (HEC). Quand il écrit « Réalise l'étape N » :
+
+1. Lis docs/projet.md (le but, les décisions, la liste des étapes) et NOTES.md.
+2. Git : git switch main, git pull, supprime les branches locales déjà fusionnées, puis crée une branche au nom de l'étape. Si des changements ne sont pas commités, arrête-toi et demande.
+3. Présente le plan de l'étape en sous-étapes courtes, avec les décisions à prendre et ta recommandation pour chacune. Pour une étape 🔴, n'écris aucun code avant son accord.
+4. Avant chaque sous-étape, explique en 2 ou 3 phrases simples CE QUE tu fais et POURQUOI. Définis chaque terme technique la première fois, et explique chaque requête ou calcul important en 2 phrases.
+5. Quand une action ou une décision lui revient, écris-la sous « 👉 À toi », avec ta recommandation, et ATTENDS sa réponse.
+6. Signale tout résultat surprenant, et explique d'où il vient. On ne retouche jamais les données à la main : on documente les cas dans docs/projet.md.
+7. Aucune nouvelle bibliothèque sans son accord. Ne pousse jamais et ne fusionne jamais.
+8. Avant le commit : tests ajoutés et pytest qui passe, npm run lint et npm run build qui passent, rien de data/ ni de secret dans git status, docs/projet.md, CLAUDE.md et NOTES.md à jour, l'étape cochée. Si la PR dépasse 400 lignes, donne le détail par fichier.
+9. Commit en français. Donne-lui la commande git push, le lien pour créer la PR et une description prête à coller.
+10. Termine par un récap court : ce qui a été fait (3 puces), les fichiers, la preuve que ça marche, 1 concept expliqué simplement, et les 3 phrases qu'il peut dire en entrevue.

@@ -21,6 +21,8 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 
 **MVP Guichet-Emplois, étape 5** : les 4 scores et le score général par métier, sur les offres uniques (2,54 millions) et sur toutes les offres (`pipeline/scores.py`). La vitrine compte 50 métiers (centile ≥ 75, au moins 200 offres, travail d'information), et le classement est robuste (Spearman de 0,82 à 0,98). Depuis 2023, la part des métiers automatisables passe de 16,1 % à 14,2 % des offres (−11,7 %), alors que celle du témoin monte de 43,5 % à 46,6 % (+7,2 %) ; la baisse est une pente depuis fin 2025, visible dans les 2 flux.
 
+**MVP Guichet-Emplois, étape 6** : les résultats sont publiés dans Supabase (12 tables `mi_`, 28 114 lignes, environ 5 Mo) avec `pipeline/publish.py`, en une transaction idempotente ; la RLS laisse la clé anon lire, jamais écrire. Les 3,9 millions d'offres restent sur le Mac.
+
 ## Décisions
 
 - **Rendu à chaque requête** : `export const dynamic = "force-dynamic"` dans `src/app/layout.tsx`. Sans ça, le build figeait le dashboard et ses chiffres ne suivaient pas les données.
