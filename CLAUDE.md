@@ -39,6 +39,7 @@ Avant toute tâche sur `pipeline/` ou sur les données, lis `docs/projet.md` (bu
 - Collecte : `python pipeline/download.py --limit 2` (les 2 mois les plus récents ; sans option, tous les mois manquants). Les fichiers arrivent dans `data/raw/AAAA-MM.csv`, avec un journal `data/raw/manifest.csv`.
 - Chargement : `python pipeline/load.py --limit 3` (les 3 mois les plus récents ; `--month 2024-07` pour un mois ; sans option, tous les mois) dans `data/market.duckdb`. Pour changer le schéma, supprimer `data/market.duckdb` et relancer.
 - Indice d'automatisabilité : `python pipeline/reference.py` (télécharge OaSIS dans `data/reference/`), puis `python pipeline/automation.py` (tables `noc_names` et `occupations`, rapport de couverture et de robustesse).
+- Scores : `python pipeline/scores.py` (après les 2 précédents) : les 4 scores, le score général (table `occupation_scores`, versions `unique` et `all`), la robustesse et la comparaison avec le groupe témoin. Tout le calcul est en SQL dans `pipeline/sql/` ; le rapport est dans `scores_report.sql`.
 - Les fichiers du Guichet-Emplois sont des **TSV en UTF-16** : `read_csv(f, delim='\t', encoding='utf-16', all_varchar=true)`. On charge seulement l'anglais. Exception : juin à septembre 2024 (CSV en UTF-8 ou Windows-1252, voir `docs/projet.md`).
 - `data/` et `*.duckdb` ne sont jamais commités.
 - Recharger un mois remplace ce mois en entier : aucun mois ni aucune offre n'est compté deux fois.
