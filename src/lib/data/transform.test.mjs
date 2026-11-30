@@ -1,0 +1,56 @@
+// Tests des fonctions pures de transform.ts, sans réseau ni bibliothèque.
+// Lancer : npm test (node --test, intégré à Node 24, qui lit le TypeScript directement).
+
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { buildRestUrl, isValidNocCode, latestLoadPerMonth, toOccupationSummary } from './transform.ts'
+
+test('buildRestUrl : adresse PostgREST avec select et filtres encodés', () => {
+  const url = buildRestUrl('https://abc.supabase.co/', 'mi_occupations', 'noc21_code,noc21_name', {
+    teer: 'eq.1', order: 'noc21_code',
+  })
+  const parsed = new URL(url)
+  assert.equal(parsed.origin + parsed.pathname, 'https://abc.supabase.co/rest/v1/mi_occupations')
+  assert.equal(parsed.searchParams.get('select'), 'noc21_code,noc21_name')
+  assert.equal(parsed.searchParams.get('teer'), 'eq.1')
+  assert.equal(parsed.searchParams.get('order'), 'noc21_code')
+})
+
+test("buildRestUrl : une URL qui contient déjà /rest/v1/ n'est pas doublée", () => {
+  const url = buildRestUrl('https://abc.supabase.co/rest/v1/', 'mi_publication', 'first_month')
+  assert.equal(url, 'https://abc.supabase.co/rest/v1/mi_publication?select=first_month')
+})
+
+test('isValidNocCode : seulement 2 à 5 chiffres', () => {
+  assert.ok(isValidNocCode('14100'))
+  assert.ok(isValidNocCode('11'))
+  for (const bad of ['', '1', '123456', '14100&version=eq.all', 'abc', '14 100']) {
+    assert.equal(isValidNocCode(bad), false, bad)
+  }
+})
+
+const info = { noc21_code: '14100', noc21_name: 'General office support workers', teer: 4 }
+const scores = { version: 'unique', dynamic_ratio: 1.25, overall_score: 60 }
+
+test('toOccupationSummary : aplatit le métier et calcule la Dynamique en %', () => {
+  const summary = toOccupationSummary({ ...scores, mi_occupations: info })
+  assert.equal(summary.noc21_name, 'General office support workers')
+  assert.deepEqual(summary.scores, scores)
+  assert.equal(summary.dynamic_change_pct, 25)
+  assert.equal('mi_occupations' in summary, false)
+})
+
+test('toOccupationSummary : pas de Dynamique, pas de pourcentage', () => {
+  const summary = toOccupationSummary({ ...scores, dynamic_ratio: null, mi_occupations: info })
+  assert.equal(summary.dynamic_change_pct, null)
+})
+
+test('latestLoadPerMonth : garde le dernier chargement de chaque mois, mois récent en tête', () => {
+  const run = (month, loaded_at, row_count) => ({ month, loaded_at, row_count })
+  const result = latestLoadPerMonth([
+    run('2026-09', '2026-11-20T10:00:00', 100),
+    run('2026-10', '2026-11-20T10:00:00', 200),
+    run('2026-09', '2026-11-28T09:00:00', 110), // rechargé : c'est lui qu'on garde
+  ])
+  assert.deepEqual(result.map(r => [r.month, r.row_count]), [['2026-10', 200], ['2026-09', 110]])
+})

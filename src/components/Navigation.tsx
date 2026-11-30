@@ -13,24 +13,29 @@ import {
   LogOut,
   Sprout,
 } from 'lucide-react';
+import { isMvpMode } from '@/lib/flags';
 
-const NAV_ITEMS = [
+// hiddenInMvp : entrée masquée en mode MVP (voir src/lib/flags.ts).
+const NAV_ITEMS: {
+  section: string;
+  links: { href: string; label: string; icon: typeof Sprout; match: (p: string) => boolean; hiddenInMvp?: boolean }[];
+}[] = [
   {
     section: 'Menu',
     links: [
       { href: '/',              label: 'Dashboard',     icon: LayoutDashboard, match: (p: string) => p === '/' },
       { href: '/opportunities', label: 'Opportunités',  icon: Lightbulb,       match: (p: string) => p.startsWith('/opportunities') },
       // Page Documents supprimée : l'entrée mène à la liste des rapports.
-      { href: '/reports',       label: 'Mes Documents', icon: FolderOpen,      match: (p: string) => p.startsWith('/documents') },
-      { href: '/reports',       label: 'Rapports',      icon: BarChart2,       match: (p: string) => p.startsWith('/reports') },
+      { href: '/reports',       label: 'Mes Documents', icon: FolderOpen,      match: (p: string) => p.startsWith('/documents'), hiddenInMvp: true },
+      { href: '/reports',       label: 'Rapports',      icon: BarChart2,       match: (p: string) => p.startsWith('/reports'), hiddenInMvp: true },
       { href: '/sources',       label: 'Sources',       icon: Database,        match: (p: string) => p.startsWith('/sources') },
     ],
   },
   {
     section: 'Compte',
     links: [
-      { href: '/settings',      label: 'Mon Profil',    icon: UserCircle,      match: (p: string) => p.startsWith('/settings') },
-      { href: '/help',          label: 'Aide',          icon: HelpCircle,      match: (p: string) => p.startsWith('/help') },
+      { href: '/settings',      label: 'Mon Profil',    icon: UserCircle,      match: (p: string) => p.startsWith('/settings'), hiddenInMvp: true },
+      { href: '/help',          label: 'Aide',          icon: HelpCircle,      match: (p: string) => p.startsWith('/help'), hiddenInMvp: true },
     ],
   },
 ];
@@ -61,7 +66,7 @@ export default function Navigation() {
               {section.section}
             </h4>
             <nav className="flex flex-col gap-0.5">
-              {section.links.map(({ href, label, icon: Icon, match }) => {
+              {section.links.filter(link => !(isMvpMode && link.hiddenInMvp)).map(({ href, label, icon: Icon, match }) => {
                 const active = match(pathname);
                 return (
                   <Link

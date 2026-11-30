@@ -1,0 +1,69 @@
+// Fonctions de lecture du MVP Guichet-Emplois (tables mi_ de Supabase).
+// Les pages les importent depuis '@/lib/data', comme les autres fonctions.
+// La version principale des offres est 'unique' (sans republications) : voir docs/projet.md.
+
+import { selectRows } from './supabase'
+import { isValidNocCode, latestLoadPerMonth, toOccupationSummary, type ScoreRowWithOccupation } from './transform'
+import type {
+  DoseEffect, GroupShareMonthly, GroupShareYearly, LoadRun, Methodology, OccupationDetail,
+  OccupationMonth, OccupationSummary, OccupationTitle, Publication, PublicationInfo,
+  ScorePeriod, ScoreRobustness, ScoreWeights,
+} from './types-occupations'
+
+const MAIN_VERSION = 'eq.unique'
+
+/**
+ * Les métiers de la liste, du meilleur score général au moins bon (les non classés à la fin).
+ * Par défaut, la vitrine (50 métiers) ; showcaseOnly = false donne tous les métiers notés.
+ */
+export async function getOccupations(
+  { showcaseOnly = true }: { showcaseOnly?: boolean } = {},
+): Promise<OccupationSummary[]> {
+  const rows = await selectRows<ScoreRowWithOccupation>('mi_occupation_scores', {
+    version: MAIN_VERSION,
+    [showcaseOnly ? 'is_showcase' : 'is_scored']: 'eq.true',
+    order: 'overall_score.desc.nullslast,noc21_code',
+  }, 'mi_occupations')
+  return rows.map(toOccupationSummary)
+}
+
+/** La fiche d'un métier : scores, courbe mensuelle et intitulés. null si le code n'existe pas. */
+export async function getOccupation(code: string): Promise<OccupationDetail | null> {
+  if (!isValidNocCode(code)) return null
+  const byCode = { noc21_code: `eq.${code}` }
+
+  // Les 3 requêtes partent en même temps (Promise.all) : la page attend la plus lente, pas la somme.
+  const [scoreRows, monthly, titles] = await Promise.all([
+    selectRows<ScoreRowWithOccupation>(
+      'mi_occupation_scores', { ...byCode, version: MAIN_VERSION }, 'mi_occupations'),
+    selectRows<OccupationMonth>('mi_occupation_monthly', { ...byCode, order: 'month' }),
+    selectRows<OccupationTitle>('mi_occupation_titles', { ...byCode, order: 'rank' }),
+  ])
+  if (scoreRows.length === 0) return null
+  return { ...toOccupationSummary(scoreRows[0]), monthly, titles }
+}
+
+/** Les données de la page Méthode. */
+export async function getMethodology(): Promise<Methodology> {
+  const [periods, weights, robustness, doseEffect, groupSharesYearly, groupSharesMonthly] =
+    await Promise.all([
+      selectRows<ScorePeriod>('mi_score_periods', { order: 'period' }),
+      selectRows<ScoreWeights>('mi_score_weights', { order: 'is_main.desc,weight_set' }),
+      selectRows<ScoreRobustness>('mi_score_robustness', { order: 'comparison,scope' }),
+      selectRows<DoseEffect>('mi_dose_effect', { order: 'version,sample_name' }),
+      selectRows<GroupShareYearly>('mi_group_shares_yearly', {
+        order: 'version,variant,feer,group_name,year',
+      }),
+      selectRows<GroupShareMonthly>('mi_group_shares_monthly', { order: 'month,flow' }),
+    ])
+  return { periods, weights, robustness, doseEffect, groupSharesYearly, groupSharesMonthly }
+}
+
+/** Les données de la page Sources : la publication et le dernier chargement de chaque mois. */
+export async function getPublication(): Promise<PublicationInfo> {
+  const [publications, runs] = await Promise.all([
+    selectRows<Publication>('mi_publication'),
+    selectRows<LoadRun>('mi_load_runs'),
+  ])
+  return { publication: publications[0] ?? null, loadRuns: latestLoadPerMonth(runs) }
+}
