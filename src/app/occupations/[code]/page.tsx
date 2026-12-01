@@ -1,6 +1,5 @@
 import { notFound } from 'next/navigation'
 import { getOccupation } from '@/lib/data'
-import BackButton from '@/components/BackButton'
 import CardTitle from '@/components/CardTitle'
 import PageHeader from '@/components/PageHeader'
 import ScoreCards from '@/components/occupations/ScoreCards'
@@ -35,7 +34,6 @@ export default async function OccupationPage({ params }: { params: Promise<{ cod
             )}
             <span className={`${BADGE} bg-[#FAFBFC] border-[#F0F2F4] text-[#707478]`}>CNP {o.noc21_code}</span>
             <span className={`${BADGE} bg-[#FAFBFC] border-[#F0F2F4] text-[#707478]`}>FEER {o.teer}</span>
-            <span className="ml-2"><BackButton /></span>
           </>}
         />
 

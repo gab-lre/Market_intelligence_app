@@ -73,7 +73,7 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 ### Interface non fonctionnelle (visible mais sans effet)
 
 
-- [ ] Header : recherche, boutons précédent / suivant, sélecteur Today / Week / Month, cloche. L'avatar vient de dicebear.com (image externe).
+- [ ] Header : recherche, sélecteur Today / Week / Month, cloche. (Les flèches précédent / suivant fonctionnent depuis l'étape 11b.) L'avatar vient de dicebear.com (image externe).
 - [ ] « Aide » mène à `/help` (404) et « Déconnexion » n'a pas d'action.
 - [ ] Le bouton « Générer le Rapport IA » de la fiche opportunité n'a pas d'action.
 

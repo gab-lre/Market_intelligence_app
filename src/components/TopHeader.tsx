@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Search, Bell, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react'
+import { Search, Bell, ChevronDown } from 'lucide-react'
+import HistoryArrows from './HistoryArrows'
 
 /** Nom et rôle de l'utilisateur, lus dans le profil par le layout. */
 export default function TopHeader({ name, role }: { name: string; role: string }) {
@@ -15,14 +16,8 @@ export default function TopHeader({ name, role }: { name: string; role: string }
         <div className="flex-1 flex justify-between items-center pr-2">
            {/* Navigation & Search */}
            <div className="flex-1 flex items-center gap-4 pl-2">
-              <div className="flex items-center bg-[#F4F6F8] rounded-[20px] p-0.5 shrink-0">
-                 <button className="w-6 h-6 flex items-center justify-center text-[#1A1C1E] hover:bg-white rounded-full transition-colors">
-                   <ChevronLeft strokeWidth={2} className="w-4 h-4" />
-                 </button>
-                 <button className="w-6 h-6 flex items-center justify-center text-[#1A1C1E] hover:bg-white rounded-full transition-colors">
-                   <ChevronRight strokeWidth={2} className="w-4 h-4" />
-                 </button>
-              </div>
+              {/* Flèches précédent / suivant (historique de navigation) */}
+              <HistoryArrows />
 
               <div className="flex-1 flex items-center gap-2 border border-gray-100 bg-transparent px-3 py-1.5 rounded-full">
                  <Search strokeWidth={2} className="w-4 h-4 text-[#707478]" />
