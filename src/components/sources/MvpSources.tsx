@@ -1,6 +1,7 @@
 import { ExternalLink } from 'lucide-react'
 import type { PublicationInfo } from '@/lib/data'
 import { formatInt, formatMonth } from '@/components/occupations/display'
+import PageHeader from '@/components/PageHeader'
 
 // Page Sources du MVP Guichet-Emplois (étape 10) : les 2 sources, leur licence,
 // la publication et l'historique des chargements. Données : getPublication().
@@ -38,11 +39,8 @@ export default function MvpSources({ info }: { info: PublicationInfo }) {
   ]
 
   return (
-    <div className="flex flex-col gap-4 h-full min-h-0 pb-4 w-full">
-      <div className="shrink-0 mb-2">
-        <h1 className="text-[22px] font-black text-[#1A1C1E] tracking-tight">Sources de données</h1>
-        <p className="text-[13px] text-[#707478] font-medium mt-0.5">D&apos;où viennent les chiffres, et quand ils ont été mis à jour.</p>
-      </div>
+    <div className="flex flex-col gap-3 h-full min-h-0 pb-4 w-full">
+      <PageHeader title="Sources de données" subtitle="D'où viennent les chiffres, et quand ils ont été mis à jour." />
 
       <div className="grid grid-cols-3 gap-3 shrink-0">
         {kpis.map(k => (

@@ -1,4 +1,5 @@
 import { getMethodology, getPublication } from '@/lib/data'
+import PageHeader from '@/components/PageHeader'
 import { GroupComparisonChart } from '@/components/methodology/GroupComparisonChart'
 import { RobustnessTable, WeightsTable } from '@/components/methodology/ResultTables'
 import { formatChange, formatDecimal, formatInt, formatMonth, formatShare } from '@/components/occupations/display'
@@ -33,13 +34,8 @@ export default async function MethodologyPage() {
   const lastYear = c.series[c.series.length - 1]?.year
 
   return (
-    <div className="w-full flex-1 flex flex-col pt-2 pb-20 space-y-8">
-      <header>
-        <h1 className="text-3xl font-black text-[#1A1C1E] tracking-tight">Méthode</h1>
-        <p className="text-[13px] text-slate-500 font-medium mt-2">
-          Comment les métiers sont classés, ce que les chiffres permettent de conclure, et leurs limites.
-        </p>
-      </header>
+    <div className="w-full flex-1 flex flex-col gap-3 pb-20">
+      <PageHeader title="Méthode" subtitle="Comment les métiers sont classés, ce que les chiffres permettent de conclure, et leurs limites." />
 
       <Section title="1. Les données">
         <p className={TEXT}>

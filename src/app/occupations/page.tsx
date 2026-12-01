@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { getOccupations } from '@/lib/data'
+import PageHeader from '@/components/PageHeader'
 import { getScoreColor } from '@/components/opportunities/display'
 import {
   SCORE_KEYS, changeColor, formatChange, formatInt, formatScore,
@@ -14,14 +15,10 @@ export default async function OccupationsPage() {
 
   return (
     <div className="flex flex-col h-full min-h-0 gap-3">
-      <header className="bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)] shrink-0">
-        <h1 className="text-2xl font-black text-[#1A1C1E] tracking-tight">Métiers automatisables</h1>
-        <p className="text-[12px] text-[#707478] font-medium mt-1">
-          {occupations.length} métiers de la vitrine, classés par score général
-          ({ranked} classés, {occupations.length - ranked} non classés en fin de liste).
-          Offres uniques du Guichet-Emplois, 12 derniers mois.
-        </p>
-      </header>
+      <PageHeader
+        title="Métiers automatisables"
+        subtitle={`${occupations.length} métiers de la vitrine, classés par score général (${ranked} classés, ${occupations.length - ranked} non classés en fin de liste). Offres uniques du Guichet-Emplois, 12 derniers mois.`}
+      />
 
       <div className="flex-1 bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex flex-col min-h-0 overflow-hidden">
         <div className="flex-1 overflow-y-auto plugin-noscrollbar">

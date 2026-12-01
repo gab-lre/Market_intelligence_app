@@ -2,8 +2,8 @@ import Link from 'next/link'
 import type { OverviewFamily } from '@/lib/data'
 import { changeColor, formatChange, formatInt, formatShare } from '@/components/occupations/display'
 
-// Une famille de tâches sur la page Familles : 3 chiffres, ses 3 phrases (gabarit) et ses
-// métiers. L'ancre #famille-14 permet d'y arriver depuis le tableau de bord.
+// Une famille de tâches : 4 chiffres, ses phrases (gabarit) et ses métiers. Le même contenu
+// (FamilyContent) sert à la carte de la page Familles et à la carte centrale du tableau de bord.
 function Figure({ value, label, className = 'text-[#1A1C1E]' }: { value: string; label: string; className?: string }) {
   return (
     <div>
@@ -13,10 +13,9 @@ function Figure({ value, label, className = 'text-[#1A1C1E]' }: { value: string;
   )
 }
 
-export default function FamilyCard({ family: f }: { family: OverviewFamily }) {
+export function FamilyContent({ family: f }: { family: OverviewFamily }) {
   return (
-    <article id={`famille-${f.family_code}`} className="scroll-mt-4 bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex flex-col gap-4 target:ring-2 target:ring-[#257b57]/40">
-      <h2 className="font-black text-[#1A1C1E] text-[16px] leading-snug">{f.family_label}</h2>
+    <>
       <div className="flex gap-6">
         <Figure value={String(f.n_occupations)} label="Métiers" />
         <Figure value={formatInt(f.n_postings_12m)} label="Offres en 12 mois" />
@@ -36,6 +35,15 @@ export default function FamilyCard({ family: f }: { family: OverviewFamily }) {
           </Link>
         ))}
       </div>
+    </>
+  )
+}
+
+export default function FamilyCard({ family }: { family: OverviewFamily }) {
+  return (
+    <article id={`famille-${family.family_code}`} className="scroll-mt-4 bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex flex-col gap-4">
+      <h2 className="font-black text-[#1A1C1E] text-[16px] leading-snug">{family.family_label}</h2>
+      <FamilyContent family={family} />
     </article>
   )
 }

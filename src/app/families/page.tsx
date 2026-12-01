@@ -1,6 +1,7 @@
 import { getOverview } from '@/lib/data'
 import FamilyCard from '@/components/families/FamilyCard'
 import Movers from '@/components/overview/Movers'
+import PageHeader from '@/components/PageHeader'
 
 // Page Familles (étape 11b) : le détail des familles de tâches, puis les métiers dont la part
 // des offres a le plus augmenté et le plus baissé sur un an.
@@ -9,16 +10,13 @@ const CARD = 'bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]'
 export default async function FamiliesPage() {
   const { families, movers } = await getOverview()
   return (
-    <div className="w-full flex-1 flex flex-col pt-2 pb-20 space-y-6">
-      <header>
-        <h1 className="text-3xl font-black text-[#1A1C1E] tracking-tight">Familles de tâches</h1>
-        <p className="text-[13px] text-slate-500 font-medium mt-2">
-          Les 50 métiers suivis, regroupés par grande catégorie de la classification canadienne (CNP),
-          et décrits par les tâches où ils se distinguent selon OaSIS.
-        </p>
-      </header>
+    <div className="w-full flex-1 flex flex-col gap-3 pb-20">
+      <PageHeader
+        title="Familles de tâches"
+        subtitle="Les 50 métiers suivis, regroupés par grande catégorie de la classification canadienne (CNP), et décrits par les tâches où ils se distinguent selon OaSIS."
+      />
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-3">
         {families.map(f => <FamilyCard key={f.family_code} family={f} />)}
       </div>
 

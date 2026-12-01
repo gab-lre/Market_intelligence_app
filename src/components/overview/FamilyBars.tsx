@@ -3,7 +3,7 @@ import type { OverviewFamily } from '@/lib/data'
 import { changeColor, formatChange, formatShare } from '@/components/occupations/display'
 
 // Les familles de tâches en version compacte : poids dans les offres des 50 métiers (barre
-// neutre) et évolution sur un an. Chaque ligne mène à sa carte sur la page Familles.
+// neutre) et évolution sur un an. Un clic ouvre la famille au centre (?famille=).
 const HEAD = 'text-[10px] font-bold text-[#A0A4A8]'
 
 export default function FamilyBars({ families }: { families: OverviewFamily[] }) {
@@ -18,7 +18,7 @@ export default function FamilyBars({ families }: { families: OverviewFamily[] })
       <ul className="flex flex-col justify-between flex-1 pt-1">
         {families.map(f => (
           <li key={f.family_code}>
-            <Link href={`/families#famille-${f.family_code}`}
+            <Link href={`/?famille=${f.family_code}`} scroll={false}
               className="group grid grid-cols-[1fr_3.5rem_3.5rem] items-center gap-3 rounded-xl px-2 py-1 hover:bg-[#FAFBFC] transition-colors">
               <div className="min-w-0">
                 <p className="text-[12px] font-bold text-[#1A1C1E] leading-snug group-hover:text-[#257b57]">{f.family_label}</p>
