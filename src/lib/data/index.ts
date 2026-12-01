@@ -4,7 +4,9 @@
 //   l'ancienne app (pages masquées en mode MVP) et seront rebranchées après le MVP.
 
 import * as db from './mock'
-export { getOccupation, getOccupations, getMethodology, getPublication } from './occupations'
+export {
+  getMethodology, getOccupation, getOccupations, getPublication, getTaskFamilies,
+} from './occupations'
 export type * from './types-occupations'
 import type {
   CollectionOpportunity, CollectionReport, CollectionRun, CollectionStatus,

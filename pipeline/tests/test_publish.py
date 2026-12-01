@@ -5,6 +5,7 @@ import re
 import duckdb
 import pytest
 
+import families
 import publish
 from load import ROOT, connect
 from scores import compute_scores
@@ -32,6 +33,12 @@ def con():
                 "CAST(left(noc21_code, 1) AS INTEGER) AS broad_category FROM occupations")
     con.execute(INSERT_POSTINGS)
     compute_scores(con)
+    # Familles (étape 11) : une note OaSIS par code et par activité suffit à la mini-base
+    con.execute("CREATE TABLE oasis_activities AS SELECT noc21_code, a.activity, "
+                "CAST(length(noc21_code || a.activity) % 5 AS DOUBLE) AS score "
+                "FROM occupations, (SELECT activity FROM (VALUES ('Processing Information'), "
+                "('Thinking Creatively')) AS t(activity)) AS a")
+    families.compute_families(con)
     publish.build_views(con)
     return con
 
@@ -57,7 +64,7 @@ def view_columns(con, table):
 
 def test_views_have_exactly_the_migration_columns(con):
     expected = migration_columns()
-    assert sorted(expected) == sorted(publish.TABLES)  # mêmes 14 tables des deux côtés
+    assert sorted(expected) == sorted(publish.TABLES)  # mêmes 16 tables des deux côtés
     for table in publish.TABLES:
         # même noms ET même ordre : l'INSERT en ligne est positionnel
         assert view_columns(con, table) == expected[table], table

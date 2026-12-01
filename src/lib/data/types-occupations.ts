@@ -101,6 +101,38 @@ export interface OccupationDetail extends OccupationSummary {
   note: string | null
 }
 
+// ─── Familles de tâches (étape 11) ────────────────────────────────────────────
+
+/** Une famille de tâches : table mi_task_families. */
+export interface TaskFamilyRow {
+  family_code: string
+  family_label: string
+  n_occupations: number
+  n_postings_12m: number
+  demand_share: number | null
+  dynamic_ratio: number | null
+  n_rising: number
+  n_falling: number
+  n_without_dynamic: number
+  activity_1: string | null
+  activity_2: string | null
+  activity_3: string | null
+}
+
+/** La famille d'un métier, avec son nom : table mi_occupation_families jointe à mi_occupations. */
+export interface OccupationFamilyRow {
+  noc21_code: string
+  family_code: string
+  mi_occupations: Pick<OccupationInfo, 'noc21_name'>
+}
+
+/** Une famille prête à afficher : ses chiffres, sa Dynamique en % et ses métiers. */
+export interface TaskFamily extends TaskFamilyRow {
+  /** (dynamic_ratio − 1) × 100, comme pour un métier ; null sans Dynamique. */
+  dynamic_change_pct: number | null
+  occupations: { noc21_code: string; noc21_name: string }[]
+}
+
 // ─── Page Méthode ────────────────────────────────────────────────────────────
 
 export interface GroupShareYearly {
