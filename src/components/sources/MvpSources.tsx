@@ -39,11 +39,11 @@ export default function MvpSources({ info }: { info: PublicationInfo }) {
   ]
 
   return (
-    <div className="w-full flex-1 flex flex-col gap-3">
+    <div className="w-full flex-1 flex flex-col gap-2">
       <PageHeader title="Sources de données"
         subtitle="D'où viennent les chiffres, et quand ils ont été mis à jour. Contient des informations visées par la Licence du gouvernement ouvert – Canada." />
 
-      <div className="grid grid-cols-3 gap-3 shrink-0">
+      <div className="grid grid-cols-3 gap-2 shrink-0">
         {kpis.map(k => (
           <div key={k.label} className={CARD}>
             <p className="text-[15px] font-black text-[#1A1C1E] leading-snug">{k.value}</p>
@@ -53,7 +53,7 @@ export default function MvpSources({ info }: { info: PublicationInfo }) {
       </div>
 
       <>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2">
           {SOURCES.map(s => (
             <div key={s.name} className={CARD}>
               <h3 className="font-black text-[#1A1C1E] text-[15px]">{s.name}</h3>

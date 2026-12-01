@@ -54,21 +54,21 @@ export default function MvpDashboard({ data, familyCode }: { data: Overview; fam
   const period = pub ? `de ${formatMonth(pub.first_month)} à ${formatMonth(pub.last_month)}` : ''
 
   return (
-    <div className="flex flex-1 h-full gap-3 shrink-0 overflow-hidden">
-      <div className="flex-1 flex flex-col h-full min-w-0 gap-3">
+    <div className="flex flex-1 h-full gap-2 shrink-0 overflow-hidden">
+      <div className="flex-1 flex flex-col h-full min-w-0 gap-2">
         <PageHeader
           title="Métiers automatisables au Canada"
           subtitle={`Offres d'emploi du Guichet-Emplois pour ${k.n_showcase} métiers de bureau aux tâches faciles à automatiser, ${period}.`}
         />
 
-        <div className="grid grid-cols-4 gap-3 shrink-0">
+        <div className="grid grid-cols-4 gap-2 shrink-0">
           <Kpi value={millions} label="Offres analysées" context="Sans doublons ni republications" />
           <Kpi value={String(k.n_showcase)} label="Métiers suivis" context="Tâches faciles à automatiser" />
           <Kpi value={`${k.n_rising} sur ${k.n_with_dynamic}`} label="En hausse sur 1 an" context={`Les ${k.n_falling} autres reculent`} />
           <Kpi value={formatShare(k.automatable_share)} label="Part des offres" context={`Pour ces métiers, en ${finding.last_year ?? '—'}`} />
         </div>
 
-        <div className="grid grid-cols-[1.25fr_1fr] gap-3 flex-1 min-h-0">
+        <div className="grid grid-cols-[1.25fr_1fr] gap-2 flex-1 min-h-0">
           <Panel title="Évolution de la part des offres"
             subtitle={`Base 100 en ${finding.first_year ?? '—'}, de janvier à octobre de chaque année.`}
             link={{ href: '/methodology', label: 'Méthode' }}>

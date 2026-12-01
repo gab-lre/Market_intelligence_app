@@ -22,7 +22,7 @@ function measures(o: OccupationDetail): Record<(typeof SCORE_KEYS)[number]['key'
 export default function ScoreCards({ occupation }: { occupation: OccupationDetail }) {
   const help = measures(occupation)
   return (
-    <div className="grid grid-cols-4 gap-3">
+    <div className="grid grid-cols-4 gap-2">
       {SCORE_KEYS.map(({ key, label }) => {
         const value = occupation.scores[key]
         return (

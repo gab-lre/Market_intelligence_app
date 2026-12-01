@@ -26,7 +26,7 @@ export default async function OccupationPage({ params }: { params: Promise<{ cod
         <BackButton />
       </div>
 
-      <div className="space-y-3 flex-1">
+      <div className="space-y-2 flex-1">
         <header>
           <div className="flex items-center gap-3 mb-3">
             {overall === null ? (
@@ -66,7 +66,7 @@ export default async function OccupationPage({ params }: { params: Promise<{ cod
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2">
           <BreakdownCard
             title="Provinces"
             subtitle="Part des offres du métier, 12 derniers mois."

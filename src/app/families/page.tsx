@@ -10,13 +10,13 @@ const CARD = 'bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]'
 export default async function FamiliesPage() {
   const { families, movers } = await getOverview()
   return (
-    <div className="w-full flex-1 flex flex-col gap-3">
+    <div className="w-full flex-1 flex flex-col gap-2">
       <PageHeader
         title="Familles de tâches"
         subtitle="Les 50 métiers suivis, regroupés par grande catégorie de la classification canadienne (CNP) et décrits par les tâches où ils se distinguent selon OaSIS. Une catégorie de moins de 3 métiers est regroupée dans « Autres métiers »."
       />
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2">
         {families.map(f => <FamilyCard key={f.family_code} family={f} />)}
       </div>
 

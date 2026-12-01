@@ -14,7 +14,7 @@ export default async function OccupationsPage() {
   const ranked = occupations.filter(o => o.scores.overall_score !== null).length
 
   return (
-    <div className="flex flex-col h-full min-h-0 gap-3">
+    <div className="flex flex-col h-full min-h-0 gap-2">
       <PageHeader
         title="Métiers automatisables"
         subtitle={`${occupations.length} métiers de la vitrine, classés par score général (${ranked} classés, ${occupations.length - ranked} non classés en fin de liste). Offres uniques du Guichet-Emplois, 12 derniers mois.`}

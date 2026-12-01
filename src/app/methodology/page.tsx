@@ -34,7 +34,7 @@ export default async function MethodologyPage() {
   const lastYear = c.series[c.series.length - 1]?.year
 
   return (
-    <div className="w-full flex-1 flex flex-col gap-3">
+    <div className="w-full flex-1 flex flex-col gap-2">
       <PageHeader title="Méthode" subtitle="Comment les métiers sont classés, ce que les chiffres permettent de conclure, et leurs limites." />
 
       <Section title="1. Les données">
