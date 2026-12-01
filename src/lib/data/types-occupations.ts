@@ -133,6 +133,48 @@ export interface TaskFamily extends TaskFamilyRow {
   occupations: { noc21_code: string; noc21_name: string }[]
 }
 
+/** Une famille du tableau de bord : ses chiffres, ses métiers et ses 3 phrases (gabarit). */
+export interface OverviewFamily extends TaskFamily {
+  /** Part de la famille dans les offres de la vitrine (0 à 1). */
+  showcase_share: number
+  sentences: string[]
+}
+
+/** Un métier qui monte ou recule sur un an (tableau de bord). */
+export interface Mover {
+  noc21_code: string
+  name: string
+  /** Évolution de sa part sur un an, en %. */
+  change_pct: number
+  /** Le chiffre a une explication documentée (notes.ts), à lire sur la fiche. */
+  has_note: boolean
+}
+
+/** Les données du tableau de bord du MVP : getOverview(). */
+export interface Overview {
+  publication: Publication | null
+  kpis: {
+    n_showcase: number
+    /** Métiers de la vitrine dont la part monte sur un an, parmi ceux qui ont une Dynamique. */
+    n_rising: number
+    n_with_dynamic: number
+    n_falling: number
+    /** Part du groupe automatisable dans les offres du Canada, la dernière année (janvier à octobre). */
+    automatable_share: number | null
+  }
+  families: OverviewFamily[]
+  movers: { rising: Mover[]; falling: Mover[] }
+  /** Part des offres des 2 groupes, base 100 la première année (janvier à octobre). */
+  indexSeries: { year: number; automatable: number | null; control: number | null }[]
+  /** Le constat : évolution de la part des 2 groupes de la première à la dernière année, en %. */
+  finding: {
+    automatable_change_pct: number | null
+    control_change_pct: number | null
+    first_year: number | null
+    last_year: number | null
+  }
+}
+
 // ─── Page Méthode ────────────────────────────────────────────────────────────
 
 export interface GroupShareYearly {

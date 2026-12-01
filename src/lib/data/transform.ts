@@ -2,8 +2,8 @@
 // Testées par `node --test` dans transform.test.mjs, sans aucune bibliothèque.
 
 import type {
-  BreakdownItem, GroupComparison, GroupShareYearly, LoadRun, OccupationFamilyRow, OccupationInfo,
-  OccupationScores, OccupationSummary, TaskFamily, TaskFamilyRow,
+  BreakdownItem, GroupComparison, GroupShareYearly, LoadRun, Mover, OccupationFamilyRow,
+  OccupationInfo, OccupationScores, OccupationSummary, TaskFamily, TaskFamilyRow,
 } from './types-occupations'
 
 /**
@@ -102,4 +102,83 @@ export function toTaskFamilies(rows: TaskFamilyRow[], members: OccupationFamilyR
     }))
     .sort((a, b) => Number(a.family_code === 'autres') - Number(b.family_code === 'autres')
       || b.n_postings_12m - a.n_postings_12m)
+}
+
+/**
+ * Les métiers qui montent (ou reculent) le plus sur un an, parmi ceux qui ont une Dynamique.
+ * notedCodes : les codes qui ont une note documentée (notes.ts), signalés sur le tableau de bord.
+ */
+export function topMovers(
+  showcase: OccupationSummary[], notedCodes: string[], n = 3,
+): { rising: Mover[]; falling: Mover[] } {
+  const measured: Mover[] = showcase
+    .filter(o => o.dynamic_change_pct !== null)
+    .map(o => ({
+      noc21_code: o.noc21_code,
+      name: o.noc21_name,
+      change_pct: o.dynamic_change_pct as number,
+      has_note: notedCodes.includes(o.noc21_code),
+    }))
+    .sort((a, b) => b.change_pct - a.change_pct)
+  return {
+    rising: measured.filter(m => m.change_pct > 0).slice(0, n),
+    falling: measured.filter(m => m.change_pct < 0).slice(-n).reverse(),  // la plus forte baisse en premier
+  }
+}
+
+/**
+ * La comparaison en base 100 : chaque part est divisée par celle de la première année, × 100.
+ * 88 = la part du groupe a baissé de 12 % depuis la première année. Met 2 groupes de tailles
+ * très différentes (14 % et 47 % des offres) sur la même échelle.
+ */
+export function toIndexSeries(series: GroupComparison['series']): { year: number; automatable: number | null; control: number | null }[] {
+  const first = series[0]
+  const index = (value: number | null, base: number | null | undefined) =>
+    value === null || !base ? null : (value / base) * 100
+  return series.map(s => ({
+    year: s.year,
+    automatable: index(s.automatable, first?.automatable),
+    control: index(s.control, first?.control),
+  }))
+}
+
+/** Les colonnes par lesquelles on peut trier la liste des métiers (clé de l'adresse ?tri=). */
+export const SORT_KEYS = ['score', 'demande', 'dynamique', 'tension', 'automatisabilite', 'offres', 'evolution'] as const
+export type SortKey = (typeof SORT_KEYS)[number]
+export type SortOrder = 'desc' | 'asc'
+
+const SORT_VALUE: Record<SortKey, (o: OccupationSummary) => number | null> = {
+  score: o => o.scores.overall_score,
+  demande: o => o.scores.demand_score,
+  dynamique: o => o.scores.dynamic_score,
+  tension: o => o.scores.tension_score,
+  automatisabilite: o => o.scores.automation_score,
+  offres: o => o.scores.n_postings_12m,
+  evolution: o => o.dynamic_change_pct,
+}
+
+/**
+ * La liste des métiers triée par une colonne. Le rang (#) reste celui du score général,
+ * quel que soit le tri ; un métier sans valeur (non classé, sans Dynamique…) reste en bas.
+ * Une clé ou un ordre inconnus (adresse modifiée à la main) reviennent au tri par défaut.
+ */
+export function sortOccupations(
+  occupations: OccupationSummary[], key: string | undefined, order: string | undefined,
+): { rows: (OccupationSummary & { rank: number | null })[]; key: SortKey; order: SortOrder } {
+  const sortKey: SortKey = (SORT_KEYS as readonly string[]).includes(key ?? '') ? key as SortKey : 'score'
+  const sortOrder: SortOrder = order === 'asc' ? 'asc' : 'desc'
+  // Rang du score général : 1 = le meilleur score ; null pour un métier non classé
+  const ranked = [...occupations]
+    .filter(o => o.scores.overall_score !== null)
+    .sort((a, b) => (b.scores.overall_score as number) - (a.scores.overall_score as number))
+  const rankOf = new Map(ranked.map((o, i) => [o.noc21_code, i + 1]))
+  const value = SORT_VALUE[sortKey]
+  const rows = occupations
+    .map(o => ({ ...o, rank: rankOf.get(o.noc21_code) ?? null }))
+    .sort((a, b) => {
+      const va = value(a), vb = value(b)
+      if (va === null || vb === null) return Number(va === null) - Number(vb === null)  // les vides en bas
+      return sortOrder === 'desc' ? vb - va : va - vb
+    })
+  return { rows, key: sortKey, order: sortOrder }
 }

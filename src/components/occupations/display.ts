@@ -34,10 +34,15 @@ export function formatChange(value: number | null, digits = 0): string {
   return `${sign}${formatDecimal(Math.abs(rounded), digits)} %`
 }
 
-/** Couleur du texte d'une variation : vert si hausse, rouge si baisse. */
+/** Couleurs des variations, partagées par toute l'app : le vert de l'app pour une hausse,
+ *  un brique doux (moins voyant qu'un rouge vif) pour une baisse. */
+export const UP = { text: 'text-[#257b57]', bar: 'bg-[#8CC5A8]' }
+export const DOWN = { text: 'text-[#A8584F]', bar: 'bg-[#E2B8B1]' }
+
+/** Couleur du texte d'une variation : vert si hausse, brique si baisse. */
 export function changeColor(value: number | null): string {
   if (value === null || Math.round(value) === 0) return 'text-[#707478]'
-  return value > 0 ? 'text-[#257b57]' : 'text-[#C62828]'
+  return value > 0 ? UP.text : DOWN.text
 }
 
 /** Les intitulés arrivent en minuscules ou non selon l'employeur : « census enumerator » → « Census enumerator ». */
@@ -60,8 +65,8 @@ export const MIN_POSTINGS_FOR_SHARES = 30
 
 /** Les 4 sous-scores, dans l'ordre d'affichage (liste et fiche). */
 export const SCORE_KEYS = [
-  { key: 'demand_score', label: 'Demande' },
-  { key: 'dynamic_score', label: 'Dynamique' },
-  { key: 'tension_score', label: 'Tension' },
-  { key: 'automation_score', label: 'Automatisabilité' },
+  { key: 'demand_score', label: 'Demande', sort: 'demande' },
+  { key: 'dynamic_score', label: 'Dynamique', sort: 'dynamique' },
+  { key: 'tension_score', label: 'Tension', sort: 'tension' },
+  { key: 'automation_score', label: 'Automatisabilité', sort: 'automatisabilite' },
 ] as const

@@ -7,6 +7,8 @@ import * as db from './mock'
 export {
   getMethodology, getOccupation, getOccupations, getPublication, getTaskFamilies,
 } from './occupations'
+export { getOverview } from './overview'
+export { SORT_KEYS, sortOccupations, type SortKey, type SortOrder } from './transform'
 export type * from './types-occupations'
 import type {
   CollectionOpportunity, CollectionReport, CollectionRun, CollectionStatus,

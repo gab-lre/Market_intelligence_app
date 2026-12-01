@@ -14,6 +14,7 @@ import {
   Sprout,
   Briefcase,
   BookOpen,
+  Layers,
 } from 'lucide-react';
 import { isMvpMode } from '@/lib/flags';
 
@@ -33,6 +34,7 @@ const NAV_ITEMS: {
       { href: '/opportunities', label: 'Opportunités',  icon: Lightbulb,       match: (p: string) => p.startsWith('/opportunities'), hiddenInMvp: true },
       // En mode MVP, les métiers du Guichet-Emplois remplacent les opportunités (étape 9).
       { href: '/occupations',   label: 'Métiers',       icon: Briefcase,       match: (p: string) => p.startsWith('/occupations'), onlyInMvp: true },
+      { href: '/families',      label: 'Familles',      icon: Layers,          match: (p: string) => p.startsWith('/families'), onlyInMvp: true },
       // Page Documents supprimée : l'entrée mène à la liste des rapports.
       { href: '/reports',       label: 'Mes Documents', icon: FolderOpen,      match: (p: string) => p.startsWith('/documents'), hiddenInMvp: true },
       { href: '/reports',       label: 'Rapports',      icon: BarChart2,       match: (p: string) => p.startsWith('/reports'), hiddenInMvp: true },

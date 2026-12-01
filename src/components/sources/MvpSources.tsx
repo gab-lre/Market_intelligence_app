@@ -1,6 +1,8 @@
 import { ExternalLink } from 'lucide-react'
 import type { PublicationInfo } from '@/lib/data'
 import { formatInt, formatMonth } from '@/components/occupations/display'
+import CardTitle from '@/components/CardTitle'
+import PageHeader from '@/components/PageHeader'
 
 // Page Sources du MVP Guichet-Emplois (étape 10) : les 2 sources, leur licence,
 // la publication et l'historique des chargements. Données : getPublication().
@@ -38,13 +40,11 @@ export default function MvpSources({ info }: { info: PublicationInfo }) {
   ]
 
   return (
-    <div className="flex flex-col gap-4 h-full min-h-0 pb-4 w-full">
-      <div className="shrink-0 mb-2">
-        <h1 className="text-[22px] font-black text-[#1A1C1E] tracking-tight">Sources de données</h1>
-        <p className="text-[13px] text-[#707478] font-medium mt-0.5">D&apos;où viennent les chiffres, et quand ils ont été mis à jour.</p>
-      </div>
+    <div className="w-full flex-1 flex flex-col gap-2">
+      <PageHeader title="Sources de données"
+        subtitle="D'où viennent les chiffres, et quand ils ont été mis à jour. Contient des informations visées par la Licence du gouvernement ouvert – Canada." />
 
-      <div className="grid grid-cols-3 gap-3 shrink-0">
+      <div className="grid grid-cols-3 gap-2 shrink-0">
         {kpis.map(k => (
           <div key={k.label} className={CARD}>
             <p className="text-[15px] font-black text-[#1A1C1E] leading-snug">{k.value}</p>
@@ -53,13 +53,12 @@ export default function MvpSources({ info }: { info: PublicationInfo }) {
         ))}
       </div>
 
-      <div className="flex-1 overflow-y-auto plugin-noscrollbar space-y-3 min-h-0">
-        <div className="grid grid-cols-2 gap-3">
+      <>
+        <div className="grid grid-cols-2 gap-2">
           {SOURCES.map(s => (
             <div key={s.name} className={CARD}>
-              <h3 className="font-black text-[#1A1C1E] text-[15px]">{s.name}</h3>
-              <p className="text-[11px] text-[#707478] font-bold mt-0.5">{s.publisher}</p>
-              <p className="text-[12px] text-[#707478] font-medium mt-3 leading-relaxed">{s.desc}</p>
+              <CardTitle title={s.name} subtitle={s.publisher} className="mb-3" />
+              <p className="text-[12px] text-[#1A1C1E] font-medium leading-relaxed">{s.desc}</p>
               <div className="flex items-center gap-4 mt-4">
                 <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] font-bold text-[#257b57] hover:underline">
                   Jeu de données <ExternalLink className="w-3 h-3" />
@@ -72,16 +71,12 @@ export default function MvpSources({ info }: { info: PublicationInfo }) {
           ))}
         </div>
 
-        <p className="text-[11px] text-[#707478] font-medium px-2">
-          Contient des informations visées par la Licence du gouvernement ouvert – Canada.
-          Les offres restent hors ligne : seuls des agrégats (par métier et par mois) sont publiés.
-        </p>
-
         <div className={CARD}>
-          <h3 className="font-black text-[#1A1C1E] text-[15px]">Historique des chargements</h3>
-          <p className="text-[11px] text-[#707478] font-medium mt-0.5 mb-5">
-            Le dernier chargement de chaque mois ({loadRuns.length} mois), du plus récent au plus ancien.
-          </p>
+          <CardTitle
+            title="Historique des chargements"
+            subtitle={<>Le dernier chargement de chaque mois ({loadRuns.length} mois), du plus récent au plus ancien. Les offres restent hors ligne : seuls des agrégats sont publiés.</>}
+            className="mb-5"
+          />
           <div className="overflow-hidden rounded-2xl border border-[#F0F2F4]">
             <table className="w-full text-left">
               <thead>
@@ -105,7 +100,7 @@ export default function MvpSources({ info }: { info: PublicationInfo }) {
             </table>
           </div>
         </div>
-      </div>
+      </>
     </div>
   )
 }

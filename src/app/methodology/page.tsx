@@ -1,4 +1,6 @@
 import { getMethodology, getPublication } from '@/lib/data'
+import CardTitle from '@/components/CardTitle'
+import PageHeader from '@/components/PageHeader'
 import { GroupComparisonChart } from '@/components/methodology/GroupComparisonChart'
 import { RobustnessTable, WeightsTable } from '@/components/methodology/ResultTables'
 import { formatChange, formatDecimal, formatInt, formatMonth, formatShare } from '@/components/occupations/display'
@@ -6,14 +8,13 @@ import { formatChange, formatDecimal, formatInt, formatMonth, formatShare } from
 // Page Méthode (étape 10) : comment les métiers sont classés, et ce qu'on peut en conclure.
 // Le texte décrit des RÈGLES (seuils, formule) ; tous les RÉSULTATS viennent de Supabase.
 
-const CARD = 'bg-white rounded-[24px] p-8 shadow-[0_4px_20px_rgba(0,0,0,0.02)]'
-const TITLE = 'text-[11px] uppercase font-black tracking-widest text-slate-500 border-b-[3px] border-[#257b57] pb-2 inline-block mb-5'
+const CARD = 'bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]'
 const TEXT = 'text-[13px] text-[#1A1C1E] leading-relaxed'
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className={CARD}>
-      <h2 className={TITLE}>{title}</h2>
+      <CardTitle title={title} />
       <div className="space-y-3">{children}</div>
     </section>
   )
@@ -33,13 +34,8 @@ export default async function MethodologyPage() {
   const lastYear = c.series[c.series.length - 1]?.year
 
   return (
-    <div className="w-full flex-1 flex flex-col pt-2 pb-20 space-y-8">
-      <header>
-        <h1 className="text-3xl font-black text-[#1A1C1E] tracking-tight">Méthode</h1>
-        <p className="text-[13px] text-slate-500 font-medium mt-2">
-          Comment les métiers sont classés, ce que les chiffres permettent de conclure, et leurs limites.
-        </p>
-      </header>
+    <div className="w-full flex-1 flex flex-col gap-2">
+      <PageHeader title="Méthode" subtitle="Comment les métiers sont classés, ce que les chiffres permettent de conclure, et leurs limites." />
 
       <Section title="1. Les données">
         <p className={TEXT}>
