@@ -3,10 +3,13 @@
 // La version principale des offres est 'unique' (sans republications) : voir docs/projet.md.
 
 import { selectRows } from './supabase'
-import { isValidNocCode, latestLoadPerMonth, toOccupationSummary, type ScoreRowWithOccupation } from './transform'
+import {
+  isValidNocCode, latestLoadPerMonth, toBreakdown, toOccupationSummary, type ScoreRowWithOccupation,
+} from './transform'
 import type {
   DoseEffect, GroupShareMonthly, GroupShareYearly, LoadRun, Methodology, OccupationDetail,
-  OccupationMonth, OccupationSummary, OccupationTitle, Publication, PublicationInfo,
+  OccupationMonth, OccupationProvince, OccupationSector, OccupationSummary, OccupationTitle,
+  Publication, PublicationInfo,
   ScorePeriod, ScoreRobustness, ScoreWeights,
 } from './types-occupations'
 
@@ -27,20 +30,32 @@ export async function getOccupations(
   return rows.map(toOccupationSummary)
 }
 
-/** La fiche d'un métier : scores, courbe mensuelle et intitulés. null si le code n'existe pas. */
+/**
+ * La fiche d'un métier : scores, courbe mensuelle, intitulés, provinces et secteurs.
+ * null si le code n'existe pas.
+ */
 export async function getOccupation(code: string): Promise<OccupationDetail | null> {
   if (!isValidNocCode(code)) return null
   const byCode = { noc21_code: `eq.${code}` }
 
-  // Les 3 requêtes partent en même temps (Promise.all) : la page attend la plus lente, pas la somme.
-  const [scoreRows, monthly, titles] = await Promise.all([
+  // Les 5 requêtes partent en même temps (Promise.all) : la page attend la plus lente, pas la somme.
+  const [scoreRows, monthly, titles, provinces, sectors] = await Promise.all([
     selectRows<ScoreRowWithOccupation>(
       'mi_occupation_scores', { ...byCode, version: MAIN_VERSION }, 'mi_occupations'),
     selectRows<OccupationMonth>('mi_occupation_monthly', { ...byCode, order: 'month' }),
     selectRows<OccupationTitle>('mi_occupation_titles', { ...byCode, order: 'rank' }),
+    selectRows<OccupationProvince>('mi_occupation_provinces', byCode),
+    selectRows<OccupationSector>('mi_occupation_sectors', byCode),
   ])
   if (scoreRows.length === 0) return null
-  return { ...toOccupationSummary(scoreRows[0]), monthly, titles }
+  return {
+    ...toOccupationSummary(scoreRows[0]),
+    monthly,
+    titles,
+    provinces: toBreakdown(provinces.map(p => ({ label: p.province, n_postings: p.n_postings }))),
+    sectors: toBreakdown(sectors.map(s => ({ label: s.sector, n_postings: s.n_postings }))),
+    n_direct_postings: sectors.reduce((sum, s) => sum + s.n_postings, 0),
+  }
 }
 
 /** Les données de la page Méthode. */

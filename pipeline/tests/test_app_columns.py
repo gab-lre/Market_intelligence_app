@@ -15,7 +15,7 @@ def app_columns():
     return {table: re.findall(r"'(\w+)'", body) for table, body in blocks}
 
 
-def test_app_reads_all_12_tables():
+def test_app_reads_all_14_tables():
     assert sorted(app_columns()) == sorted(migration_columns())
 
 

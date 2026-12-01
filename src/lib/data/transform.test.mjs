@@ -3,7 +3,9 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { buildRestUrl, isValidNocCode, latestLoadPerMonth, toOccupationSummary } from './transform.ts'
+import {
+  buildRestUrl, isValidNocCode, latestLoadPerMonth, toBreakdown, toOccupationSummary,
+} from './transform.ts'
 
 test('buildRestUrl : adresse PostgREST avec select et filtres encodés', () => {
   const url = buildRestUrl('https://abc.supabase.co/', 'mi_occupations', 'noc21_code,noc21_name', {
@@ -53,4 +55,21 @@ test('latestLoadPerMonth : garde le dernier chargement de chaque mois, mois réc
     run('2026-09', '2026-11-28T09:00:00', 110), // rechargé : c'est lui qu'on garde
   ])
   assert.deepEqual(result.map(r => [r.month, r.row_count]), [['2026-10', 200], ['2026-09', 110]])
+})
+
+test('toBreakdown : parts du total, de la plus grande à la plus petite', () => {
+  const result = toBreakdown([
+    { label: 'Québec', n_postings: 30 },
+    { label: 'Ontario', n_postings: 50 },
+    { label: 'Alberta', n_postings: 20 },
+  ])
+  assert.deepEqual(result.map(r => r.label), ['Ontario', 'Québec', 'Alberta'])
+  assert.deepEqual(result.map(r => r.share), [0.5, 0.3, 0.2])
+})
+
+test("toBreakdown : à égalité, ordre alphabétique ; sans offre, aucune division par 0", () => {
+  const tied = toBreakdown([{ label: 'B', n_postings: 1 }, { label: 'A', n_postings: 1 }])
+  assert.deepEqual(tied.map(r => r.label), ['A', 'B'])
+  assert.deepEqual(toBreakdown([]), [])
+  assert.equal(toBreakdown([{ label: 'A', n_postings: 0 }])[0].share, 0)
 })

@@ -10,7 +10,7 @@ from load import ROOT, connect
 from scores import compute_scores
 from test_scores import INSERT_POSTINGS, OCCUPATIONS
 
-MIGRATION = ROOT / "supabase" / "migrations" / "0001_publication.sql"
+MIGRATIONS = sorted((ROOT / "supabase" / "migrations").glob("*.sql"))  # 0001, puis 0002…
 POSTING_COLUMNS = {"posting_id", "city", "original_job_title"}  # colonnes de niveau offre
 FAKE_URL = "postgresql://postgres.abcd:Sup3r-Secret@aws-0-ca-central-1.pooler.supabase.com:5432/postgres"
 
@@ -37,8 +37,8 @@ def con():
 
 
 def migration_columns():
-    """Les colonnes de chaque table, lues en exécutant les CREATE TABLE de la migration."""
-    sql = MIGRATION.read_text(encoding="utf-8")
+    """Les colonnes de chaque table, lues en exécutant les CREATE TABLE des migrations, dans l'ordre."""
+    sql = "\n".join(path.read_text(encoding="utf-8") for path in MIGRATIONS)
     statements = re.findall(r"create table if not exists .*?\n\);", sql, re.S)
     db = duckdb.connect()
     for statement in statements:
@@ -57,7 +57,7 @@ def view_columns(con, table):
 
 def test_views_have_exactly_the_migration_columns(con):
     expected = migration_columns()
-    assert sorted(expected) == sorted(publish.TABLES)  # mêmes 12 tables des deux côtés
+    assert sorted(expected) == sorted(publish.TABLES)  # mêmes 14 tables des deux côtés
     for table in publish.TABLES:
         # même noms ET même ordre : l'INSERT en ligne est positionnel
         assert view_columns(con, table) == expected[table], table
@@ -79,6 +79,29 @@ def test_monthly_has_every_occupation_and_month_and_titles_are_top_5(con):
     shares = con.execute("SELECT sum(share_all) FROM publish_mi_occupation_monthly "
                          "WHERE month = '2026-10'").fetchone()[0]
     assert shares == pytest.approx(1.0)  # les 4 métiers font tout le Canada de la mini-base
+
+
+def test_provinces_and_sectors_add_up(con):
+    # La mini-base n'a ni province ni secteur : on en donne, comme dans les vraies données
+    # (secteur pour les offres directes seulement). Les vues se recalculent à chaque lecture.
+    con.execute("UPDATE postings SET province = CASE WHEN hash(posting_id) % 3 = 0 "
+                "THEN 'Ontario' ELSE 'Québec' END, is_external = hash(posting_id) % 2 = 0")
+    con.execute("UPDATE postings SET naics = CASE WHEN hash(posting_id) % 5 = 0 "
+                "THEN 'Construction' ELSE 'Retail trade' END WHERE NOT is_external")
+    # Somme des provinces d'un métier = ses offres uniques sur 12 mois (score Demande)
+    gaps = con.execute("""
+        SELECT count(*) FROM occupation_scores AS s
+        LEFT JOIN (SELECT noc21_code, sum(n_postings) AS n
+                   FROM publish_mi_occupation_provinces GROUP BY ALL) AS p USING (noc21_code)
+        WHERE s.version = 'unique' AND coalesce(p.n, 0) <> s.n_postings_12m""").fetchone()[0]
+    assert gaps == 0
+    # Somme des secteurs d'un métier = ses offres DIRECTES sur 12 mois, et jamais plus
+    sectors, direct, total = con.execute("""
+        SELECT (SELECT sum(n_postings) FROM publish_mi_occupation_sectors),
+               count(*) FILTER (WHERE NOT is_external), count(*)
+        FROM recent_12m_postings""").fetchone()
+    assert sectors == direct
+    assert 0 < direct < total  # la mini-base a bien des offres directes ET des partenaires
 
 
 def test_dry_run_writes_the_files_without_any_connection(con, tmp_path, monkeypatch):
