@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { BookOpen, Briefcase, ChevronRight, Database } from 'lucide-react'
 import type { Overview } from '@/lib/data'
-import { formatChange, formatMonth } from '@/components/occupations/display'
+import { changeColor, formatChange, formatMonth } from '@/components/occupations/display'
 
 // Colonne de droite du tableau de bord MVP : le constat en 2 chiffres, les liens pour
 // explorer (à la place des boutons factices de l'ancienne app) et la fraîcheur des données.
@@ -12,10 +12,9 @@ const LINKS = [
 ]
 
 function Figure({ value, label }: { value: number | null; label: string }) {
-  const color = value === null ? 'text-[#707478]' : value < 0 ? 'text-[#C62828]' : 'text-[#257b57]'
   return (
     <div className="flex-1 bg-[#FAFBFC] border border-[#F0F2F4] rounded-2xl p-3">
-      <p className={`text-2xl font-black leading-none ${color}`}>{formatChange(value, 1)}</p>
+      <p className={`text-2xl font-black leading-none ${changeColor(value)}`}>{formatChange(value, 1)}</p>
       <p className="text-[10px] font-bold text-[#707478] mt-1.5 leading-tight">{label}</p>
     </div>
   )
@@ -26,13 +25,13 @@ export default function MvpSidebar({ finding, lastMonth }: { finding: Overview['
     <aside className="w-[320px] h-full bg-[#f4f6f8] flex flex-col shrink-0 z-10 relative">
       <div className="w-full h-full bg-white rounded-[32px] shadow-[0_4px_20px_rgba(0,0,0,0.03)] flex flex-col py-6 px-5 gap-6">
         <div>
-          <h3 className="text-[#1A1C1E] font-bold text-[17px] leading-tight">Le constat</h3>
-          <p className="text-[11px] text-[#707478] font-medium mt-1 mb-3">
-            Part des offres du Canada, de {finding.first_year ?? '—'} à {finding.last_year ?? '—'}
+          <h3 className="text-[#1A1C1E] font-bold text-[17px] leading-tight">Constat</h3>
+          <p className="text-[12px] text-[#1A1C1E] font-medium mt-2 mb-3 leading-relaxed">
+            Évolution de la part des offres d&apos;emploi au Canada, de {finding.first_year ?? '—'} à {finding.last_year ?? '—'} :
           </p>
           <div className="flex gap-2">
             <Figure value={finding.automatable_change_pct} label="Métiers automatisables" />
-            <Figure value={finding.control_change_pct} label="Métiers peu automatisables (témoin)" />
+            <Figure value={finding.control_change_pct} label="Métiers comparables, peu automatisables" />
           </div>
           <p className="text-[11px] text-[#707478] font-medium mt-3 leading-relaxed">
             Une association, pas une preuve de cause.{' '}

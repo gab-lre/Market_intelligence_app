@@ -42,6 +42,7 @@ export async function getOverview(): Promise<Overview> {
       n_showcase: showcase.length,
       n_rising: withDynamic.filter(o => (o.dynamic_change_pct as number) > 0).length,
       n_with_dynamic: withDynamic.length,
+      n_falling: withDynamic.filter(o => (o.dynamic_change_pct as number) < 0).length,
       automatable_share: series[series.length - 1]?.automatable ?? null,
     },
     families,

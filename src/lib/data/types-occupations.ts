@@ -158,6 +158,7 @@ export interface Overview {
     /** Métiers de la vitrine dont la part monte sur un an, parmi ceux qui ont une Dynamique. */
     n_rising: number
     n_with_dynamic: number
+    n_falling: number
     /** Part du groupe automatisable dans les offres du Canada, la dernière année (janvier à octobre). */
     automatable_share: number | null
   }
