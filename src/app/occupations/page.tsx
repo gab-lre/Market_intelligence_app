@@ -25,14 +25,14 @@ export default async function OccupationsPage() {
           <table className="w-full text-left">
             <thead className="sticky top-0 bg-white z-10 border-b border-[#F4F6F8]">
               <tr>
-                <th className="py-3 px-5 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8] w-12">#</th>
-                <th className="py-3 px-5 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8] w-[34%]">Métier</th>
-                <th className="py-3 px-5 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8] text-center">Score</th>
+                <th className="py-3 px-6 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8] w-12">#</th>
+                <th className="py-3 px-6 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8] w-[34%]">Métier</th>
+                <th className="py-3 px-6 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8] text-center">Score</th>
                 {SCORE_KEYS.map(s => (
                   <th key={s.key} className="py-3 px-3 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8] text-center">{s.label}</th>
                 ))}
-                <th className="py-3 px-5 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8] text-right whitespace-nowrap">Offres 12 mois</th>
-                <th className="py-3 px-5 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8] text-right whitespace-nowrap">Évolution sur 1 an</th>
+                <th className="py-3 px-6 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8] text-right whitespace-nowrap">Offres 12 mois</th>
+                <th className="py-3 px-6 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8] text-right whitespace-nowrap">Évolution sur 1 an</th>
                 <th className="py-3 px-3"></th>
               </tr>
             </thead>
@@ -43,10 +43,10 @@ export default async function OccupationsPage() {
                 const href = `/occupations/${o.noc21_code}`
                 return (
                   <tr key={o.noc21_code} className="border-b border-[#F4F6F8] hover:bg-[#FAFBFC] transition-colors group">
-                    <td className="py-4 px-5 text-[12px] font-black text-[#A0A4A8]">
+                    <td className="py-4 px-6 text-[12px] font-black text-[#A0A4A8]">
                       {overall === null ? '—' : i + 1}
                     </td>
-                    <td className="py-4 px-5">
+                    <td className="py-4 px-6">
                       <Link href={href} className="font-bold text-[13px] text-[#1A1C1E] leading-snug group-hover:text-[#257b57] transition-colors line-clamp-1">
                         {o.noc21_name}
                       </Link>
@@ -55,7 +55,7 @@ export default async function OccupationsPage() {
                         {overall === null && <span className="text-[#F57F17] font-bold"> · Non classé</span>}
                       </p>
                     </td>
-                    <td className="py-4 px-5">
+                    <td className="py-4 px-6">
                       <div className="flex justify-center">
                         {color ? (
                           <span className={`w-9 h-9 rounded-full flex items-center justify-center text-[12px] font-black ring-1 ${color.bg} ${color.text} ${color.ring}`}>
@@ -71,10 +71,10 @@ export default async function OccupationsPage() {
                         {formatScore(o.scores[s.key])}
                       </td>
                     ))}
-                    <td className="py-4 px-5 text-right font-black text-[13px] text-[#1A1C1E]">
+                    <td className="py-4 px-6 text-right font-black text-[13px] text-[#1A1C1E]">
                       {formatInt(o.scores.n_postings_12m)}
                     </td>
-                    <td className={`py-4 px-5 text-right text-[12px] font-black ${changeColor(o.dynamic_change_pct)}`}>
+                    <td className={`py-4 px-6 text-right text-[12px] font-black ${changeColor(o.dynamic_change_pct)}`}>
                       {formatChange(o.dynamic_change_pct)}
                     </td>
                     <td className="py-4 px-3">

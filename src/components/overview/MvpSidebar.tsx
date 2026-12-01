@@ -24,7 +24,7 @@ function Figure({ value, label }: { value: number | null; label: string }) {
 export default function MvpSidebar({ finding, lastMonth }: { finding: Overview['finding']; lastMonth: string | null }) {
   return (
     <aside className="w-[320px] h-full bg-[#f4f6f8] flex flex-col shrink-0 z-10 relative">
-      <div className="w-full h-full bg-white rounded-[32px] shadow-[0_4px_20px_rgba(0,0,0,0.03)] flex flex-col py-6 px-5 gap-6">
+      <div className="w-full h-full bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex flex-col p-6 gap-6">
         <div>
           <h3 className="text-[#1A1C1E] font-bold text-[17px] leading-tight">Constat</h3>
           <p className="text-[12px] text-[#1A1C1E] font-medium mt-2 mb-3 leading-relaxed">

@@ -17,7 +17,7 @@ const CARD = 'bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.02)]'
 
 function Kpi({ value, label, context }: { value: string; label: string; context: string }) {
   return (
-    <div className={`${CARD} p-5 h-[105px] flex flex-col justify-between`}>
+    <div className={`${CARD} p-6 h-[112px] flex flex-col justify-between`}>
       <span className="text-3xl font-black text-[#1A1C1E] leading-none whitespace-nowrap">{value}</span>
       <div>
         <h4 className="text-[13px] font-bold text-[#1A1C1E] leading-tight">{label}</h4>
@@ -32,7 +32,7 @@ function Panel({ title, subtitle, link, children }: {
   title: string; subtitle: string; link?: { href: string; label: string }; children: React.ReactNode
 }) {
   return (
-    <div className={`${CARD} p-5 flex flex-col min-h-0`}>
+    <div className={`${CARD} p-6 flex flex-col min-h-0`}>
       <div className="flex items-baseline justify-between gap-3 shrink-0">
         <h3 className="text-[#1A1C1E] font-bold text-[15px] tracking-tight">{title}</h3>
         {link && (

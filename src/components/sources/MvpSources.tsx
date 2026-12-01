@@ -39,8 +39,9 @@ export default function MvpSources({ info }: { info: PublicationInfo }) {
   ]
 
   return (
-    <div className="flex flex-col gap-3 h-full min-h-0 pb-4 w-full">
-      <PageHeader title="Sources de données" subtitle="D'où viennent les chiffres, et quand ils ont été mis à jour." />
+    <div className="w-full flex-1 flex flex-col gap-3">
+      <PageHeader title="Sources de données"
+        subtitle="D'où viennent les chiffres, et quand ils ont été mis à jour. Contient des informations visées par la Licence du gouvernement ouvert – Canada." />
 
       <div className="grid grid-cols-3 gap-3 shrink-0">
         {kpis.map(k => (
@@ -51,7 +52,7 @@ export default function MvpSources({ info }: { info: PublicationInfo }) {
         ))}
       </div>
 
-      <div className="flex-1 overflow-y-auto plugin-noscrollbar space-y-3 min-h-0">
+      <>
         <div className="grid grid-cols-2 gap-3">
           {SOURCES.map(s => (
             <div key={s.name} className={CARD}>
@@ -70,15 +71,10 @@ export default function MvpSources({ info }: { info: PublicationInfo }) {
           ))}
         </div>
 
-        <p className="text-[11px] text-[#707478] font-medium px-2">
-          Contient des informations visées par la Licence du gouvernement ouvert – Canada.
-          Les offres restent hors ligne : seuls des agrégats (par métier et par mois) sont publiés.
-        </p>
-
         <div className={CARD}>
           <h3 className="font-black text-[#1A1C1E] text-[15px]">Historique des chargements</h3>
           <p className="text-[11px] text-[#707478] font-medium mt-0.5 mb-5">
-            Le dernier chargement de chaque mois ({loadRuns.length} mois), du plus récent au plus ancien.
+            Le dernier chargement de chaque mois ({loadRuns.length} mois), du plus récent au plus ancien. Les offres restent hors ligne : seuls des agrégats sont publiés.
           </p>
           <div className="overflow-hidden rounded-2xl border border-[#F0F2F4]">
             <table className="w-full text-left">
@@ -103,7 +99,7 @@ export default function MvpSources({ info }: { info: PublicationInfo }) {
             </table>
           </div>
         </div>
-      </div>
+      </>
     </div>
   )
 }

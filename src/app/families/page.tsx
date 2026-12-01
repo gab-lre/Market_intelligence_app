@@ -10,10 +10,10 @@ const CARD = 'bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]'
 export default async function FamiliesPage() {
   const { families, movers } = await getOverview()
   return (
-    <div className="w-full flex-1 flex flex-col gap-3 pb-20">
+    <div className="w-full flex-1 flex flex-col gap-3">
       <PageHeader
         title="Familles de tâches"
-        subtitle="Les 50 métiers suivis, regroupés par grande catégorie de la classification canadienne (CNP), et décrits par les tâches où ils se distinguent selon OaSIS."
+        subtitle="Les 50 métiers suivis, regroupés par grande catégorie de la classification canadienne (CNP) et décrits par les tâches où ils se distinguent selon OaSIS. Une catégorie de moins de 3 métiers est regroupée dans « Autres métiers »."
       />
 
       <div className="grid grid-cols-2 gap-3">
@@ -28,9 +28,6 @@ export default async function FamiliesPage() {
         <Movers rising={movers.rising} falling={movers.falling} />
       </section>
 
-      <p className="text-[11px] text-[#A0A4A8] font-medium">
-        Une catégorie qui compte moins de 3 métiers suivis est regroupée dans « Autres métiers ». Détails sur la page Méthode.
-      </p>
     </div>
   )
 }

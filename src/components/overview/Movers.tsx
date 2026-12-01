@@ -27,7 +27,7 @@ export default function Movers({ rising, falling }: { rising: Mover[]; falling: 
   const max = Math.max(...[...rising, ...falling].map(m => Math.abs(m.change_pct)), 0)
   const hasNote = [...rising, ...falling].some(m => m.has_note)
   return (
-    <div className="flex flex-col gap-4 h-full">
+    <div className="flex flex-col gap-4">
       <div>
         <p className="text-[11px] font-bold text-[#1A1C1E] mb-1 px-2">Les plus fortes hausses</p>
         <ul>{rising.map(m => <Row key={m.noc21_code} m={m} max={max} />)}</ul>
@@ -37,7 +37,7 @@ export default function Movers({ rising, falling }: { rising: Mover[]; falling: 
         <ul>{falling.map(m => <Row key={m.noc21_code} m={m} max={max} />)}</ul>
       </div>
       {hasNote && (
-        <p className="text-[10px] text-[#A0A4A8] font-medium px-2 mt-auto">* Chiffre à nuancer, expliqué sur la fiche du métier.</p>
+        <p className="text-[10px] text-[#A0A4A8] font-medium px-2">* Chiffre à nuancer, expliqué sur la fiche du métier.</p>
       )}
     </div>
   )

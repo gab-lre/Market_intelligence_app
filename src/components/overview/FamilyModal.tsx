@@ -10,9 +10,9 @@ export default function FamilyModal({ family }: { family: OverviewFamily }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
       <Link href="/" scroll={false} aria-label="Fermer" className="absolute inset-0 bg-[#1A1C1E]/20 backdrop-blur-sm" />
       <div role="dialog" aria-modal="true" aria-labelledby="family-title"
-        className="relative w-full max-w-[680px] max-h-[85vh] overflow-y-auto bg-white rounded-[28px] p-8 shadow-[0_20px_60px_rgba(0,0,0,0.15)] flex flex-col gap-4">
+        className="relative w-full max-w-[680px] max-h-[85vh] overflow-y-auto bg-white rounded-[24px] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.15)] flex flex-col gap-4">
         <Link href="/" scroll={false} aria-label="Fermer"
-          className="absolute top-5 right-5 w-8 h-8 flex items-center justify-center rounded-full text-[#707478] hover:bg-[#F4F6F8] hover:text-[#1A1C1E]">
+          className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full text-[#707478] hover:bg-[#F4F6F8] hover:text-[#1A1C1E]">
           <X className="w-4 h-4" />
         </Link>
         <div>

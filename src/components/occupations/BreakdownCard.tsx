@@ -13,7 +13,7 @@ export default function BreakdownCard({ title, subtitle, items, total }: {
   const restShare = rest.reduce((sum, item) => sum + item.share, 0)
 
   return (
-    <div className="bg-white rounded-[24px] p-8 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
+    <div className="bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
       <h3 className="text-[11px] uppercase font-black tracking-widest text-slate-500 border-b-[3px] border-[#257b57] pb-2 inline-block mb-2">{title}</h3>
       <p className="text-[11px] text-slate-400 font-medium mb-5">{subtitle}</p>
       {total < MIN_POSTINGS_FOR_SHARES ? (

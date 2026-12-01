@@ -7,7 +7,7 @@ import { formatChange, formatDecimal, formatInt, formatMonth, formatShare } from
 // Page Méthode (étape 10) : comment les métiers sont classés, et ce qu'on peut en conclure.
 // Le texte décrit des RÈGLES (seuils, formule) ; tous les RÉSULTATS viennent de Supabase.
 
-const CARD = 'bg-white rounded-[24px] p-8 shadow-[0_4px_20px_rgba(0,0,0,0.02)]'
+const CARD = 'bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]'
 const TITLE = 'text-[11px] uppercase font-black tracking-widest text-slate-500 border-b-[3px] border-[#257b57] pb-2 inline-block mb-5'
 const TEXT = 'text-[13px] text-[#1A1C1E] leading-relaxed'
 
@@ -34,7 +34,7 @@ export default async function MethodologyPage() {
   const lastYear = c.series[c.series.length - 1]?.year
 
   return (
-    <div className="w-full flex-1 flex flex-col gap-3 pb-20">
+    <div className="w-full flex-1 flex flex-col gap-3">
       <PageHeader title="Méthode" subtitle="Comment les métiers sont classés, ce que les chiffres permettent de conclure, et leurs limites." />
 
       <Section title="1. Les données">

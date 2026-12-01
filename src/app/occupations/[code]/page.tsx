@@ -9,7 +9,7 @@ import { capitalize, formatInt, formatScore } from '@/components/occupations/dis
 // Fiche d'un métier (étape 9) : score général, 4 sous-scores, courbe mensuelle,
 // provinces, secteurs et exemples d'intitulés. Toutes les données viennent de getOccupation.
 
-const CARD = 'bg-white rounded-[24px] p-8 shadow-[0_4px_20px_rgba(0,0,0,0.02)]'
+const CARD = 'bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]'
 const CARD_TITLE = 'text-[11px] uppercase font-black tracking-widest text-slate-500 border-b-[3px] border-[#257b57] pb-2 inline-block'
 const BADGE = 'px-2.5 py-1 text-[11px] font-bold tracking-wider uppercase rounded-[8px] shadow-sm border'
 
@@ -21,12 +21,12 @@ export default async function OccupationPage({ params }: { params: Promise<{ cod
   const overall = o.scores.overall_score
 
   return (
-    <div className="w-full flex-1 flex flex-col pt-2 pb-20">
+    <div className="w-full flex-1 flex flex-col">
       <div className="flex items-center gap-4 mb-2 shrink-0">
         <BackButton />
       </div>
 
-      <div className="space-y-8 flex-1">
+      <div className="space-y-3 flex-1">
         <header>
           <div className="flex items-center gap-3 mb-3">
             {overall === null ? (
@@ -66,7 +66,7 @@ export default async function OccupationPage({ params }: { params: Promise<{ cod
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-8">
+        <div className="grid grid-cols-2 gap-3">
           <BreakdownCard
             title="Provinces"
             subtitle="Part des offres du métier, 12 derniers mois."
