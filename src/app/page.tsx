@@ -12,9 +12,13 @@ function formatTrend(value: number) {
   return `${value >= 0 ? '+' : ''}${value.toLocaleString('fr-FR', { maximumFractionDigits: 1 })}%`;
 }
 
-export default async function DashboardPage() {
-  // Mode MVP : le tableau de bord du Guichet-Emplois. Sans le flag, l'ancien ci-dessous, inchangé.
-  if (isMvpMode) return <MvpDashboard data={await getOverview()} />;
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ famille?: string }> }) {
+  // Mode MVP : le tableau de bord du Guichet-Emplois (?famille=14 ouvre une famille par-dessus).
+  // Sans le flag, l'ancien ci-dessous, inchangé.
+  if (isMvpMode) {
+    const { famille } = await searchParams;
+    return <MvpDashboard data={await getOverview()} familyCode={famille} />;
+  }
 
   const { kpis, trends, departments, evolution, opportunities, recentReports, recentRuns } = await getDashboardData();
 

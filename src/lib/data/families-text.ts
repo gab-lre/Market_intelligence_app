@@ -78,37 +78,3 @@ export function describeFamily(f: FamilyFacts): string[] {
 
   return [first, second, third]
 }
-
-/** Une variation en % avec une décimale et son signe : −11,7 %. */
-const signed1 = (value: number) => {
-  const v = Math.round(value * 10) / 10
-  return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toLocaleString(LOCALE)} %`
-}
-
-/**
- * Les 2 phrases d'ensemble du tableau de bord. Chacune compare sur UNE période :
- * les familles sur un an, puis les 2 groupes de la même première à la même dernière année.
- */
-export function overviewHeadline(
-  families: { family_label: string; dynamic_change_pct: number | null }[],
-  comparison: { automatableChangePct: number | null; controlChangePct: number | null; firstYear?: number; lastYear?: number },
-): string[] {
-  const sentences: string[] = []
-  const measured = families.filter(f => f.dynamic_change_pct !== null)
-    .sort((a, b) => (a.dynamic_change_pct as number) - (b.dynamic_change_pct as number))
-  if (measured.length > 0) {
-    const falling = measured.filter(f => Math.round(f.dynamic_change_pct as number) < 0).length
-    const worst = measured[0]
-    const best = measured[measured.length - 1]
-    const range = `de ${signed(best.dynamic_change_pct as number)} (${best.family_label.toLowerCase()}) à ${signed(worst.dynamic_change_pct as number)} (${worst.family_label.toLowerCase()})`
-    sentences.push(falling === measured.length
-      ? `En un an, les ${measured.length} familles de tâches pèsent moins dans les offres, ${range}.`
-      : `En un an, ${falling} familles de tâches sur ${measured.length} pèsent moins dans les offres, ${range}.`)
-  }
-  const { automatableChangePct: a, controlChangePct: c, firstYear, lastYear } = comparison
-  if (a !== null && c !== null && firstYear && lastYear) {
-    sentences.push(`De ${firstYear} à ${lastYear}, la part des métiers automatisables évolue de ${signed1(a)}, ` +
-      `celle des métiers peu automatisables de mêmes niveaux de formation de ${signed1(c)}.`)
-  }
-  return sentences
-}

@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { describeFamily, fractionWord, overviewHeadline, withoutArticle } from './families-text.ts'
+import { describeFamily, fractionWord, withoutArticle } from './families-text.ts'
 
 const plain = text => text.replace(/\s/g, ' ')  // espaces insécables de fr-CA → espaces simples
 const facts = (overrides = {}) => ({
@@ -53,16 +53,4 @@ test('fractionWord et withoutArticle', () => {
   assert.equal(fractionWord(0.19), null)
   assert.equal(withoutArticle("l'analyse de données"), 'analyse de données')
   assert.equal(withoutArticle('les échanges entre collègues'), 'échanges entre collègues')
-})
-
-test('overviewHeadline : une période par phrase', () => {
-  const sentences = overviewHeadline(
-    [{ family_label: 'Autres métiers', dynamic_change_pct: -31.8 }, { family_label: 'Droit', dynamic_change_pct: -13.8 },
-     { family_label: 'Sans mesure', dynamic_change_pct: null }],
-    { automatableChangePct: -11.68, controlChangePct: 7.16, firstYear: 2023, lastYear: 2026 },
-  ).map(plain)
-  assert.deepEqual(sentences, [
-    'En un an, les 2 familles de tâches pèsent moins dans les offres, de −14 % (droit) à −32 % (autres métiers).',
-    'De 2023 à 2026, la part des métiers automatisables évolue de −11,7 %, celle des métiers peu automatisables de mêmes niveaux de formation de +7,2 %.',
-  ])
 })

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   buildRestUrl, isValidNocCode, latestLoadPerMonth, toBreakdown, toGroupComparison,
-  toOccupationSummary, toTaskFamilies,
+  toOccupationSummary, toTaskFamilies, topMovers,
 } from './transform.ts'
 
 test('buildRestUrl : adresse PostgREST avec select et filtres encodés', () => {
@@ -118,4 +118,23 @@ test('toTaskFamilies : métiers rattachés et triés, « autres » à la fin, Dy
   assert.equal(result[0].dynamic_change_pct, null)
   assert.ok(Math.abs(result[1].dynamic_change_pct - -15) < 1e-9)
   assert.deepEqual(result[2].occupations, [])
+})
+
+const occ = (noc21_code, dynamic_change_pct) => ({ noc21_code, noc21_name: `M${noc21_code}`, dynamic_change_pct })
+
+test('topMovers : les plus fortes hausses et baisses, sans les métiers non mesurés', () => {
+  const { rising, falling } = topMovers([
+    occ('1', 33), occ('2', 18), occ('3', 9), occ('4', 4), occ('5', null),
+    occ('6', -10), occ('7', -55), occ('11102', -63), occ('8', -41),
+  ], ['11102'])
+  assert.deepEqual(rising.map(m => m.change_pct), [33, 18, 9])
+  assert.deepEqual(falling.map(m => m.change_pct), [-63, -55, -41])
+  assert.equal(falling[0].has_note, true)   // cas documenté : signalé
+  assert.equal(falling[1].has_note, false)
+})
+
+test('topMovers : moins de 3 hausses, aucune baisse', () => {
+  const { rising, falling } = topMovers([occ('1', 5), occ('2', 0)], [])
+  assert.deepEqual(rising.map(m => m.noc21_code), ['1'])
+  assert.deepEqual(falling, [])
 })

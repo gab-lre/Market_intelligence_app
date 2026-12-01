@@ -2,8 +2,8 @@
 // Testées par `node --test` dans transform.test.mjs, sans aucune bibliothèque.
 
 import type {
-  BreakdownItem, GroupComparison, GroupShareYearly, LoadRun, OccupationFamilyRow, OccupationInfo,
-  OccupationScores, OccupationSummary, TaskFamily, TaskFamilyRow,
+  BreakdownItem, GroupComparison, GroupShareYearly, LoadRun, Mover, OccupationFamilyRow,
+  OccupationInfo, OccupationScores, OccupationSummary, TaskFamily, TaskFamilyRow,
 } from './types-occupations'
 
 /**
@@ -102,4 +102,26 @@ export function toTaskFamilies(rows: TaskFamilyRow[], members: OccupationFamilyR
     }))
     .sort((a, b) => Number(a.family_code === 'autres') - Number(b.family_code === 'autres')
       || b.n_postings_12m - a.n_postings_12m)
+}
+
+/**
+ * Les métiers qui montent (ou reculent) le plus sur un an, parmi ceux qui ont une Dynamique.
+ * notedCodes : les codes qui ont une note documentée (notes.ts), signalés sur le tableau de bord.
+ */
+export function topMovers(
+  showcase: OccupationSummary[], notedCodes: string[], n = 3,
+): { rising: Mover[]; falling: Mover[] } {
+  const measured: Mover[] = showcase
+    .filter(o => o.dynamic_change_pct !== null)
+    .map(o => ({
+      noc21_code: o.noc21_code,
+      name: o.noc21_name,
+      change_pct: o.dynamic_change_pct as number,
+      has_note: notedCodes.includes(o.noc21_code),
+    }))
+    .sort((a, b) => b.change_pct - a.change_pct)
+  return {
+    rising: measured.filter(m => m.change_pct > 0).slice(0, n),
+    falling: measured.filter(m => m.change_pct < 0).slice(-n).reverse(),  // la plus forte baisse en premier
+  }
 }
