@@ -1,6 +1,6 @@
 # Projet : MVP Guichet-Emplois
 
-Référence pour Claude Code. Mis à jour le 2026-12-01 (étape 9a). Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
+Référence pour Claude Code. Mis à jour le 2026-12-01 (étape 9b). Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
 
 ## But
 
@@ -103,7 +103,7 @@ Montrer pour quelles tâches automatisables les employeurs canadiens embauchent 
 - **Robustesse** (Spearman sur les métiers classés, puis sur la vitrine, avec le nombre de métiers restés dans le top 20) : `automation_40` 0,917 / 0,982 (19 sur 20 dans la vitrine) ; `demand_dynamic` 0,892 / 0,819 (13 sur 20) ; versions `unique` contre `all` 0,941 / 0,854 (16 sur 20). Toutes les corrélations sont ≥ 0,8. Le top 20 de la vitrine dépend surtout du poids donné à la Demande et à la Dynamique.
 - **Résultat** (vitrine, version `unique`) : en tête, *Software developers and programmers* (77,7), *Business management consulting* (73,8), *Financial auditors and accountants* (69,1), *Receptionists* (69,0), *Procurement agents* (67,4). Seuls 8 des 50 métiers de la vitrine ont une part en hausse (ratio > 1).
 - **Cas notés** (on ne retouche pas les données) :
-  - *Survey interviewers and statistical clerks* (14110) : l'embauche du **Recensement de 2026** (de 166 à 225 offres par mois de janvier à juin 2026, contre moins de 10 avant). Elle gonfle sa Demande et sa Tension, et il n'a pas de Dynamique (moins de 30 offres de 2026-08 à 2026-10). Il est non classé, et **sa fiche devra le signaler**.
+  - *Survey interviewers and statistical clerks* (14110) : l'embauche du **Recensement de 2026** (de 147 à 225 offres uniques par mois de janvier à mai 2026, 45 en juin, contre moins de 10 avant ; corrigé à l'étape 9, l'ancien texte disait « de 166 à 225, de janvier à juin »). Elle gonfle sa Demande et sa Tension, et il n'a pas de Dynamique (moins de 30 offres de 2026-08 à 2026-10). Il est non classé, et **sa fiche devra le signaler**.
   - **Les pics d'octobre 2025, venus des sites partenaires**. *Financial advisors* a 240 offres en octobre, contre environ 95 les autres mois (234 de partenaires), soit un ratio de 0,37. *Pharmacy technicians* a 178 offres, contre environ 33 (175 de partenaires), soit un ratio de 0,47. Octobre 2025 n'a **pas** de pic général (environ 38 800 offres uniques, contre 38 000 à 41 000 pour ses voisins). Avec une clé sans la ville, les ratios ne passent qu'à 0,45 et 0,64 : la plupart de ces offres ont des contenus différents. Comme cette variante change peu le classement (Spearman de 0,971), elle n'est pas gardée.
   - **Octobre 2026, une 2ᵉ anomalie de flux** : environ 2 970 offres « inside sales representative » (64100, centile 51,5), publiées les 9 et 15 octobre par un site partenaire dans environ 725 villes. Elles gonflent d'environ 2,5 % le total des 3 derniers mois : tous les ratios baissent un peu, mais les rangs ne bougent pas. En revanche, elles font chuter les parts des 2 groupes en octobre 2026.
   - L'effet de composition des salaires : voir Tension.
@@ -160,7 +160,7 @@ Seuls les agrégats partent en ligne. Le schéma est dans `supabase/migrations/`
 - **Clés** : `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY`, sans préfixe `NEXT_PUBLIC_` : elles restent sur le serveur. La clé publishable lit tout et n'écrit rien (vérifié : 401 `permission denied`). Seule l'origine de l'URL est gardée : une URL copiée avec `/rest/v1/` fonctionne aussi.
 - **Cache** : chaque réponse est gardée 1 heure (`revalidate: 3600`), puisque les données changent une fois par mois. Une réponse de 1 000 lignes ou plus (la limite de Supabase) lève une erreur plutôt que d'afficher des données tronquées.
 - **Tests** : `npm test` (fonctions pures de `transform.ts`) et `pipeline/tests/test_app_columns.py` (chaque colonne de `columns.ts` existe dans la migration). Vérifié en direct : 50 métiers dans la vitrine, dont 14110 et 64400 non classés, 296 notés, le même top 5 qu'à l'étape 5.
-- **Feature flag** `NEXT_PUBLIC_MVP_MODE=1` (`src/lib/flags.ts`) : retire 4 entrées du menu et les 2 boutons du dashboard, et `/reports/*` et `/settings` répondent 404 (un `layout.tsx` dans chaque dossier). Le dashboard, la liste et la page Sources restent ceux de l'ancienne app jusqu'aux étapes 9 et 10.
+- **Feature flag** `NEXT_PUBLIC_MVP_MODE=1` (`src/lib/flags.ts`) : retire 4 entrées du menu et les 2 boutons du dashboard, et `/reports/*` et `/settings` répondent 404 (un `layout.tsx` dans chaque dossier). Depuis l'étape 9b, l'entrée « Opportunités » est remplacée par « Métiers » (`/occupations`), et `/opportunities` répond 404 en mode MVP ; à l'inverse, `/occupations` répond 404 sans le flag. Le dashboard et la page Sources restent ceux de l'ancienne app jusqu'aux étapes 10 et 11.
 
 ## Provinces et secteurs de la fiche (étape 9a)
 
@@ -168,6 +168,13 @@ Seuls les agrégats partent en ligne. Le schéma est dans `supabase/migrations/`
 - **Contrôles** (2025-11 à 2026-10) : aucune province vide ; le secteur est présent pour 100 % des offres directes et 0 % des partenaires. La somme des provinces d'un métier = `n_postings_12m` (testé) ; la somme de ses secteurs = ses offres directes (testé). Au total, 433 635 offres par province et 163 790 par secteur (37,8 %). Les 5 383 offres manquantes sont celles sans code CNP utilisable.
 - **Affichage** : les parts par secteur sont calculées sur les **offres directes** seulement (`n_direct_postings`), et la fiche doit le dire. Les parts sont calculées dans `transform.ts` (`toBreakdown`, testé).
 - **Cas noté** : *Survey interviewers and statistical clerks* (14110) a 509 offres en Saskatchewan (60 % de ses offres), dans 497 villes, et 99 % sont des « census enumerator » : Statistique Canada publie une offre par localité pour le Recensement 2026. C'est un effet de la façon de publier, pas une demande concentrée en Saskatchewan. Son secteur principal est l'administration publique (492 offres directes sur 505).
+
+## Liste des métiers (étape 9b)
+
+- **Page serveur** `src/app/occupations/page.tsx` : elle appelle `getOccupations()` et n'affiche que ce qu'elle reçoit (tri, scores et `dynamic_change_pct` sont calculés dans `src/lib/data`). La clé Supabase ne quitte jamais le serveur.
+- **Colonnes** : rang (seulement pour les métiers classés), nom, code CNP et FEER, score général (pastille verte ≥ 60, orange ≥ 40, rouge en dessous, comme l'ancienne app), les 4 sous-scores, les offres uniques sur 12 mois et l'« Évolution sur 1 an » = `dynamic_change_pct` (la part des 3 derniers mois comparée aux mêmes 3 mois un an plus tôt). Les noms des métiers restent en anglais, comme dans les données.
+- **Pas de filtre ni de recherche** au MVP, ni de bouton « tous les métiers notés » (noté dans NOTES.md pour après).
+- **Vérifié** (captures Playwright, 1440 × 900) : 50 lignes, en tête *Software developers and programmers* (78), *Business management consulting* (74), *Financial auditors and accountants* (69), *Receptionists* (69), *Procurement agents* (67), comme à l'étape 5 ; 14110 et 64400 en fin de liste, « Non classé ». 40 des 48 métiers classés ont une évolution négative et 8 une évolution positive (comme à l'étape 5).
 
 ## Comment conclure
 
@@ -191,7 +198,7 @@ Rien n'est supprimé. Les pages Rapports, Profil, Mes Documents et Aide, et les 
 6. ✅ Schéma Supabase et publication des résultats.
 7. ✅ CI : lint, build et pytest (`.github/workflows/ci.yml`, 2 jobs en parallèle, à chaque PR vers `main` et à chaque push sur `main` ; Node 24 et Python 3.9 comme le Mac, Python sur Ubuntu 24.04 car `ubuntu-latest` (26.04) n'a plus 3.9 ; lint avec `--max-warnings=0` ; aucun secret).
 8. ✅ Couche de données Supabase et feature flag (`src/lib/data/occupations.ts`, `src/lib/flags.ts`).
-9. Liste et fiche : 9a ✅ provinces et secteurs publiés (migration 0002, tables `mi_occupation_provinces` et `mi_occupation_sectors`) ; 9b les pages `/occupations` et `/occupations/[code]`.
+9. Liste et fiche : 9a ✅ provinces et secteurs publiés (migration 0002, tables `mi_occupation_provinces` et `mi_occupation_sectors`) ; 9b ✅ la liste `/occupations` (les 50 métiers de la vitrine par score général, les 4 sous-scores, les offres sur 12 mois et l'évolution de la part sur un an ; les 2 non classés en fin de liste) et l'entrée « Métiers » du menu ; 9c la fiche `/occupations/[code]`. L'étape est découpée en 3 PR pour rester sous 400 lignes.
 10. Pages Sources et Méthode.
 11. Familles de tâches et conclusions (gabarit, sans IA).
 12. 🔴 IA pour les intitulés ambigus : probablement inutile.

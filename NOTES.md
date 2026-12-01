@@ -27,6 +27,8 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 
 **MVP Guichet-Emplois, étape 9a** : provinces et secteurs de la fiche publiés dans 2 nouvelles tables (migration `0002_provinces_secteurs.sql`, 9 301 lignes, cumul sur 12 mois, offres uniques ; secteur pour les offres directes seulement), et `getOccupation` les lit. Les sommes sont testées (provinces = offres sur 12 mois, secteurs = offres directes).
 
+**MVP Guichet-Emplois, étape 9b** : la liste `/occupations` (les 50 métiers de la vitrine, classés par score général) et l'entrée « Métiers » du menu en mode MVP, à la place d'« Opportunités » (`/opportunities` répond 404 en mode MVP). La fiche suit à l'étape 9c.
+
 **MVP Guichet-Emplois, étape 7** : CI GitHub Actions (`.github/workflows/ci.yml`) : lint sans avertissement, build et pytest à chaque PR vers `main`, en 2 jobs parallèles, sans aucun secret.
 
 ## Décisions
@@ -56,6 +58,9 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 - [ ] La page Mon Profil affiche « Complétez d'abord l'onboarding » quand il n'y a pas de profil, alors que l'onboarding n'existe plus.
 
 ### Interface non fonctionnelle (visible mais sans effet)
+
+- [ ] En mode MVP, le dashboard (données factices) a encore 2 liens vers `/opportunities`, qui répondent 404 : à régler quand le dashboard sera rebranché.
+- [ ] Jusqu'à l'étape 9c, les liens de la liste vers `/occupations/[code]` répondent 404.
 
 - [ ] Header : recherche, boutons précédent / suivant, sélecteur Today / Week / Month, cloche. L'avatar vient de dicebear.com (image externe).
 - [ ] « Aide » mène à `/help` (404) et « Déconnexion » n'a pas d'action.

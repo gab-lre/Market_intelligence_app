@@ -1,0 +1,53 @@
+// Formats d'affichage des métiers (MVP Guichet-Emplois), partagés par la liste et la fiche.
+// Aucun calcul de donnée ici : seulement la mise en forme de valeurs déjà calculées dans src/lib/data.
+
+const LOCALE = 'fr-CA'
+
+/** Un nombre entier avec séparateur de milliers : 12 345. */
+export function formatInt(value: number | null): string {
+  return value === null ? '—' : value.toLocaleString(LOCALE)
+}
+
+/** Un score de 0 à 100, arrondi à l'entier. */
+export function formatScore(value: number | null): string {
+  return value === null ? '—' : String(Math.round(value))
+}
+
+/** Une part de 0 à 1 en pourcentage : 0.0046 → « 0,46 % ». */
+export function formatShare(value: number | null, digits = 1): string {
+  if (value === null) return '—'
+  return `${(value * 100).toLocaleString(LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: digits })} %`
+}
+
+/** Une variation déjà en % avec son signe : 18.2 → « +18 % », −3.4 → « −3 % ». */
+export function formatChange(value: number | null): string {
+  if (value === null) return '—'
+  const rounded = Math.round(value)
+  const sign = rounded > 0 ? '+' : rounded < 0 ? '−' : ''
+  return `${sign}${Math.abs(rounded).toLocaleString(LOCALE)} %`
+}
+
+/** Couleur du texte d'une variation : vert si hausse, rouge si baisse. */
+export function changeColor(value: number | null): string {
+  if (value === null || Math.round(value) === 0) return 'text-[#707478]'
+  return value > 0 ? 'text-[#257b57]' : 'text-[#C62828]'
+}
+
+/** Les intitulés arrivent en minuscules ou non selon l'employeur : « census enumerator » → « Census enumerator ». */
+export function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/** Un mois 'AAAA-MM' en libellé court : '2026-10' → « oct. 2026 ». */
+export function formatMonth(month: string): string {
+  const [year, m] = month.split('-').map(Number)
+  return new Date(year, m - 1, 1).toLocaleDateString(LOCALE, { month: 'short', year: 'numeric' })
+}
+
+/** Les 4 sous-scores, dans l'ordre d'affichage (liste et fiche). */
+export const SCORE_KEYS = [
+  { key: 'demand_score', label: 'Demande' },
+  { key: 'dynamic_score', label: 'Dynamique' },
+  { key: 'tension_score', label: 'Tension' },
+  { key: 'automation_score', label: 'Automatisabilité' },
+] as const
