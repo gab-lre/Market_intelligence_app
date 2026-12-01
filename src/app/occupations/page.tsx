@@ -1,23 +1,27 @@
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
-import { getOccupations } from '@/lib/data'
+import { getOccupations, sortOccupations } from '@/lib/data'
 import PageHeader from '@/components/PageHeader'
+import SortHeader from '@/components/occupations/SortHeader'
 import { getScoreColor } from '@/components/opportunities/display'
 import {
   SCORE_KEYS, changeColor, formatChange, formatInt, formatScore,
 } from '@/components/occupations/display'
 
-// Liste des métiers de la vitrine, du meilleur score général au moins bon (étape 9).
-// Le tri vient de getOccupations : les métiers non classés sont à la fin.
-export default async function OccupationsPage() {
+// Liste des métiers de la vitrine (étape 9). Par défaut, du meilleur score général au moins
+// bon ; un clic sur un en-tête de colonne trie par cette colonne (?tri=…&ordre=…, voir
+// sortOccupations). Le rang (#) reste celui du score général.
+export default async function OccupationsPage({ searchParams }: { searchParams: Promise<{ tri?: string; ordre?: string }> }) {
+  const { tri, ordre } = await searchParams
   const occupations = await getOccupations()
-  const ranked = occupations.filter(o => o.scores.overall_score !== null).length
+  const { rows, key, order } = sortOccupations(occupations, tri, ordre)
+  const ranked = rows.filter(o => o.rank !== null).length
 
   return (
     <div className="flex flex-col h-full min-h-0 gap-2">
       <PageHeader
         title="Métiers automatisables"
-        subtitle={`${occupations.length} métiers de la vitrine, classés par score général (${ranked} classés, ${occupations.length - ranked} non classés en fin de liste). Offres uniques du Guichet-Emplois, 12 derniers mois.`}
+        subtitle={`${rows.length} métiers de la vitrine (${ranked} classés par score général). Cliquez sur une colonne pour trier. Offres uniques du Guichet-Emplois, 12 derniers mois.`}
       />
 
       <div className="flex-1 bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex flex-col min-h-0 overflow-hidden">
@@ -27,24 +31,24 @@ export default async function OccupationsPage() {
               <tr>
                 <th className="py-3 px-6 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8] w-12">#</th>
                 <th className="py-3 px-6 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8] w-[34%]">Métier</th>
-                <th className="py-3 px-6 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8] text-center">Score</th>
+                <SortHeader label="Score" sortKey="score" current={key} order={order} className="px-6 text-center" />
                 {SCORE_KEYS.map(s => (
-                  <th key={s.key} className="py-3 px-3 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8] text-center">{s.label}</th>
+                  <SortHeader key={s.key} label={s.label} sortKey={s.sort} current={key} order={order} className="px-3 text-center" />
                 ))}
-                <th className="py-3 px-6 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8] text-right whitespace-nowrap">Offres 12 mois</th>
-                <th className="py-3 px-6 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8] text-right whitespace-nowrap">Évolution sur 1 an</th>
+                <SortHeader label="Offres 12 mois" sortKey="offres" current={key} order={order} className="px-6 text-right" />
+                <SortHeader label="Évolution sur 1 an" sortKey="evolution" current={key} order={order} className="px-6 text-right" />
                 <th className="py-3 px-3"></th>
               </tr>
             </thead>
             <tbody>
-              {occupations.map((o, i) => {
+              {rows.map(o => {
                 const overall = o.scores.overall_score
                 const color = overall === null ? null : getScoreColor(overall)
                 const href = `/occupations/${o.noc21_code}`
                 return (
                   <tr key={o.noc21_code} className="border-b border-[#F4F6F8] hover:bg-[#FAFBFC] transition-colors group">
                     <td className="py-4 px-6 text-[12px] font-black text-[#A0A4A8]">
-                      {overall === null ? '—' : i + 1}
+                      {o.rank ?? '—'}
                     </td>
                     <td className="py-4 px-6">
                       <Link href={href} className="font-bold text-[13px] text-[#1A1C1E] leading-snug group-hover:text-[#257b57] transition-colors line-clamp-1">

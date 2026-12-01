@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   buildRestUrl, isValidNocCode, latestLoadPerMonth, toBreakdown, toGroupComparison,
-  toIndexSeries, toOccupationSummary, toTaskFamilies, topMovers,
+  sortOccupations, toIndexSeries, toOccupationSummary, toTaskFamilies, topMovers,
 } from './transform.ts'
 
 test('buildRestUrl : adresse PostgREST avec select et filtres encodés', () => {
@@ -150,4 +150,28 @@ test('toIndexSeries : base 100 la première année', () => {
   assert.ok(Math.abs(result[1].control - 110) < 1e-9)
   assert.equal(result[2].automatable, null)
   assert.deepEqual(toIndexSeries([]), [])
+})
+
+const job = (noc21_code, overall_score, n_postings_12m, dynamic_change_pct) => ({
+  noc21_code, dynamic_change_pct, scores: { overall_score, n_postings_12m },
+})
+const list = [job('A', 70, 100, -10), job('B', null, 900, null), job('C', 80, 300, 5), job('D', 60, 200, -30)]
+
+test('sortOccupations : par défaut, score général décroissant, non classés en bas, rang conservé', () => {
+  const { rows, key, order } = sortOccupations(list, undefined, undefined)
+  assert.deepEqual([key, order], ['score', 'desc'])
+  assert.deepEqual(rows.map(r => [r.noc21_code, r.rank]), [['C', 1], ['A', 2], ['D', 3], ['B', null]])
+})
+
+test('sortOccupations : une autre colonne, dans les 2 sens, sans changer le rang', () => {
+  const byPostings = sortOccupations(list, 'offres', 'desc').rows
+  assert.deepEqual(byPostings.map(r => r.noc21_code), ['B', 'C', 'D', 'A'])
+  assert.equal(byPostings[0].rank, null)  // B a le plus d'offres, mais reste non classé
+  const fallingFirst = sortOccupations(list, 'evolution', 'asc').rows
+  assert.deepEqual(fallingFirst.map(r => r.noc21_code), ['D', 'A', 'C', 'B'])  // B, sans valeur, en bas
+})
+
+test('sortOccupations : une clé ou un ordre inconnus reviennent au tri par défaut', () => {
+  const { key, order } = sortOccupations(list, 'n_importe_quoi', 'zz')
+  assert.deepEqual([key, order], ['score', 'desc'])
 })

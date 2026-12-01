@@ -65,8 +65,8 @@ export const MIN_POSTINGS_FOR_SHARES = 30
 
 /** Les 4 sous-scores, dans l'ordre d'affichage (liste et fiche). */
 export const SCORE_KEYS = [
-  { key: 'demand_score', label: 'Demande' },
-  { key: 'dynamic_score', label: 'Dynamique' },
-  { key: 'tension_score', label: 'Tension' },
-  { key: 'automation_score', label: 'Automatisabilité' },
+  { key: 'demand_score', label: 'Demande', sort: 'demande' },
+  { key: 'dynamic_score', label: 'Dynamique', sort: 'dynamique' },
+  { key: 'tension_score', label: 'Tension', sort: 'tension' },
+  { key: 'automation_score', label: 'Automatisabilité', sort: 'automatisabilite' },
 ] as const

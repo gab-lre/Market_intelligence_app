@@ -141,3 +141,44 @@ export function toIndexSeries(series: GroupComparison['series']): { year: number
     control: index(s.control, first?.control),
   }))
 }
+
+/** Les colonnes par lesquelles on peut trier la liste des métiers (clé de l'adresse ?tri=). */
+export const SORT_KEYS = ['score', 'demande', 'dynamique', 'tension', 'automatisabilite', 'offres', 'evolution'] as const
+export type SortKey = (typeof SORT_KEYS)[number]
+export type SortOrder = 'desc' | 'asc'
+
+const SORT_VALUE: Record<SortKey, (o: OccupationSummary) => number | null> = {
+  score: o => o.scores.overall_score,
+  demande: o => o.scores.demand_score,
+  dynamique: o => o.scores.dynamic_score,
+  tension: o => o.scores.tension_score,
+  automatisabilite: o => o.scores.automation_score,
+  offres: o => o.scores.n_postings_12m,
+  evolution: o => o.dynamic_change_pct,
+}
+
+/**
+ * La liste des métiers triée par une colonne. Le rang (#) reste celui du score général,
+ * quel que soit le tri ; un métier sans valeur (non classé, sans Dynamique…) reste en bas.
+ * Une clé ou un ordre inconnus (adresse modifiée à la main) reviennent au tri par défaut.
+ */
+export function sortOccupations(
+  occupations: OccupationSummary[], key: string | undefined, order: string | undefined,
+): { rows: (OccupationSummary & { rank: number | null })[]; key: SortKey; order: SortOrder } {
+  const sortKey: SortKey = (SORT_KEYS as readonly string[]).includes(key ?? '') ? key as SortKey : 'score'
+  const sortOrder: SortOrder = order === 'asc' ? 'asc' : 'desc'
+  // Rang du score général : 1 = le meilleur score ; null pour un métier non classé
+  const ranked = [...occupations]
+    .filter(o => o.scores.overall_score !== null)
+    .sort((a, b) => (b.scores.overall_score as number) - (a.scores.overall_score as number))
+  const rankOf = new Map(ranked.map((o, i) => [o.noc21_code, i + 1]))
+  const value = SORT_VALUE[sortKey]
+  const rows = occupations
+    .map(o => ({ ...o, rank: rankOf.get(o.noc21_code) ?? null }))
+    .sort((a, b) => {
+      const va = value(a), vb = value(b)
+      if (va === null || vb === null) return Number(va === null) - Number(vb === null)  // les vides en bas
+      return sortOrder === 'desc' ? vb - va : va - vb
+    })
+  return { rows, key: sortKey, order: sortOrder }
+}
