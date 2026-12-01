@@ -31,6 +31,8 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 
 **MVP Guichet-Emplois, étape 9c** : la fiche `/occupations/[code]` (score général, 4 sous-scores avec leur mesure brute, courbe de la part mensuelle, provinces, secteurs, 5 intitulés, et une note pour les cas documentés). Une répartition sur moins de 30 offres n'affiche pas de % (3 métiers de la vitrine ont moins de 30 offres directes).
 
+**MVP Guichet-Emplois, étape 10** : en mode MVP, la page Sources montre les 2 sources, la licence, la publication et les 46 chargements ; la nouvelle page Méthode (`/methodology`, entrée « Méthode » du menu) explique l'indice, les scores, les poids, la robustesse, la comparaison avec le groupe témoin et les limites. Tous les résultats affichés viennent de Supabase. Sans le flag, l'ancienne page Sources est inchangée.
+
 **MVP Guichet-Emplois, étape 7** : CI GitHub Actions (`.github/workflows/ci.yml`) : lint sans avertissement, build et pytest à chaque PR vers `main`, en 2 jobs parallèles, sans aucun secret.
 
 ## Décisions
@@ -58,6 +60,10 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 - [ ] Les fenêtres « Lancer une collecte » et « Générer un rapport » (`src/components/modals/*Options.tsx`) et la page Rapports citent LinkedIn, Upwork, G2, Wellfound… et Gemini.
 - [ ] Le rapport par catégorie affiche « Moteur : Gemini 2.5 Flash ».
 - [ ] La page Mon Profil affiche « Complétez d'abord l'onboarding » quand il n'y a pas de profil, alors que l'onboarding n'existe plus.
+
+### Après le MVP
+
+- [ ] Page Méthode : ajouter les parts par mois et par flux (offres directes et partenaires) et le détail par FEER (données déjà publiées).
 
 ### Interface non fonctionnelle (visible mais sans effet)
 

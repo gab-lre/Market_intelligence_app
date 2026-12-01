@@ -1,6 +1,6 @@
 # Projet : MVP Guichet-Emplois
 
-Référence pour Claude Code. Mis à jour le 2026-12-01 (étape 9c). Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
+Référence pour Claude Code. Mis à jour le 2026-12-01 (étape 10). Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
 
 ## But
 
@@ -160,7 +160,7 @@ Seuls les agrégats partent en ligne. Le schéma est dans `supabase/migrations/`
 - **Clés** : `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY`, sans préfixe `NEXT_PUBLIC_` : elles restent sur le serveur. La clé publishable lit tout et n'écrit rien (vérifié : 401 `permission denied`). Seule l'origine de l'URL est gardée : une URL copiée avec `/rest/v1/` fonctionne aussi.
 - **Cache** : chaque réponse est gardée 1 heure (`revalidate: 3600`), puisque les données changent une fois par mois. Une réponse de 1 000 lignes ou plus (la limite de Supabase) lève une erreur plutôt que d'afficher des données tronquées.
 - **Tests** : `npm test` (fonctions pures de `transform.ts`) et `pipeline/tests/test_app_columns.py` (chaque colonne de `columns.ts` existe dans la migration). Vérifié en direct : 50 métiers dans la vitrine, dont 14110 et 64400 non classés, 296 notés, le même top 5 qu'à l'étape 5.
-- **Feature flag** `NEXT_PUBLIC_MVP_MODE=1` (`src/lib/flags.ts`) : retire 4 entrées du menu et les 2 boutons du dashboard, et `/reports/*` et `/settings` répondent 404 (un `layout.tsx` dans chaque dossier). Depuis l'étape 9b, l'entrée « Opportunités » est remplacée par « Métiers » (`/occupations`), et `/opportunities` répond 404 en mode MVP ; à l'inverse, `/occupations` répond 404 sans le flag. Le dashboard et la page Sources restent ceux de l'ancienne app jusqu'aux étapes 10 et 11.
+- **Feature flag** `NEXT_PUBLIC_MVP_MODE=1` (`src/lib/flags.ts`) : retire 4 entrées du menu et les 2 boutons du dashboard, et `/reports/*` et `/settings` répondent 404 (un `layout.tsx` dans chaque dossier). Depuis l'étape 9b, l'entrée « Opportunités » est remplacée par « Métiers » (`/occupations`), et `/opportunities` répond 404 en mode MVP ; à l'inverse, `/occupations` répond 404 sans le flag. Depuis l'étape 10, la page Sources affiche en mode MVP la version Guichet-Emplois, et l'entrée « Méthode » (`/methodology`, 404 sans le flag) est ajoutée. Le dashboard reste celui de l'ancienne app jusqu'à l'étape 11.
 
 ## Provinces et secteurs de la fiche (étape 9a)
 
@@ -184,6 +184,14 @@ Seuls les agrégats partent en ligne. Le schéma est dans `supabase/migrations/`
 - **Seuil de 30 offres pour une répartition** (le même que pour la Dynamique et la Tension) : en dessous, pas de % mais « trop peu d'offres ». Il touche les secteurs, qui ne portent que sur les offres directes. Dans la vitrine, la part d'offres directes va de 0 % à 95 % (médiane 23 %), et 3 métiers ont moins de 30 offres directes sur 12 mois : *Court clerks* (14103, 1 seule), *Post-secondary teaching and research assistants* (41201, 27) et *Water and waste treatment plant operators* (92101, 28). Pour *Software developers* (21232), les secteurs reposent sur 232 offres directes sur 2 000.
 - **Vérifié** (captures Playwright, 1440 × 900) : les fiches 21232, 14110 et 14103, le clic depuis la liste, et les 404 de 99999 et « abc ».
 
+## Pages Sources et Méthode (étape 10)
+
+- **Sources** (mode MVP) : les 2 sources (Guichet-Emplois et OaSIS 2025, EDSC) avec le lien du jeu de données et la licence ; la phrase d'attribution exigée par la Licence du gouvernement ouvert – Canada (« Contient des informations visées par… ») ; la date de publication, la période (46 mois) et les offres analysées (3 895 879, dont 2 538 709 uniques) ; le dernier chargement de chaque mois. Données : `getPublication()`.
+- **Méthode** `/methodology` : 6 sections (données, indice, scores et poids, robustesse, groupe témoin, limites et aide de l'IA). **Règle** : le texte décrit des règles (seuils, formule) ; tous les **résultats** viennent de Supabase (`getMethodology()`, `getPublication()`), pour que la page ne contredise jamais les données après une nouvelle publication. Les résultats des étapes 4 et 5 qui ne sont pas publiés (couverture de 99,18 %, Spearman de 0,965 de l'indice) ne sont donc pas affichés.
+- **Comparaison** : `toGroupComparison` (testée) garde la variante principale (offres uniques, sans minimum, toutes FEER) et calcule l'évolution entre la première et la dernière année. Vérifié : −11,7 % pour le groupe automatisable, +7,2 % pour le témoin, effet de dose de −1,6 % (t = −2,21) puis −0,5 % (t = −0,62) sans la catégorie 1, comme à l'étape 5.
+- **Pas encore affichés** (pour après le MVP) : les parts par mois et par flux (`mi_group_shares_monthly`) et le détail par FEER, déjà publiés.
+- **Point technique** : un texte JSX qui contient `&apos;` perdait l'espace qui le précède (« <b>associée</b>à »). Corrigé avec `{' '}` et vérifié dans le HTML de toutes les pages du MVP (règle ajoutée à CLAUDE.md).
+
 ## Comment conclure
 
 On compare à un groupe témoin, on teste un effet de dose et on vérifie la robustesse. On écrit « associé à », jamais « causé par ». Les limites à afficher :
@@ -193,7 +201,7 @@ On compare à un groupe témoin, on teste un effet de dose et on vérifie la rob
 
 ## Frontend
 
-Rien n'est supprimé. Les pages Rapports, Profil, Mes Documents et Aide, et les fenêtres de collecte et de rapport, sont masquées par un *feature flag*, puis rebranchées après le MVP. Une opportunité devient un métier ou une famille de tâches. La fiche réutilise ses 4 cases de score. La page Sources affiche l'historique des chargements. La page Méthode est à créer.
+Rien n'est supprimé. Les pages Rapports, Profil, Mes Documents et Aide, et les fenêtres de collecte et de rapport, sont masquées par un *feature flag*, puis rebranchées après le MVP. Une opportunité devient un métier ou une famille de tâches. La fiche réutilise ses 4 cases de score. La page Sources affiche les sources, la licence et l'historique des chargements, et la page Méthode explique le classement (étape 10).
 
 ## Les étapes (1 étape = 1 branche = 1 PR de moins de 400 lignes)
 
@@ -207,7 +215,7 @@ Rien n'est supprimé. Les pages Rapports, Profil, Mes Documents et Aide, et les 
 7. ✅ CI : lint, build et pytest (`.github/workflows/ci.yml`, 2 jobs en parallèle, à chaque PR vers `main` et à chaque push sur `main` ; Node 24 et Python 3.9 comme le Mac, Python sur Ubuntu 24.04 car `ubuntu-latest` (26.04) n'a plus 3.9 ; lint avec `--max-warnings=0` ; aucun secret).
 8. ✅ Couche de données Supabase et feature flag (`src/lib/data/occupations.ts`, `src/lib/flags.ts`).
 9. ✅ Liste et fiche : 9a ✅ provinces et secteurs publiés (migration 0002, tables `mi_occupation_provinces` et `mi_occupation_sectors`) ; 9b ✅ la liste `/occupations` (les 50 métiers de la vitrine par score général, les 4 sous-scores, les offres sur 12 mois et l'évolution de la part sur un an ; les 2 non classés en fin de liste) et l'entrée « Métiers » du menu ; 9c ✅ la fiche `/occupations/[code]`. L'étape est découpée en 3 PR pour rester sous 400 lignes.
-10. Pages Sources et Méthode.
+10. ✅ Pages Sources et Méthode (`MvpSources`, `/methodology`).
 11. Familles de tâches et conclusions (gabarit, sans IA).
 12. 🔴 IA pour les intitulés ambigus : probablement inutile.
 13. 🔴 Mise en ligne sur Vercel (Gabriel).

@@ -13,6 +13,7 @@ import {
   LogOut,
   Sprout,
   Briefcase,
+  BookOpen,
 } from 'lucide-react';
 import { isMvpMode } from '@/lib/flags';
 
@@ -36,6 +37,8 @@ const NAV_ITEMS: {
       { href: '/reports',       label: 'Mes Documents', icon: FolderOpen,      match: (p: string) => p.startsWith('/documents'), hiddenInMvp: true },
       { href: '/reports',       label: 'Rapports',      icon: BarChart2,       match: (p: string) => p.startsWith('/reports'), hiddenInMvp: true },
       { href: '/sources',       label: 'Sources',       icon: Database,        match: (p: string) => p.startsWith('/sources') },
+      // Page Méthode du MVP (étape 10) : comment les métiers sont classés, et les limites.
+      { href: '/methodology',   label: 'Méthode',       icon: BookOpen,        match: (p: string) => p.startsWith('/methodology'), onlyInMvp: true },
     ],
   },
   {

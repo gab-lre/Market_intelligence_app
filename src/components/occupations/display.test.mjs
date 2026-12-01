@@ -19,6 +19,7 @@ test('formatChange : signe explicite, arrondi à l\'entier', () => {
   assert.equal(plain(formatChange(18.2)), '+18 %')
   assert.equal(plain(formatChange(-3.6)), '−4 %')
   assert.equal(plain(formatChange(0.2)), '0 %')
+  assert.equal(plain(formatChange(-1.5838, 1)), '−1,6 %')
   assert.equal(formatChange(null), '—')
 })
 

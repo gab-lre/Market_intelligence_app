@@ -2,7 +2,8 @@
 // Testées par `node --test` dans transform.test.mjs, sans aucune bibliothèque.
 
 import type {
-  BreakdownItem, LoadRun, OccupationInfo, OccupationScores, OccupationSummary,
+  BreakdownItem, GroupComparison, GroupShareYearly, LoadRun, OccupationInfo, OccupationScores,
+  OccupationSummary,
 } from './types-occupations'
 
 /**
@@ -60,4 +61,26 @@ export function toBreakdown(rows: { label: string; n_postings: number }[]): Brea
   return rows
     .map(row => ({ ...row, share: total > 0 ? row.n_postings / total : 0 }))
     .sort((a, b) => b.n_postings - a.n_postings || a.label.localeCompare(b.label))
+}
+
+/**
+ * La comparaison principale de la page Méthode : part du groupe automatisable et du groupe
+ * témoin dans les offres du Canada, par année (janvier à octobre), en offres uniques, sans
+ * minimum d'offres, toutes FEER confondues. Les autres variantes sont des contrôles.
+ * Évolution = part de la dernière année ÷ part de la première − 1, en %.
+ */
+export function toGroupComparison(rows: GroupShareYearly[]): GroupComparison {
+  const main = rows.filter(r => r.version === 'unique' && r.variant === 'sans minimum' && r.feer === 'toutes')
+  const share = (group: string, year: number) =>
+    main.find(r => r.group_name === group && r.year === year)?.group_share ?? null
+  const years = [...new Set(main.map(r => r.year))].sort((a, b) => a - b)
+  const series = years.map(year => ({
+    year, automatable: share('automatisable', year), control: share('témoin', year),
+  }))
+  const change = (key: 'automatable' | 'control') => {
+    const first = series[0]?.[key] ?? null
+    const last = series[series.length - 1]?.[key] ?? null
+    return first && last !== null ? (last / first - 1) * 100 : null
+  }
+  return { series, automatableChangePct: change('automatable'), controlChangePct: change('control') }
 }

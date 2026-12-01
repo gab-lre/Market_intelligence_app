@@ -5,7 +5,8 @@
 import { OCCUPATION_NOTES } from './notes'
 import { selectRows } from './supabase'
 import {
-  isValidNocCode, latestLoadPerMonth, toBreakdown, toOccupationSummary, type ScoreRowWithOccupation,
+  isValidNocCode, latestLoadPerMonth, toBreakdown, toGroupComparison, toOccupationSummary,
+  type ScoreRowWithOccupation,
 } from './transform'
 import type {
   DoseEffect, GroupShareMonthly, GroupShareYearly, LoadRun, Methodology, OccupationDetail,
@@ -73,7 +74,10 @@ export async function getMethodology(): Promise<Methodology> {
       }),
       selectRows<GroupShareMonthly>('mi_group_shares_monthly', { order: 'month,flow' }),
     ])
-  return { periods, weights, robustness, doseEffect, groupSharesYearly, groupSharesMonthly }
+  return {
+    periods, weights, robustness, doseEffect, groupSharesYearly, groupSharesMonthly,
+    comparison: toGroupComparison(groupSharesYearly),
+  }
 }
 
 /** Les données de la page Sources : la publication et le dernier chargement de chaque mois. */

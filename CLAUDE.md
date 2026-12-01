@@ -18,7 +18,7 @@ CI : `.github/workflows/ci.yml` lance `npm run lint -- --max-warnings=0`, `npm t
 - MVP Guichet-Emplois (Supabase, tables `mi_`) : `occupations.ts` (`getOccupations`, `getOccupation`, `getMethodology`, `getPublication`), `types-occupations.ts`, `columns.ts` (les colonnes lues ; `pipeline/tests/test_app_columns.py` les compare à la migration), `supabase.ts` (un `fetch` vers l'API REST, cache d'1 heure) et `transform.ts` (fonctions pures, testées dans `transform.test.mjs`).
 - Variables de `.env.local`, lues seulement par le serveur : `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY` (la clé `sb_publishable_`, lecture seule grâce à la RLS ; **jamais** la clé `sb_secret_`).
 - `src/lib/flags.ts` : `isMvpMode` (`NEXT_PUBLIC_MVP_MODE=1`) masque Rapports, Mes Documents, Mon Profil, Aide, Opportunités et les fenêtres de collecte et de rapport, sans les supprimer, et affiche « Métiers » (`/occupations`, qui lit Supabase). Sans la variable (comme dans la CI), c'est l'ancienne app, et `/occupations` répond 404.
-- Pages du MVP : `src/app/occupations/` (liste) et `src/app/occupations/[code]/` (fiche), avec leurs sous-composants dans `src/components/occupations/` ; formats d'affichage dans `display.ts`. Les notes de lecture des cas documentés sont dans `src/lib/data/notes.ts`.
+- Pages du MVP : `src/app/occupations/` (liste) et `src/app/occupations/[code]/` (fiche), avec leurs sous-composants dans `src/components/occupations/` ; formats d'affichage dans `display.ts`. Les notes de lecture des cas documentés sont dans `src/lib/data/notes.ts`. Méthode : `src/app/methodology/` et `src/components/methodology/`. Sources : en mode MVP, `src/app/sources/page.tsx` affiche `src/components/sources/MvpSources.tsx` (l'ancienne page reste en dessous, inchangée).
 - `src/lib/actions.ts` : actions factices (≈ 800 ms d'attente, faux résultat, aucun appel réseau).
 
 Interdits dans `src/app` et `src/components` : `fetch`, client Supabase, import direct de `mock.ts`, calculs de KPI (ils se font dans `src/lib/data`).
@@ -26,6 +26,7 @@ Interdits dans `src/app` et `src/components` : `fetch`, client Supabase, import 
 ## Conventions
 
 - Le rendu visuel est la référence : ne pas modifier le texte affiché ni les classes Tailwind sans accord explicite.
+- JSX : un texte qui contient une entité (`&apos;`) perd l'espace qui le sépare d'une balise ou d'une expression précédente (« <b>associée</b>à »). Écrire l'espace avec `{' '}`, puis vérifier le HTML rendu.
 - Code et commentaires en français ; noms de variables et de fonctions en anglais.
 - Pas de nouvelle dépendance sans accord.
 - Les libellés et couleurs d'affichage partagés (départements, marchés, scores) sont dans `src/components/opportunities/display.ts`.
