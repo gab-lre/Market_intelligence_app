@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   buildRestUrl, isValidNocCode, latestLoadPerMonth, toBreakdown, toGroupComparison,
-  toOccupationSummary,
+  toOccupationSummary, toTaskFamilies,
 } from './transform.ts'
 
 test('buildRestUrl : adresse PostgREST avec select et filtres encodés', () => {
@@ -104,4 +104,18 @@ test('toGroupComparison : garde la variante principale, aligne les groupes, calc
 
 test('toGroupComparison : sans données, aucune évolution', () => {
   assert.deepEqual(toGroupComparison([]), { series: [], automatableChangePct: null, controlChangePct: null })
+})
+
+test('toTaskFamilies : métiers rattachés et triés, « autres » à la fin, Dynamique en %', () => {
+  const family = (family_code, n_postings_12m, dynamic_ratio) => ({ family_code, n_postings_12m, dynamic_ratio })
+  const member = (noc21_code, family_code, noc21_name) => ({ noc21_code, family_code, mi_occupations: { noc21_name } })
+  const result = toTaskFamilies(
+    [family('autres', 9000, 0.7), family('21', 5000, 0.85), family('14', 15000, null)],
+    [member('14101', '14', 'Receptionists'), member('14110', '14', 'Data entry clerks'), member('21232', '21', 'Software')],
+  )
+  assert.deepEqual(result.map(f => f.family_code), ['14', '21', 'autres'])
+  assert.deepEqual(result[0].occupations.map(o => o.noc21_name), ['Data entry clerks', 'Receptionists'])
+  assert.equal(result[0].dynamic_change_pct, null)
+  assert.ok(Math.abs(result[1].dynamic_change_pct - -15) < 1e-9)
+  assert.deepEqual(result[2].occupations, [])
 })

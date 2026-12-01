@@ -33,6 +33,8 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 
 **MVP Guichet-Emplois, étape 10** : en mode MVP, la page Sources montre les 2 sources, la licence, la publication et les 46 chargements ; la nouvelle page Méthode (`/methodology`, entrée « Méthode » du menu) explique l'indice, les scores, les poids, la robustesse, la comparaison avec le groupe témoin et les limites. Tous les résultats affichés viennent de Supabase. Sans le flag, l'ancienne page Sources est inchangée.
 
+**MVP Guichet-Emplois, étape 11a** : 8 familles de tâches pour les 50 métiers de la vitrine (sous-grande catégorie CNP, « Autres » sous 3 métiers), décrites par leurs 3 activités OaSIS caractéristiques, calculées par `pipeline/families.py` et publiées (migration `0003_familles.sql`). Les 8 familles ont une part en baisse sur un an. L'ancien tableau de bord est marqué par le tag Git `tableau-de-bord-v0` avant son remplacement en mode MVP (11c).
+
 **MVP Guichet-Emplois, étape 7** : CI GitHub Actions (`.github/workflows/ci.yml`) : lint sans avertissement, build et pytest à chaque PR vers `main`, en 2 jobs parallèles, sans aucun secret.
 
 ## Décisions
@@ -63,6 +65,7 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 
 ### Après le MVP
 
+- [ ] Script `pipeline/migrate.py` : appliquer les migrations en attente avec `SUPABASE_DB_URL` (comme `publish.py`), dans une transaction, en les notant dans une table `mi_schema_migrations`, pour ne plus coller le SQL à la main. La relecture de chaque migration (🔴) reste obligatoire. À tester sur la 0003, déjà appliquée : rien ne doit se passer. Décidé avec Gabriel à l'étape 11a.
 - [ ] Page Méthode : ajouter les parts par mois et par flux (offres directes et partenaires) et le détail par FEER (données déjà publiées).
 
 ### Interface non fonctionnelle (visible mais sans effet)

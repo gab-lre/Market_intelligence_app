@@ -2,8 +2,8 @@
 // Testées par `node --test` dans transform.test.mjs, sans aucune bibliothèque.
 
 import type {
-  BreakdownItem, GroupComparison, GroupShareYearly, LoadRun, OccupationInfo, OccupationScores,
-  OccupationSummary,
+  BreakdownItem, GroupComparison, GroupShareYearly, LoadRun, OccupationFamilyRow, OccupationInfo,
+  OccupationScores, OccupationSummary, TaskFamily, TaskFamilyRow,
 } from './types-occupations'
 
 /**
@@ -83,4 +83,23 @@ export function toGroupComparison(rows: GroupShareYearly[]): GroupComparison {
     return first && last !== null ? (last / first - 1) * 100 : null
   }
   return { series, automatableChangePct: change('automatable'), controlChangePct: change('control') }
+}
+
+/**
+ * Les familles de tâches prêtes à afficher : chaque famille reçoit ses métiers (par ordre
+ * alphabétique) et sa Dynamique en %. Ordre : de la famille qui a le plus d'offres à celle
+ * qui en a le moins, et « autres » (un groupe hétérogène) toujours à la fin.
+ */
+export function toTaskFamilies(rows: TaskFamilyRow[], members: OccupationFamilyRow[]): TaskFamily[] {
+  return rows
+    .map(row => ({
+      ...row,
+      dynamic_change_pct: row.dynamic_ratio === null ? null : (row.dynamic_ratio - 1) * 100,
+      occupations: members
+        .filter(m => m.family_code === row.family_code)
+        .map(m => ({ noc21_code: m.noc21_code, noc21_name: m.mi_occupations.noc21_name }))
+        .sort((a, b) => a.noc21_name.localeCompare(b.noc21_name)),
+    }))
+    .sort((a, b) => Number(a.family_code === 'autres') - Number(b.family_code === 'autres')
+      || b.n_postings_12m - a.n_postings_12m)
 }

@@ -1,6 +1,6 @@
 # Projet : MVP Guichet-Emplois
 
-Référence pour Claude Code. Mis à jour le 2026-12-01 (étape 10). Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
+Référence pour Claude Code. Mis à jour le 2026-12-01 (étape 11a). Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
 
 ## But
 
@@ -192,6 +192,25 @@ Seuls les agrégats partent en ligne. Le schéma est dans `supabase/migrations/`
 - **Pas encore affichés** (pour après le MVP) : les parts par mois et par flux (`mi_group_shares_monthly`) et le détail par FEER, déjà publiés.
 - **Point technique** : un texte JSX qui contient `&apos;` perdait l'espace qui le précède (« <b>associée</b>à »). Corrigé avec `{' '}` et vérifié dans le HTML de toutes les pages du MVP (règle ajoutée à CLAUDE.md).
 
+## Familles de tâches (étape 11a)
+
+- **Règle (choisie par Gabriel, option B)** : la famille d'un métier de la vitrine est sa **sous-grande catégorie de la CNP** (les 2 premiers chiffres du code), comme à l'étape 4 où l'on s'appuie sur la classification officielle. Une catégorie qui compte moins de 3 métiers de la vitrine va dans « Autres métiers ». Chaque famille est ensuite **décrite** par les 3 activités OaSIS (sur 39) où ses métiers se distinguent le plus : la moyenne, sur ses métiers, des z-scores de chaque activité calculés sur les 516 codes. « Autres » n'a pas d'activités : c'est un groupe hétérogène.
+- **Options écartées** : (A) la tâche dominante de chaque métier donnait des familles absurdes (*Software developers* et *Financial managers* dans « Saisie et tenue de dossiers », parce qu'ils consignent beaucoup d'information) ; (C) un regroupement automatique (clustering) demandait de nommer les groupes à la main et changeait dès qu'un métier entre ou sort.
+- **Calcul** : `pipeline/families.py` charge les 39 activités au format long (`oasis_activities`, `UNPIVOT`), puis `pipeline/sql/families.sql` crée `family_labels`, `activity_labels` (libellés français), `activity_zscores`, `occupation_families` et `task_families`. La Dynamique d'une famille suit la règle d'un métier (sa part sur 3 mois ÷ sa part un an plus tôt, NULL sous 30 offres). Un écart-type nul donne un z NULL (et non NaN, que DuckDB trierait en tête) : le défaut a été trouvé par un test.
+- **Résultat** (vitrine, 2026-10) : 8 familles, **toutes en baisse** sur un an (ratio de 0,68 à 0,86).
+
+  | Famille | Métiers | Offres 12 mois | Ratio | En baisse | Activités caractéristiques |
+  |---|---|---|---|---|---|
+  | Soutien administratif et logistique (14) | 10 | 15 743 | 0,78 | 9 | consignation d'information, traitement de l'information, planification |
+  | Professionnels de la finance et des affaires (11) | 6 | 11 925 | 0,71 | 5 | analyse de données, évaluation de la conformité, recherche d'information |
+  | Adjoints administratifs et logistique (13) | 5 | 9 381 | 0,74 | 4 | traitement de l'information, consignation d'information, coordination |
+  | Administration et finance spécialisées (12) | 5 | 7 309 | 0,72 | 5 | échanges entre collègues, recrutement, consignation d'information |
+  | Professionnels des sciences et de l'informatique (21) | 6 | 5 127 | 0,85 | 5 | créativité, traitement de l'information, mise à jour des connaissances |
+  | Techniciens des sciences et du génie (22) | 3 | 2 382 | 0,74 | 2 | instructions techniques, estimation de quantités et de coûts, traitement de l'information |
+  | Professionnels du droit, de l'enseignement et des services publics (41) | 4 | 1 715 | 0,86 | 2 | explication d'information, consignation d'information, échanges entre collègues |
+  | Autres métiers | 11 | 7 736 | 0,68 | 8 | — |
+- **Publication** : migration `0003_familles.sql`, tables `mi_task_families` (8 lignes) et `mi_occupation_families` (50 lignes) ; lecture par `getTaskFamilies()`.
+
 ## Comment conclure
 
 On compare à un groupe témoin, on teste un effet de dose et on vérifie la robustesse. On écrit « associé à », jamais « causé par ». Les limites à afficher :
@@ -216,7 +235,7 @@ Rien n'est supprimé. Les pages Rapports, Profil, Mes Documents et Aide, et les 
 8. ✅ Couche de données Supabase et feature flag (`src/lib/data/occupations.ts`, `src/lib/flags.ts`).
 9. ✅ Liste et fiche : 9a ✅ provinces et secteurs publiés (migration 0002, tables `mi_occupation_provinces` et `mi_occupation_sectors`) ; 9b ✅ la liste `/occupations` (les 50 métiers de la vitrine par score général, les 4 sous-scores, les offres sur 12 mois et l'évolution de la part sur un an ; les 2 non classés en fin de liste) et l'entrée « Métiers » du menu ; 9c ✅ la fiche `/occupations/[code]`. L'étape est découpée en 3 PR pour rester sous 400 lignes.
 10. ✅ Pages Sources et Méthode (`MvpSources`, `/methodology`).
-11. Familles de tâches et conclusions (gabarit, sans IA).
+11. Familles de tâches et conclusions (gabarit, sans IA) : 11a ✅ familles calculées et publiées (migration 0003) ; 11b gabarit des phrases ; 11c tableau de bord MVP (hybride : la mise en page de l'ancien tableau de bord, avec les vraies données ; l'ancien est gardé sans le flag et marqué par le tag Git `tableau-de-bord-v0`).
 12. 🔴 IA pour les intitulés ambigus : probablement inutile.
 13. 🔴 Mise en ligne sur Vercel (Gabriel).
 14. README, CV, LinkedIn.

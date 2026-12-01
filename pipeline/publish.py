@@ -2,9 +2,9 @@
 
 Usage :
     python pipeline/publish.py --dry-run   # écrit les tables en CSV dans data/publish/, sans connexion
-    python pipeline/publish.py             # remplace le contenu des 14 tables mi_ dans Supabase
+    python pipeline/publish.py             # remplace le contenu des 16 tables mi_ dans Supabase
 
-(après python pipeline/scores.py)
+(après python pipeline/scores.py, puis python pipeline/families.py)
 
 Seuls les agrégats partent en ligne (vues de pipeline/sql/publish.sql) : les offres
 restent dans data/market.duckdb. La chaîne de connexion est lue dans la variable
@@ -27,11 +27,12 @@ OUT_DIR = ROOT / "data" / "publish"
 ENV_VAR = "SUPABASE_DB_URL"
 REMOTE = "supabase"  # nom de la base Supabase une fois attachée à DuckDB
 
-# Ordre d'insertion : mi_occupations d'abord, car les 5 tables suivantes y font
-# référence (clé étrangère). La suppression se fait dans l'ordre inverse.
+# Ordre d'insertion : une table avant celles qui y font référence (clé étrangère) :
+# mi_occupations avant les 6 tables par métier, mi_task_families avant
+# mi_occupation_families. La suppression se fait dans l'ordre inverse.
 TABLES = [
-    "mi_occupations", "mi_occupation_scores", "mi_occupation_monthly", "mi_occupation_titles",
-    "mi_occupation_provinces", "mi_occupation_sectors", "mi_group_shares_yearly",
+    "mi_occupations", "mi_task_families", "mi_occupation_families", "mi_occupation_scores",
+    "mi_occupation_monthly", "mi_occupation_titles", "mi_occupation_provinces", "mi_occupation_sectors", "mi_group_shares_yearly",
     "mi_group_shares_monthly", "mi_score_weights", "mi_score_robustness", "mi_dose_effect",
     "mi_score_periods", "mi_load_runs", "mi_publication",
 ]

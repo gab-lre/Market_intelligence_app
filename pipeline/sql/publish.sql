@@ -1,6 +1,6 @@
 -- Les tables à publier dans Supabase (étape 6). Lancé par publish.py, après scores.py.
 -- Une vue publish_<table> par table en ligne, avec EXACTEMENT les colonnes (et l'ordre)
--- des migrations de supabase/migrations/ (0001, puis 0002) : un test le vérifie.
+-- des migrations de supabase/migrations/ (0001, 0002, puis 0003) : un test le vérifie.
 -- Vues temporaires (TEMP) : elles n'existent que pendant le script, rien n'est
 -- ajouté à data/market.duckdb. Aucune colonne de niveau offre (identifiant, ville,
 -- intitulé d'origine) ne sort d'ici : seulement des agrégats.
@@ -109,6 +109,20 @@ SELECT noc21_code, naics AS sector, count(*) AS n_postings
 FROM recent_12m_postings
 WHERE NOT is_external AND naics IS NOT NULL
 GROUP BY ALL;
+
+-- 4 quinquies. Les familles de tâches (étape 11, families.py) et la famille de chaque métier
+--              de la vitrine. Seuls les métiers de la vitrine ont une famille.
+CREATE OR REPLACE TEMP VIEW publish_mi_task_families AS
+SELECT family_code, family_label, CAST(n_occupations AS INTEGER) AS n_occupations,
+       CAST(n_postings_12m AS BIGINT) AS n_postings_12m,  -- HUGEINT (somme) n'existe pas dans Postgres
+       demand_share, dynamic_ratio,
+       CAST(n_rising AS INTEGER) AS n_rising, CAST(n_falling AS INTEGER) AS n_falling,
+       CAST(n_without_dynamic AS INTEGER) AS n_without_dynamic,
+       activity_1, activity_2, activity_3
+FROM task_families;
+
+CREATE OR REPLACE TEMP VIEW publish_mi_occupation_families AS
+SELECT noc21_code, family_code FROM occupation_families;
 
 -- 5. Comparaison avec le groupe témoin par année. Le total « toutes FEER » a un teer
 --    NULL dans DuckDB ; une clé primaire n'accepte pas NULL, il devient 'toutes'.

@@ -5,13 +5,13 @@
 import { OCCUPATION_NOTES } from './notes'
 import { selectRows } from './supabase'
 import {
-  isValidNocCode, latestLoadPerMonth, toBreakdown, toGroupComparison, toOccupationSummary,
+  isValidNocCode, latestLoadPerMonth, toBreakdown, toGroupComparison, toOccupationSummary, toTaskFamilies,
   type ScoreRowWithOccupation,
 } from './transform'
 import type {
   DoseEffect, GroupShareMonthly, GroupShareYearly, LoadRun, Methodology, OccupationDetail,
-  OccupationMonth, OccupationProvince, OccupationSector, OccupationSummary, OccupationTitle,
-  Publication, PublicationInfo,
+  OccupationFamilyRow, OccupationMonth, OccupationProvince, OccupationSector, OccupationSummary,
+  OccupationTitle, Publication, PublicationInfo, TaskFamily, TaskFamilyRow,
   ScorePeriod, ScoreRobustness, ScoreWeights,
 } from './types-occupations'
 
@@ -59,6 +59,15 @@ export async function getOccupation(code: string): Promise<OccupationDetail | nu
     n_direct_postings: sectors.reduce((sum, s) => sum + s.n_postings, 0),
     note: OCCUPATION_NOTES[code] ?? null,
   }
+}
+
+/** Les familles de tâches de la vitrine et leurs métiers (étape 11), « Autres » en dernier. */
+export async function getTaskFamilies(): Promise<TaskFamily[]> {
+  const [rows, members] = await Promise.all([
+    selectRows<TaskFamilyRow>('mi_task_families'),
+    selectRows<OccupationFamilyRow>('mi_occupation_families', {}, 'mi_occupations'),
+  ])
+  return toTaskFamilies(rows, members)
 }
 
 /** Les données de la page Méthode. */

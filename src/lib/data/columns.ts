@@ -22,6 +22,12 @@ export const COLUMNS = {
   mi_occupation_titles: ['rank', 'job_title', 'n_postings'],
   mi_occupation_provinces: ['province', 'n_postings'],
   mi_occupation_sectors: ['sector', 'n_postings'],
+  mi_task_families: [
+    'family_code', 'family_label', 'n_occupations', 'n_postings_12m', 'demand_share',
+    'dynamic_ratio', 'n_rising', 'n_falling', 'n_without_dynamic', 'activity_1', 'activity_2',
+    'activity_3',
+  ],
+  mi_occupation_families: ['noc21_code', 'family_code'],
   mi_group_shares_yearly: [
     'version', 'variant', 'feer', 'group_name', 'year', 'n_occupations', 'n_postings', 'group_share',
   ],
