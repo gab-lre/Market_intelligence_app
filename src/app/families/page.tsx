@@ -1,6 +1,7 @@
 import { getOverview } from '@/lib/data'
 import FamilyCard from '@/components/families/FamilyCard'
 import Movers from '@/components/overview/Movers'
+import CardTitle from '@/components/CardTitle'
 import PageHeader from '@/components/PageHeader'
 
 // Page Familles (étape 11b) : le détail des familles de tâches, puis les métiers dont la part
@@ -13,7 +14,7 @@ export default async function FamiliesPage() {
     <div className="w-full flex-1 flex flex-col gap-2">
       <PageHeader
         title="Familles de tâches"
-        subtitle="Les 50 métiers suivis, regroupés par grande catégorie de la classification canadienne (CNP) et décrits par les tâches où ils se distinguent selon OaSIS. Une catégorie de moins de 3 métiers est regroupée dans « Autres métiers »."
+        subtitle="Les 50 métiers regroupés par grande catégorie de la CNP et décrits par leurs tâches typiques (OaSIS). Moins de 3 métiers par catégorie : « Autres métiers »."
       />
 
       <div className="grid grid-cols-2 gap-2">
@@ -21,10 +22,10 @@ export default async function FamiliesPage() {
       </div>
 
       <section className={CARD}>
-        <h2 className="text-[#1A1C1E] font-bold text-[16px]">Métiers en hausse et en baisse</h2>
-        <p className="text-[12px] text-[#707478] font-medium mt-0.5 mb-4">
-          Évolution sur 1 an de la part de chaque métier dans les offres (3 derniers mois comparés aux mêmes mois un an plus tôt).
-        </p>
+        <CardTitle
+          title="Métiers en hausse et en baisse"
+          subtitle="Évolution sur 1 an de la part de chaque métier dans les offres (3 derniers mois comparés aux mêmes mois un an plus tôt)."
+        />
         <Movers rising={movers.rising} falling={movers.falling} />
       </section>
 

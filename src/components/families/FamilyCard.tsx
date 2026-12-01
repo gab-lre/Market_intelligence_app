@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { OverviewFamily } from '@/lib/data'
+import CardTitle from '@/components/CardTitle'
 import { changeColor, formatChange, formatInt, formatShare } from '@/components/occupations/display'
 
 // Une famille de tâches : 4 chiffres, ses phrases (gabarit) et ses métiers. Le même contenu
@@ -42,7 +43,7 @@ export function FamilyContent({ family: f }: { family: OverviewFamily }) {
 export default function FamilyCard({ family }: { family: OverviewFamily }) {
   return (
     <article id={`famille-${family.family_code}`} className="scroll-mt-4 bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex flex-col gap-4">
-      <h2 className="font-black text-[#1A1C1E] text-[16px] leading-snug">{family.family_label}</h2>
+      <CardTitle title={family.family_label} className="" />
       <FamilyContent family={family} />
     </article>
   )

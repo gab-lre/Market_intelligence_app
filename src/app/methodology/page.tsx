@@ -1,4 +1,5 @@
 import { getMethodology, getPublication } from '@/lib/data'
+import CardTitle from '@/components/CardTitle'
 import PageHeader from '@/components/PageHeader'
 import { GroupComparisonChart } from '@/components/methodology/GroupComparisonChart'
 import { RobustnessTable, WeightsTable } from '@/components/methodology/ResultTables'
@@ -8,13 +9,12 @@ import { formatChange, formatDecimal, formatInt, formatMonth, formatShare } from
 // Le texte décrit des RÈGLES (seuils, formule) ; tous les RÉSULTATS viennent de Supabase.
 
 const CARD = 'bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]'
-const TITLE = 'text-[11px] uppercase font-black tracking-widest text-slate-500 border-b-[3px] border-[#257b57] pb-2 inline-block mb-5'
 const TEXT = 'text-[13px] text-[#1A1C1E] leading-relaxed'
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className={CARD}>
-      <h2 className={TITLE}>{title}</h2>
+      <CardTitle title={title} />
       <div className="space-y-3">{children}</div>
     </section>
   )

@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation'
 import { getOccupation } from '@/lib/data'
 import BackButton from '@/components/BackButton'
+import CardTitle from '@/components/CardTitle'
+import PageHeader from '@/components/PageHeader'
 import ScoreCards from '@/components/occupations/ScoreCards'
 import BreakdownCard from '@/components/occupations/BreakdownCard'
 import { MonthlyShareChart } from '@/components/occupations/MonthlyShareChart'
@@ -10,7 +12,6 @@ import { capitalize, formatInt, formatScore } from '@/components/occupations/dis
 // provinces, secteurs et exemples d'intitulés. Toutes les données viennent de getOccupation.
 
 const CARD = 'bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]'
-const CARD_TITLE = 'text-[11px] uppercase font-black tracking-widest text-slate-500 border-b-[3px] border-[#257b57] pb-2 inline-block'
 const BADGE = 'px-2.5 py-1 text-[11px] font-bold tracking-wider uppercase rounded-[8px] shadow-sm border'
 
 export default async function OccupationPage({ params }: { params: Promise<{ code: string }> }) {
@@ -22,13 +23,11 @@ export default async function OccupationPage({ params }: { params: Promise<{ cod
 
   return (
     <div className="w-full flex-1 flex flex-col">
-      <div className="flex items-center gap-4 mb-2 shrink-0">
-        <BackButton />
-      </div>
-
       <div className="space-y-2 flex-1">
-        <header>
-          <div className="flex items-center gap-3 mb-3">
+        <PageHeader
+          title={o.noc21_name}
+          subtitle={`${formatInt(o.scores.n_postings_12m)} offres uniques sur les 12 derniers mois, dont ${formatInt(o.n_direct_postings)} publiées directement sur le Guichet-Emplois.`}
+          actions={<>
             {overall === null ? (
               <span className={`${BADGE} bg-[#FFF8E1] border-amber-200 text-[#F57F17]`}>Non classé</span>
             ) : (
@@ -36,13 +35,9 @@ export default async function OccupationPage({ params }: { params: Promise<{ cod
             )}
             <span className={`${BADGE} bg-[#FAFBFC] border-[#F0F2F4] text-[#707478]`}>CNP {o.noc21_code}</span>
             <span className={`${BADGE} bg-[#FAFBFC] border-[#F0F2F4] text-[#707478]`}>FEER {o.teer}</span>
-          </div>
-          <h1 className="text-3xl font-black text-[#1A1C1E] tracking-tight">{o.noc21_name}</h1>
-          <p className="text-[12px] text-slate-500 font-medium mt-2">
-            {formatInt(o.scores.n_postings_12m)} offres uniques sur les 12 derniers mois,
-            dont {formatInt(o.n_direct_postings)} publiées directement sur le Guichet-Emplois.
-          </p>
-        </header>
+            <span className="ml-2"><BackButton /></span>
+          </>}
+        />
 
         {(o.scores.unranked_reason || o.note) && (
           <div className="bg-[#FFF8E1] border border-amber-200 rounded-[24px] p-6 space-y-2">
@@ -56,11 +51,11 @@ export default async function OccupationPage({ params }: { params: Promise<{ cod
         <ScoreCards occupation={o} />
 
         <div className={CARD}>
-          <h3 className={`${CARD_TITLE} mb-2`}>Part du métier dans les offres, par mois</h3>
-          <p className="text-[11px] text-slate-400 font-medium mb-6">
-            Offres uniques du métier ÷ offres uniques du Canada. On suit une part, pas un volume :
-            le nombre total d&apos;offres est divisé par 2 depuis 2025.
-          </p>
+          <CardTitle
+            title="Part du métier dans les offres, par mois"
+            subtitle="Offres uniques du métier ÷ offres uniques du Canada. On suit une part, pas un volume : le nombre total d'offres est divisé par 2 depuis 2025."
+            className="mb-6"
+          />
           <div className="h-72">
             <MonthlyShareChart monthly={o.monthly} />
           </div>
@@ -82,7 +77,7 @@ export default async function OccupationPage({ params }: { params: Promise<{ cod
         </div>
 
         <div className={CARD}>
-          <h3 className={`${CARD_TITLE} mb-5`}>Exemples d&apos;intitulés</h3>
+          <CardTitle title="Exemples d'intitulés" subtitle="Les 5 intitulés les plus fréquents sur les 12 derniers mois." />
           {o.titles.length === 0 ? (
             <p className="text-sm text-slate-500">Aucun intitulé sur la période.</p>
           ) : (

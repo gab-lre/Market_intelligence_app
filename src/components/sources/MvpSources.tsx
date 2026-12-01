@@ -1,6 +1,7 @@
 import { ExternalLink } from 'lucide-react'
 import type { PublicationInfo } from '@/lib/data'
 import { formatInt, formatMonth } from '@/components/occupations/display'
+import CardTitle from '@/components/CardTitle'
 import PageHeader from '@/components/PageHeader'
 
 // Page Sources du MVP Guichet-Emplois (étape 10) : les 2 sources, leur licence,
@@ -56,9 +57,8 @@ export default function MvpSources({ info }: { info: PublicationInfo }) {
         <div className="grid grid-cols-2 gap-2">
           {SOURCES.map(s => (
             <div key={s.name} className={CARD}>
-              <h3 className="font-black text-[#1A1C1E] text-[15px]">{s.name}</h3>
-              <p className="text-[11px] text-[#707478] font-bold mt-0.5">{s.publisher}</p>
-              <p className="text-[12px] text-[#707478] font-medium mt-3 leading-relaxed">{s.desc}</p>
+              <CardTitle title={s.name} subtitle={s.publisher} className="mb-3" />
+              <p className="text-[12px] text-[#1A1C1E] font-medium leading-relaxed">{s.desc}</p>
               <div className="flex items-center gap-4 mt-4">
                 <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] font-bold text-[#257b57] hover:underline">
                   Jeu de données <ExternalLink className="w-3 h-3" />
@@ -72,10 +72,11 @@ export default function MvpSources({ info }: { info: PublicationInfo }) {
         </div>
 
         <div className={CARD}>
-          <h3 className="font-black text-[#1A1C1E] text-[15px]">Historique des chargements</h3>
-          <p className="text-[11px] text-[#707478] font-medium mt-0.5 mb-5">
-            Le dernier chargement de chaque mois ({loadRuns.length} mois), du plus récent au plus ancien. Les offres restent hors ligne : seuls des agrégats sont publiés.
-          </p>
+          <CardTitle
+            title="Historique des chargements"
+            subtitle={<>Le dernier chargement de chaque mois ({loadRuns.length} mois), du plus récent au plus ancien. Les offres restent hors ligne : seuls des agrégats sont publiés.</>}
+            className="mb-5"
+          />
           <div className="overflow-hidden rounded-2xl border border-[#F0F2F4]">
             <table className="w-full text-left">
               <thead>

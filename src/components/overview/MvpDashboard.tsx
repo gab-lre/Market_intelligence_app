@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { formatMonth, formatShare } from '@/components/occupations/display'
 import type { Overview } from '@/lib/data'
+import { CARD_SUBTITLE_CLASS, CARD_TITLE_CLASS } from '@/components/CardTitle'
 import PageHeader from '@/components/PageHeader'
 import FamilyBars from './FamilyBars'
 import FamilyModal from './FamilyModal'
@@ -34,14 +35,14 @@ function Panel({ title, subtitle, link, children }: {
   return (
     <div className={`${CARD} p-6 flex flex-col min-h-0`}>
       <div className="flex items-baseline justify-between gap-3 shrink-0">
-        <h3 className="text-[#1A1C1E] font-bold text-[15px] tracking-tight">{title}</h3>
+        <h3 className={CARD_TITLE_CLASS}>{title}</h3>
         {link && (
           <Link href={link.href} className="text-[11px] font-bold text-[#257b57] hover:underline inline-flex items-center gap-1 shrink-0">
             {link.label} <ArrowRight className="w-3 h-3" />
           </Link>
         )}
       </div>
-      <p className="text-[11px] text-[#707478] font-medium mt-0.5 mb-3 shrink-0">{subtitle}</p>
+      <p className={`${CARD_SUBTITLE_CLASS} mb-3 shrink-0`}>{subtitle}</p>
       <div className="flex-1 min-h-0">{children}</div>
     </div>
   )
