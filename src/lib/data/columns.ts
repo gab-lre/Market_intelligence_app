@@ -1,6 +1,6 @@
 // Les colonnes lues dans chaque table mi_ de Supabase (le « SELECT » de chaque requête).
 // Un test pytest (pipeline/tests/test_app_columns.py) vérifie que chacune existe
-// dans supabase/migrations/0001_publication.sql : une faute de frappe casse la CI, pas l'app en ligne.
+// dans les migrations de supabase/migrations/ : une faute de frappe casse la CI, pas l'app en ligne.
 // Garder ce format (une table par ligne de clé, des colonnes entre apostrophes) : le test le lit.
 
 export const COLUMNS = {
@@ -20,6 +20,8 @@ export const COLUMNS = {
     'wage_median', 'n_wages',
   ],
   mi_occupation_titles: ['rank', 'job_title', 'n_postings'],
+  mi_occupation_provinces: ['province', 'n_postings'],
+  mi_occupation_sectors: ['sector', 'n_postings'],
   mi_group_shares_yearly: [
     'version', 'variant', 'feer', 'group_name', 'year', 'n_occupations', 'n_postings', 'group_share',
   ],

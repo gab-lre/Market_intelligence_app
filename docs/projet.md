@@ -1,6 +1,6 @@
 # Projet : MVP Guichet-Emplois
 
-Référence pour Claude Code. Mis à jour le 2026-11-30 (étape 8). Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
+Référence pour Claude Code. Mis à jour le 2026-12-01 (étape 9a). Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
 
 ## But
 
@@ -127,9 +127,9 @@ Groupes définis dans la section « Groupes de la comparaison » (étape 4). La 
 
 ## Publication dans Supabase (étape 6)
 
-Seuls les agrégats partent en ligne. Le schéma est dans `supabase/migrations/0001_publication.sql`, la seule source de vérité, collée à la main dans l'éditeur SQL de Supabase. Le projet est dans la région `us-east-1` (Virginie) : les données sont ouvertes et anonymes, on le garde pour le MVP.
+Seuls les agrégats partent en ligne. Le schéma est dans `supabase/migrations/`, la seule source de vérité, collée à la main dans l'éditeur SQL de Supabase : `0001_publication.sql` (étape 6), puis `0002_provinces_secteurs.sql` (étape 9a). Une migration en ligne n'est jamais modifiée : on en ajoute une nouvelle. Le projet est dans la région `us-east-1` (Virginie) : les données sont ouvertes et anonymes, on le garde pour le MVP.
 
-- **12 tables `mi_`** dans le schéma `public` (le seul exposé par l'API, sans configuration) :
+- **14 tables `mi_`** dans le schéma `public` (le seul exposé par l'API, sans configuration) :
 
   | Table | Une ligne = | Lignes | Pour |
   |---|---|---|---|
@@ -137,16 +137,18 @@ Seuls les agrégats partent en ligne. Le schéma est dans `supabase/migrations/0
   | `mi_occupation_scores` | un métier × une version (mesures, 4 scores, score général, `unranked_reason`) | 1 032 | liste, fiche |
   | `mi_occupation_monthly` | un métier × un mois, **même à 0 offre** (offres et parts des 2 versions ; salaire horaire médian et `n_wages` en `unique`) | 23 736 | courbe de la fiche |
   | `mi_occupation_titles` | un des 5 `job_title` les plus fréquents sur 12 mois (offres uniques) | 2 503 | exemples de la fiche |
+  | `mi_occupation_provinces` | un métier × une province, offres uniques sur 12 mois (0002) | 4 684 | fiche |
+  | `mi_occupation_sectors` | un métier × un secteur SCIAN, offres **directes** uniques sur 12 mois (0002) | 4 617 | fiche |
   | `mi_group_shares_yearly` | groupe × année × FEER (`feer` = 'toutes' pour le total) | 192 | Méthode |
   | `mi_group_shares_monthly` | mois × flux | 66 | Méthode |
   | `mi_score_weights`, `mi_score_robustness`, `mi_dose_effect`, `mi_score_periods` | comme dans DuckDB (fenêtres en mois inclus) | 3, 6, 4, 4 | Méthode |
   | `mi_load_runs` | un chargement | 51 | Sources |
   | `mi_publication` | la publication (date, premier et dernier mois, offres analysées) | 1 | Sources |
 
-- **Ce qui reste sur le Mac** : les 3,9 millions d'offres, `original_job_title`, les villes et les provinces (environ 220 Mo, près de la moitié du plan gratuit de 500 Mo, et l'app n'en a pas besoin). Le découpage par province (148 374 lignes) n'est pas publié pour le MVP.
+- **Ce qui reste sur le Mac** : les 3,9 millions d'offres, `original_job_title`, les villes et le détail mensuel des provinces (environ 220 Mo, près de la moitié du plan gratuit de 500 Mo, et l'app n'en a pas besoin). Le découpage mensuel par province (148 374 lignes) n'est pas publié pour le MVP : la fiche n'a besoin que du cumul sur 12 mois (étape 9a).
 - **Clés étrangères** : `mi_occupation_scores`, `mi_occupation_monthly` et `mi_occupation_titles` font référence à `mi_occupations` (l'app peut faire la jointure en un appel).
 - **RLS** activée sur chaque table, avec une seule règle, « lecture publique » (`SELECT` pour `anon` et `authenticated`). Les droits d'écriture de ces 2 rôles sont retirés : seul le script, connecté avec le mot de passe de la base, écrit. Vérifié : la clé anon lit les 516 métiers, et un `INSERT` renvoie `permission denied`.
-- **Publication** : `python pipeline/publish.py --dry-run` (CSV dans `data/publish/`, sans connexion), puis `python pipeline/publish.py`, avec `SUPABASE_DB_URL` (l'URI du *Session pooler*) définie dans le terminal par `read -s "SUPABASE_DB_URL?URI Supabase : " && export SUPABASE_DB_URL`. Tout se fait dans **une transaction** (extension postgres de DuckDB, `ATTACH … (TYPE postgres)`) : DELETE puis INSERT des 12 tables, relecture des comptes en ligne, puis COMMIT seulement s'ils sont égaux aux comptes locaux, sinon ROLLBACK. Publier 2 fois donne les mêmes comptes (28 114 lignes).
+- **Publication** : `python pipeline/publish.py --dry-run` (CSV dans `data/publish/`, sans connexion), puis `python pipeline/publish.py`, avec `SUPABASE_DB_URL` (l'URI du *Session pooler*) définie dans le terminal par `read -s "SUPABASE_DB_URL?URI Supabase : " && export SUPABASE_DB_URL`. Tout se fait dans **une transaction** (extension postgres de DuckDB, `ATTACH … (TYPE postgres)`) : DELETE puis INSERT des 14 tables, relecture des comptes en ligne, puis COMMIT seulement s'ils sont égaux aux comptes locaux, sinon ROLLBACK. Publier 2 fois donne les mêmes comptes (28 114 lignes à l'étape 6, 37 415 depuis l'étape 9a).
 - **Point connu** : les `job_title` mélangent majuscules et minuscules dès la source (« census enumerator », « Telephone survey clerk ») ; on ne les retouche pas, et l'app pourra les mettre en forme à l'affichage.
 
 ## Couche de données de l'app (étape 8)
@@ -159,6 +161,13 @@ Seuls les agrégats partent en ligne. Le schéma est dans `supabase/migrations/0
 - **Cache** : chaque réponse est gardée 1 heure (`revalidate: 3600`), puisque les données changent une fois par mois. Une réponse de 1 000 lignes ou plus (la limite de Supabase) lève une erreur plutôt que d'afficher des données tronquées.
 - **Tests** : `npm test` (fonctions pures de `transform.ts`) et `pipeline/tests/test_app_columns.py` (chaque colonne de `columns.ts` existe dans la migration). Vérifié en direct : 50 métiers dans la vitrine, dont 14110 et 64400 non classés, 296 notés, le même top 5 qu'à l'étape 5.
 - **Feature flag** `NEXT_PUBLIC_MVP_MODE=1` (`src/lib/flags.ts`) : retire 4 entrées du menu et les 2 boutons du dashboard, et `/reports/*` et `/settings` répondent 404 (un `layout.tsx` dans chaque dossier). Le dashboard, la liste et la page Sources restent ceux de l'ancienne app jusqu'aux étapes 9 et 10.
+
+## Provinces et secteurs de la fiche (étape 9a)
+
+- **Vues** (`publish.sql`) : `recent_12m_postings` (offres uniques de la fenêtre `recent_12m`, codes de `occupations`), puis `publish_mi_occupation_provinces` et `publish_mi_occupation_sectors` (un `count(*)` par métier et par province ou secteur). Même fenêtre et mêmes offres que les intitulés : les chiffres de la fiche concordent.
+- **Contrôles** (2025-11 à 2026-10) : aucune province vide ; le secteur est présent pour 100 % des offres directes et 0 % des partenaires. La somme des provinces d'un métier = `n_postings_12m` (testé) ; la somme de ses secteurs = ses offres directes (testé). Au total, 433 635 offres par province et 163 790 par secteur (37,8 %). Les 5 383 offres manquantes sont celles sans code CNP utilisable.
+- **Affichage** : les parts par secteur sont calculées sur les **offres directes** seulement (`n_direct_postings`), et la fiche doit le dire. Les parts sont calculées dans `transform.ts` (`toBreakdown`, testé).
+- **Cas noté** : *Survey interviewers and statistical clerks* (14110) a 509 offres en Saskatchewan (60 % de ses offres), dans 497 villes, et 99 % sont des « census enumerator » : Statistique Canada publie une offre par localité pour le Recensement 2026. C'est un effet de la façon de publier, pas une demande concentrée en Saskatchewan. Son secteur principal est l'administration publique (492 offres directes sur 505).
 
 ## Comment conclure
 
@@ -182,7 +191,7 @@ Rien n'est supprimé. Les pages Rapports, Profil, Mes Documents et Aide, et les 
 6. ✅ Schéma Supabase et publication des résultats.
 7. ✅ CI : lint, build et pytest (`.github/workflows/ci.yml`, 2 jobs en parallèle, à chaque PR vers `main` et à chaque push sur `main` ; Node 24 et Python 3.9 comme le Mac, Python sur Ubuntu 24.04 car `ubuntu-latest` (26.04) n'a plus 3.9 ; lint avec `--max-warnings=0` ; aucun secret).
 8. ✅ Couche de données Supabase et feature flag (`src/lib/data/occupations.ts`, `src/lib/flags.ts`).
-9. Liste et fiche.
+9. Liste et fiche : 9a ✅ provinces et secteurs publiés (migration 0002, tables `mi_occupation_provinces` et `mi_occupation_sectors`) ; 9b les pages `/occupations` et `/occupations/[code]`.
 10. Pages Sources et Méthode.
 11. Familles de tâches et conclusions (gabarit, sans IA).
 12. 🔴 IA pour les intitulés ambigus : probablement inutile.

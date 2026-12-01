@@ -25,6 +25,8 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 
 **MVP Guichet-Emplois, étape 8** : couche de données Supabase (`src/lib/data/occupations.ts` : vitrine, fiche, Méthode, Sources) par l'API REST, sans nouvelle dépendance, et feature flag `NEXT_PUBLIC_MVP_MODE` qui masque les pages hors MVP. Testé avec `npm test` (fonctions pures) et pytest (colonnes lues = colonnes de la migration), puis en direct : 50 métiers dans la vitrine, 296 notés, écriture refusée (401).
 
+**MVP Guichet-Emplois, étape 9a** : provinces et secteurs de la fiche publiés dans 2 nouvelles tables (migration `0002_provinces_secteurs.sql`, 9 301 lignes, cumul sur 12 mois, offres uniques ; secteur pour les offres directes seulement), et `getOccupation` les lit. Les sommes sont testées (provinces = offres sur 12 mois, secteurs = offres directes).
+
 **MVP Guichet-Emplois, étape 7** : CI GitHub Actions (`.github/workflows/ci.yml`) : lint sans avertissement, build et pytest à chaque PR vers `main`, en 2 jobs parallèles, sans aucun secret.
 
 ## Décisions
@@ -40,6 +42,7 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 ### Backend
 
 - [x] Lire Supabase pour le MVP (étape 8) : fonctions consacrées aux métiers dans `src/lib/data/occupations.ts`.
+- [ ] Après le MVP : sur la liste des métiers, un bouton « tous les métiers notés (296) » (`getOccupations({ showcaseOnly: false })` existe déjà). Écarté du MVP : le plan ne le demande pas.
 - [ ] Après le MVP : brancher aussi les fonctions de l'ancienne app (opportunités, rapports, profil), puis supprimer `mock.ts` et `mock-reports.ts`.
 - [ ] Réécrire `src/lib/actions.ts` : collecte, analyse IA, génération de rapports, sauvegarde du profil, résumé IA.
 - [ ] Ajouter les sources (Hacker News, Reddit, France Travail, Indeed via Apify), les collectes et les signaux. La page Sources et les KPI « Sources actives » et « Données brutes » les attendent.

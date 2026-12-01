@@ -1,6 +1,6 @@
 -- Les tables à publier dans Supabase (étape 6). Lancé par publish.py, après scores.py.
 -- Une vue publish_<table> par table en ligne, avec EXACTEMENT les colonnes (et l'ordre)
--- de supabase/migrations/0001_publication.sql : un test le vérifie.
+-- des migrations de supabase/migrations/ (0001, puis 0002) : un test le vérifie.
 -- Vues temporaires (TEMP) : elles n'existent que pendant le script, rien n'est
 -- ajouté à data/market.duckdb. Aucune colonne de niveau offre (identifiant, ville,
 -- intitulé d'origine) ne sort d'ici : seulement des agrégats.
@@ -82,6 +82,33 @@ ranked AS (
 SELECT noc21_code, CAST(rank AS SMALLINT) AS rank, job_title, n_postings
 FROM ranked
 WHERE rank <= 5;
+
+-- 4 bis. Les offres uniques des 12 derniers mois, base des 2 vues suivantes (étape 9).
+--        Même fenêtre et mêmes offres que les intitulés : les chiffres de la fiche concordent.
+CREATE OR REPLACE TEMP VIEW recent_12m_postings AS
+SELECT u.noc21_code, u.province, u.naics, u.is_external
+FROM unique_postings AS u
+JOIN score_periods AS p
+  ON p.period = 'recent_12m'
+ AND u.first_posting_date >= p.start_date AND u.first_posting_date < p.end_date
+WHERE u.noc21_code IN (SELECT noc21_code FROM occupations);
+
+-- 4 ter. Les offres d'un métier par province. Aucune province n'est vide dans les données ;
+--        le filtre protège la clé primaire si cela changeait.
+CREATE OR REPLACE TEMP VIEW publish_mi_occupation_provinces AS
+SELECT noc21_code, province, count(*) AS n_postings
+FROM recent_12m_postings
+WHERE province IS NOT NULL
+GROUP BY ALL;
+
+-- 4 quater. Les offres d'un métier par secteur (SCIAN). Le secteur n'existe que pour les
+--           offres directes : les sites partenaires ne le donnent jamais, on ne l'invente pas.
+--           La somme des secteurs d'un métier = ses offres directes.
+CREATE OR REPLACE TEMP VIEW publish_mi_occupation_sectors AS
+SELECT noc21_code, naics AS sector, count(*) AS n_postings
+FROM recent_12m_postings
+WHERE NOT is_external AND naics IS NOT NULL
+GROUP BY ALL;
 
 -- 5. Comparaison avec le groupe témoin par année. Le total « toutes FEER » a un teer
 --    NULL dans DuckDB ; une clé primaire n'accepte pas NULL, il devient 'toutes'.

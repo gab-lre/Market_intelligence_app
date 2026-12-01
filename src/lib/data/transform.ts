@@ -1,7 +1,9 @@
 // Fonctions pures de la couche Supabase : pas de réseau, pas d'import (sauf des types, effacés).
 // Testées par `node --test` dans transform.test.mjs, sans aucune bibliothèque.
 
-import type { LoadRun, OccupationInfo, OccupationScores, OccupationSummary } from './types-occupations'
+import type {
+  BreakdownItem, LoadRun, OccupationInfo, OccupationScores, OccupationSummary,
+} from './types-occupations'
 
 /**
  * Construit l'adresse d'une requête à l'API REST de Supabase (PostgREST).
@@ -46,4 +48,16 @@ export function latestLoadPerMonth(runs: LoadRun[]): LoadRun[] {
     if (!kept || run.loaded_at > kept.loaded_at) byMonth.set(run.month, run)
   }
   return [...byMonth.values()].sort((a, b) => b.month.localeCompare(a.month))
+}
+
+/**
+ * Transforme des comptes (province ou secteur → offres) en parts du total, triées de la plus
+ * grande à la plus petite (à égalité, par ordre alphabétique, pour un ordre stable).
+ * Le total est la somme des lignes : pour les secteurs, ce sont donc les offres directes.
+ */
+export function toBreakdown(rows: { label: string; n_postings: number }[]): BreakdownItem[] {
+  const total = rows.reduce((sum, row) => sum + row.n_postings, 0)
+  return rows
+    .map(row => ({ ...row, share: total > 0 ? row.n_postings / total : 0 }))
+    .sort((a, b) => b.n_postings - a.n_postings || a.label.localeCompare(b.label))
 }

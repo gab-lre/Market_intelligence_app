@@ -1,5 +1,5 @@
 // Types du MVP Guichet-Emplois : ce que l'UI reçoit des tables mi_ de Supabase.
-// Les noms de champs sont ceux des colonnes (voir supabase/migrations/0001_publication.sql).
+// Les noms de champs sont ceux des colonnes (voir supabase/migrations/).
 // bigint et double precision arrivent en number ; les mois sont du texte 'AAAA-MM'.
 
 export type OccupationVersion = 'unique' | 'all'
@@ -68,10 +68,35 @@ export interface OccupationTitle {
   n_postings: number
 }
 
+/** Une province d'un métier, sur 12 mois : table mi_occupation_provinces. */
+export interface OccupationProvince {
+  province: string
+  n_postings: number
+}
+
+/** Un secteur (SCIAN) d'un métier, sur 12 mois, offres directes seulement : mi_occupation_sectors. */
+export interface OccupationSector {
+  sector: string
+  n_postings: number
+}
+
+/** Une ligne de répartition affichée sur la fiche : un libellé, ses offres et sa part (0 à 1). */
+export interface BreakdownItem {
+  label: string
+  n_postings: number
+  share: number
+}
+
 /** Fiche d'un métier. */
 export interface OccupationDetail extends OccupationSummary {
   monthly: OccupationMonth[]
   titles: OccupationTitle[]
+  /** Les provinces, de la plus grande à la plus petite ; parts des offres du métier sur 12 mois. */
+  provinces: BreakdownItem[]
+  /** Les secteurs, du plus grand au plus petit ; parts des offres DIRECTES du métier. */
+  sectors: BreakdownItem[]
+  /** Offres directes sur 12 mois : la base des parts par secteur (les partenaires n'ont pas de secteur). */
+  n_direct_postings: number
 }
 
 // ─── Page Méthode ────────────────────────────────────────────────────────────
