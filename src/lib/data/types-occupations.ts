@@ -97,6 +97,8 @@ export interface OccupationDetail extends OccupationSummary {
   sectors: BreakdownItem[]
   /** Offres directes sur 12 mois : la base des parts par secteur (les partenaires n'ont pas de secteur). */
   n_direct_postings: number
+  /** Note de lecture d'un cas documenté (src/lib/data/notes.ts), ou null. */
+  note: string | null
 }
 
 // ─── Page Méthode ────────────────────────────────────────────────────────────

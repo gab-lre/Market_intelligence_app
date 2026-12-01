@@ -2,6 +2,7 @@
 // Les pages les importent depuis '@/lib/data', comme les autres fonctions.
 // La version principale des offres est 'unique' (sans republications) : voir docs/projet.md.
 
+import { OCCUPATION_NOTES } from './notes'
 import { selectRows } from './supabase'
 import {
   isValidNocCode, latestLoadPerMonth, toBreakdown, toOccupationSummary, type ScoreRowWithOccupation,
@@ -55,6 +56,7 @@ export async function getOccupation(code: string): Promise<OccupationDetail | nu
     provinces: toBreakdown(provinces.map(p => ({ label: p.province, n_postings: p.n_postings }))),
     sectors: toBreakdown(sectors.map(s => ({ label: s.sector, n_postings: s.n_postings }))),
     n_direct_postings: sectors.reduce((sum, s) => sum + s.n_postings, 0),
+    note: OCCUPATION_NOTES[code] ?? null,
   }
 }
 
