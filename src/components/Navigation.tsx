@@ -12,19 +12,26 @@ import {
   HelpCircle,
   LogOut,
   Sprout,
+  Briefcase,
 } from 'lucide-react';
 import { isMvpMode } from '@/lib/flags';
 
-// hiddenInMvp : entrée masquée en mode MVP (voir src/lib/flags.ts).
+// hiddenInMvp : entrée masquée en mode MVP ; onlyInMvp : entrée visible seulement en mode MVP
+// (voir src/lib/flags.ts).
 const NAV_ITEMS: {
   section: string;
-  links: { href: string; label: string; icon: typeof Sprout; match: (p: string) => boolean; hiddenInMvp?: boolean }[];
+  links: {
+    href: string; label: string; icon: typeof Sprout; match: (p: string) => boolean;
+    hiddenInMvp?: boolean; onlyInMvp?: boolean;
+  }[];
 }[] = [
   {
     section: 'Menu',
     links: [
       { href: '/',              label: 'Dashboard',     icon: LayoutDashboard, match: (p: string) => p === '/' },
-      { href: '/opportunities', label: 'Opportunités',  icon: Lightbulb,       match: (p: string) => p.startsWith('/opportunities') },
+      { href: '/opportunities', label: 'Opportunités',  icon: Lightbulb,       match: (p: string) => p.startsWith('/opportunities'), hiddenInMvp: true },
+      // En mode MVP, les métiers du Guichet-Emplois remplacent les opportunités (étape 9).
+      { href: '/occupations',   label: 'Métiers',       icon: Briefcase,       match: (p: string) => p.startsWith('/occupations'), onlyInMvp: true },
       // Page Documents supprimée : l'entrée mène à la liste des rapports.
       { href: '/reports',       label: 'Mes Documents', icon: FolderOpen,      match: (p: string) => p.startsWith('/documents'), hiddenInMvp: true },
       { href: '/reports',       label: 'Rapports',      icon: BarChart2,       match: (p: string) => p.startsWith('/reports'), hiddenInMvp: true },
@@ -66,7 +73,7 @@ export default function Navigation() {
               {section.section}
             </h4>
             <nav className="flex flex-col gap-0.5">
-              {section.links.filter(link => !(isMvpMode && link.hiddenInMvp)).map(({ href, label, icon: Icon, match }) => {
+              {section.links.filter(link => (isMvpMode ? !link.hiddenInMvp : !link.onlyInMvp)).map(({ href, label, icon: Icon, match }) => {
                 const active = match(pathname);
                 return (
                   <Link

@@ -17,7 +17,8 @@ CI : `.github/workflows/ci.yml` lance `npm run lint -- --max-warnings=0`, `npm t
 - `src/lib/data/index.ts` : le seul point d'entrée. Il réexporte les fonctions du MVP et garde les fonctions factices de l'ancienne app (`getDashboardData`, `getOpportunities`, `getReport`…).
 - MVP Guichet-Emplois (Supabase, tables `mi_`) : `occupations.ts` (`getOccupations`, `getOccupation`, `getMethodology`, `getPublication`), `types-occupations.ts`, `columns.ts` (les colonnes lues ; `pipeline/tests/test_app_columns.py` les compare à la migration), `supabase.ts` (un `fetch` vers l'API REST, cache d'1 heure) et `transform.ts` (fonctions pures, testées dans `transform.test.mjs`).
 - Variables de `.env.local`, lues seulement par le serveur : `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY` (la clé `sb_publishable_`, lecture seule grâce à la RLS ; **jamais** la clé `sb_secret_`).
-- `src/lib/flags.ts` : `isMvpMode` (`NEXT_PUBLIC_MVP_MODE=1`) masque Rapports, Mes Documents, Mon Profil, Aide et les fenêtres de collecte et de rapport, sans les supprimer. Sans la variable (comme dans la CI), c'est l'ancienne app.
+- `src/lib/flags.ts` : `isMvpMode` (`NEXT_PUBLIC_MVP_MODE=1`) masque Rapports, Mes Documents, Mon Profil, Aide, Opportunités et les fenêtres de collecte et de rapport, sans les supprimer, et affiche « Métiers » (`/occupations`, qui lit Supabase). Sans la variable (comme dans la CI), c'est l'ancienne app, et `/occupations` répond 404.
+- Pages du MVP : `src/app/occupations/` (liste) ; formats d'affichage des métiers dans `src/components/occupations/display.ts`.
 - `src/lib/actions.ts` : actions factices (≈ 800 ms d'attente, faux résultat, aucun appel réseau).
 
 Interdits dans `src/app` et `src/components` : `fetch`, client Supabase, import direct de `mock.ts`, calculs de KPI (ils se font dans `src/lib/data`).
