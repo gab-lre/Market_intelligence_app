@@ -1,8 +1,11 @@
 // Couche d'accès aux données : seul point d'entrée des pages et composants.
-// Aujourd'hui elle lit les données factices de ./mock ; pour brancher le vrai
-// backend, il suffit de réécrire ces fonctions en gardant leurs signatures.
+// - MVP Guichet-Emplois : les fonctions de ./occupations lisent Supabase (tables mi_).
+// - Les fonctions ci-dessous lisent encore les données factices de ./mock : elles servent
+//   l'ancienne app (pages masquées en mode MVP) et seront rebranchées après le MVP.
 
 import * as db from './mock'
+export { getOccupation, getOccupations, getMethodology, getPublication } from './occupations'
+export type * from './types-occupations'
 import type {
   CollectionOpportunity, CollectionReport, CollectionRun, CollectionStatus,
   DashboardData, Opportunity, OpportunitySummary, Profile, Report, ReportSummary,

@@ -1,6 +1,6 @@
 # Projet : MVP Guichet-Emplois
 
-Référence pour Claude Code. Mis à jour le 2026-11-30. Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
+Référence pour Claude Code. Mis à jour le 2026-11-30 (étape 8). Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
 
 ## But
 
@@ -13,7 +13,7 @@ Montrer pour quelles tâches automatisables les employeurs canadiens embauchent 
 3. DuckDB local : toutes les offres. Recharger un mois remplace ce mois en entier (idempotent). La base `data/market.duckdb` est recréable à tout moment : `schema.sql` utilise `IF NOT EXISTS` et ne modifie jamais une table existante. Pour changer le schéma, on supprime `data/market.duckdb` et on relance `python pipeline/load.py`.
 4. SQL dans DuckDB : agrégats mois × CNP × province, puis les scores.
 5. Supabase : seulement les résultats (métiers et scores, comptes mensuels, exemples d'intitulés, historique des chargements), publiés par `pipeline/publish.py` (voir « Publication dans Supabase »).
-6. Frontend : `src/lib/data/index.ts` lit Supabase, avec les mêmes signatures qu'aujourd'hui.
+6. Frontend : `src/lib/data/occupations.ts` lit Supabase (voir « Couche de données de l'app »). Les fonctions de l'ancienne app gardent leurs signatures et leurs données factices.
 
 `data/` et `*.duckdb` ne sont jamais commités. Développer sur 3 mois, puis lancer tout l'historique une fois les tests au vert.
 
@@ -149,6 +149,17 @@ Seuls les agrégats partent en ligne. Le schéma est dans `supabase/migrations/0
 - **Publication** : `python pipeline/publish.py --dry-run` (CSV dans `data/publish/`, sans connexion), puis `python pipeline/publish.py`, avec `SUPABASE_DB_URL` (l'URI du *Session pooler*) définie dans le terminal par `read -s "SUPABASE_DB_URL?URI Supabase : " && export SUPABASE_DB_URL`. Tout se fait dans **une transaction** (extension postgres de DuckDB, `ATTACH … (TYPE postgres)`) : DELETE puis INSERT des 12 tables, relecture des comptes en ligne, puis COMMIT seulement s'ils sont égaux aux comptes locaux, sinon ROLLBACK. Publier 2 fois donne les mêmes comptes (28 114 lignes).
 - **Point connu** : les `job_title` mélangent majuscules et minuscules dès la source (« census enumerator », « Telephone survey clerk ») ; on ne les retouche pas, et l'app pourra les mettre en forme à l'affichage.
 
+## Couche de données de l'app (étape 8)
+
+- **Pas de bibliothèque** : un `fetch` vers l'API REST de Supabase (PostgREST), qui transforme chaque table en adresse web. `GET /rest/v1/mi_occupation_scores?select=…&version=eq.unique&is_showcase=eq.true&order=overall_score.desc.nullslast` équivaut à `SELECT … WHERE version = 'unique' AND is_showcase ORDER BY overall_score DESC NULLS LAST`. `select=…,mi_occupations(…)` fait la jointure par la clé étrangère.
+- **Fonctions** (toutes en version `unique`) : `getOccupations()` (la vitrine, ou les 296 métiers notés avec `showcaseOnly: false`), `getOccupation(code)` (scores, 46 mois, 5 intitulés ; 3 requêtes en parallèle ; `null` si le code n'est pas fait de 2 à 5 chiffres ou n'existe pas), `getMethodology()` et `getPublication()` (le dernier chargement de chaque mois : 51 chargements pour 46 mois).
+- **Pourquoi de nouvelles fonctions** plutôt que les signatures de l'ancienne app : un métier n'a ni « département », ni « marché cible », ni « signaux ». Les faire entrer dans le type `Opportunity` aurait demandé d'inventer des valeurs.
+- **`dynamic_change_pct`** = (`dynamic_ratio` − 1) × 100 : le seul calcul ajouté, fait dans `src/lib/data` comme le veut la règle d'architecture.
+- **Clés** : `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY`, sans préfixe `NEXT_PUBLIC_` : elles restent sur le serveur. La clé publishable lit tout et n'écrit rien (vérifié : 401 `permission denied`). Seule l'origine de l'URL est gardée : une URL copiée avec `/rest/v1/` fonctionne aussi.
+- **Cache** : chaque réponse est gardée 1 heure (`revalidate: 3600`), puisque les données changent une fois par mois. Une réponse de 1 000 lignes ou plus (la limite de Supabase) lève une erreur plutôt que d'afficher des données tronquées.
+- **Tests** : `npm test` (fonctions pures de `transform.ts`) et `pipeline/tests/test_app_columns.py` (chaque colonne de `columns.ts` existe dans la migration). Vérifié en direct : 50 métiers dans la vitrine, dont 14110 et 64400 non classés, 296 notés, le même top 5 qu'à l'étape 5.
+- **Feature flag** `NEXT_PUBLIC_MVP_MODE=1` (`src/lib/flags.ts`) : retire 4 entrées du menu et les 2 boutons du dashboard, et `/reports/*` et `/settings` répondent 404 (un `layout.tsx` dans chaque dossier). Le dashboard, la liste et la page Sources restent ceux de l'ancienne app jusqu'aux étapes 9 et 10.
+
 ## Comment conclure
 
 On compare à un groupe témoin, on teste un effet de dose et on vérifie la robustesse. On écrit « associé à », jamais « causé par ». Les limites à afficher :
@@ -170,7 +181,7 @@ Rien n'est supprimé. Les pages Rapports, Profil, Mes Documents et Aide, et les 
 5. ✅ Les 4 scores, le score général, le test de sensibilité et la comparaison avec le groupe témoin (Gabriel pour le SQL).
 6. ✅ Schéma Supabase et publication des résultats.
 7. ✅ CI : lint, build et pytest (`.github/workflows/ci.yml`, 2 jobs en parallèle, à chaque PR vers `main` et à chaque push sur `main` ; Node 24 et Python 3.9 comme le Mac, Python sur Ubuntu 24.04 car `ubuntu-latest` (26.04) n'a plus 3.9 ; lint avec `--max-warnings=0` ; aucun secret).
-8. Couche de données Supabase et feature flag.
+8. ✅ Couche de données Supabase et feature flag (`src/lib/data/occupations.ts`, `src/lib/flags.ts`).
 9. Liste et fiche.
 10. Pages Sources et Méthode.
 11. Familles de tâches et conclusions (gabarit, sans IA).

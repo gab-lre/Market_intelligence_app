@@ -47,5 +47,6 @@ next-env.d.ts
 .venv/
 __pycache__/
 .pytest_cache/
-data/
+# le / du début : seulement le dossier de données à la racine, pas src/lib/data
+/data/
 *.duckdb

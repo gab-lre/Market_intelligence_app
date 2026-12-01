@@ -23,6 +23,8 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 
 **MVP Guichet-Emplois, étape 6** : les résultats sont publiés dans Supabase (12 tables `mi_`, 28 114 lignes, environ 5 Mo) avec `pipeline/publish.py`, en une transaction idempotente ; la RLS laisse la clé anon lire, jamais écrire. Les 3,9 millions d'offres restent sur le Mac.
 
+**MVP Guichet-Emplois, étape 8** : couche de données Supabase (`src/lib/data/occupations.ts` : vitrine, fiche, Méthode, Sources) par l'API REST, sans nouvelle dépendance, et feature flag `NEXT_PUBLIC_MVP_MODE` qui masque les pages hors MVP. Testé avec `npm test` (fonctions pures) et pytest (colonnes lues = colonnes de la migration), puis en direct : 50 métiers dans la vitrine, 296 notés, écriture refusée (401).
+
 **MVP Guichet-Emplois, étape 7** : CI GitHub Actions (`.github/workflows/ci.yml`) : lint sans avertissement, build et pytest à chaque PR vers `main`, en 2 jobs parallèles, sans aucun secret.
 
 ## Décisions
@@ -37,7 +39,8 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 
 ### Backend
 
-- [ ] Réécrire `src/lib/data/index.ts` sur Supabase en gardant les signatures, puis supprimer `mock.ts` et `mock-reports.ts`.
+- [x] Lire Supabase pour le MVP (étape 8) : fonctions consacrées aux métiers dans `src/lib/data/occupations.ts`.
+- [ ] Après le MVP : brancher aussi les fonctions de l'ancienne app (opportunités, rapports, profil), puis supprimer `mock.ts` et `mock-reports.ts`.
 - [ ] Réécrire `src/lib/actions.ts` : collecte, analyse IA, génération de rapports, sauvegarde du profil, résumé IA.
 - [ ] Ajouter les sources (Hacker News, Reddit, France Travail, Indeed via Apify), les collectes et les signaux. La page Sources et les KPI « Sources actives » et « Données brutes » les attendent.
 - [ ] `signal_count` est un champ de l'opportunité et n'est pas recalculé à partir des signaux : décider lequel fait foi.

@@ -6,6 +6,7 @@ import QuickReportModal from '@/components/modals/QuickReportModal';
 import QuickScrapeModal from '@/components/modals/QuickScrapeModal';
 import { ChevronDown, Database, FileText, Activity, Clock, FileOutput, Server, ChevronRight, CheckCircle2 } from 'lucide-react';
 import type { CollectionRun, ReportSummary } from '@/lib/data';
+import { isMvpMode } from '@/lib/flags';
 
 interface Props {
   recentReports: ReportSummary[];
@@ -41,8 +42,13 @@ export default function DashboardRightSidebar({ recentReports, recentScrapes }: 
 
   return (
     <>
-       <QuickReportModal isOpen={isReportModalOpen} onClose={() => setIsReportModalOpen(false)} />
-       <QuickScrapeModal isOpen={isScrapeModalOpen} onClose={() => setIsScrapeModalOpen(false)} />
+       {/* Fenêtres de collecte et de rapport : masquées en mode MVP */}
+       {!isMvpMode && (
+         <>
+           <QuickReportModal isOpen={isReportModalOpen} onClose={() => setIsReportModalOpen(false)} />
+           <QuickScrapeModal isOpen={isScrapeModalOpen} onClose={() => setIsScrapeModalOpen(false)} />
+         </>
+       )}
        
        <aside className="w-[320px] h-full bg-[#f4f6f8] flex flex-col overflow-y-auto shrink-0 z-10 plugin-noscrollbar relative">
          
@@ -62,6 +68,7 @@ export default function DashboardRightSidebar({ recentReports, recentScrapes }: 
                   </div>
                </div>
 
+               {!isMvpMode && (<>
                {/* "Lancer un scraping" Button (Dark) */}
                <button 
                   onClick={() => setIsScrapeModalOpen(true)}
@@ -96,6 +103,7 @@ export default function DashboardRightSidebar({ recentReports, recentScrapes }: 
                      </div>
                   </div>
                </button>
+               </>)}
             </div>
 
             {/* Historique Rapports */}

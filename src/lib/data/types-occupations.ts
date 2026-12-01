@@ -1,0 +1,164 @@
+// Types du MVP Guichet-Emplois : ce que l'UI reçoit des tables mi_ de Supabase.
+// Les noms de champs sont ceux des colonnes (voir supabase/migrations/0001_publication.sql).
+// bigint et double precision arrivent en number ; les mois sont du texte 'AAAA-MM'.
+
+export type OccupationVersion = 'unique' | 'all'
+
+/** Un métier (code CNP 2021) et son indice d'automatisabilité : table mi_occupations. */
+export interface OccupationInfo {
+  noc21_code: string
+  noc21_name: string
+  teer: number
+  broad_category: number
+  automation_index: number | null
+  automation_percentile: number | null
+  rc: number | null
+  nr: number | null
+  ma: number | null
+  automation_degree: number | null
+  is_information_work: boolean
+  is_showcase: boolean
+}
+
+/** Mesures et scores d'un métier pour une version des offres : table mi_occupation_scores. */
+export interface OccupationScores {
+  version: OccupationVersion
+  n_postings_12m: number | null
+  n_postings_3m: number | null
+  n_postings_prev_3m: number | null
+  demand_share: number | null
+  dynamic_ratio: number | null
+  wage_median_12m: number | null
+  wage_median_prev_12m: number | null
+  wage_change: number | null
+  n_wage_units: number | null
+  demand_score: number | null
+  dynamic_score: number | null
+  tension_score: number | null
+  automation_score: number | null
+  overall_score: number | null
+  n_scores: number | null
+  is_scored: boolean
+  is_showcase: boolean
+  unranked_reason: string | null
+}
+
+/** Ligne de la liste : le métier, ses scores (version 'unique') et la Dynamique en %. */
+export interface OccupationSummary extends OccupationInfo {
+  scores: OccupationScores
+  /** (dynamic_ratio − 1) × 100 : +12 = part en hausse de 12 % sur un an ; null sans Dynamique. */
+  dynamic_change_pct: number | null
+}
+
+/** Un mois de la courbe de la fiche : table mi_occupation_monthly. */
+export interface OccupationMonth {
+  month: string
+  n_postings_unique: number
+  share_unique: number | null
+  n_postings_all: number
+  share_all: number | null
+  wage_median: number | null
+  n_wages: number
+}
+
+/** Un des 5 intitulés les plus fréquents : table mi_occupation_titles. */
+export interface OccupationTitle {
+  rank: number
+  job_title: string
+  n_postings: number
+}
+
+/** Fiche d'un métier. */
+export interface OccupationDetail extends OccupationSummary {
+  monthly: OccupationMonth[]
+  titles: OccupationTitle[]
+}
+
+// ─── Page Méthode ────────────────────────────────────────────────────────────
+
+export interface GroupShareYearly {
+  version: OccupationVersion
+  variant: string
+  feer: string
+  group_name: string
+  year: number
+  n_occupations: number | null
+  n_postings: number | null
+  group_share: number | null
+}
+
+export interface GroupShareMonthly {
+  month: string
+  flow: string
+  n_postings: number | null
+  automatable_share: number | null
+  control_share: number | null
+}
+
+export interface ScoreWeights {
+  weight_set: string
+  label: string | null
+  demand: number | null
+  dynamic: number | null
+  tension: number | null
+  automation: number | null
+  is_main: boolean
+}
+
+export interface ScoreRobustness {
+  comparison: string
+  scope: string
+  n_occupations: number | null
+  spearman: number | null
+  top20_kept: number | null
+}
+
+export interface DoseEffect {
+  version: string
+  sample_name: string
+  n_occupations: number | null
+  slope: number | null
+  r2: number | null
+  t_stat: number | null
+  change_per_10_points: number | null
+}
+
+export interface ScorePeriod {
+  period: string
+  start_month: string
+  end_month: string
+}
+
+export interface Methodology {
+  periods: ScorePeriod[]
+  weights: ScoreWeights[]
+  robustness: ScoreRobustness[]
+  doseEffect: DoseEffect[]
+  groupSharesYearly: GroupShareYearly[]
+  groupSharesMonthly: GroupShareMonthly[]
+}
+
+// ─── Page Sources ────────────────────────────────────────────────────────────
+
+export interface LoadRun {
+  month: string
+  loaded_at: string
+  row_count: number | null
+  source_format: string | null
+  duration_seconds: number | null
+}
+
+export interface Publication {
+  published_at: string
+  first_month: string
+  last_month: string
+  n_months: number
+  n_postings_all: number
+  n_postings_unique: number
+}
+
+export interface PublicationInfo {
+  publication: Publication | null
+  /** Le dernier chargement de chaque mois, du mois le plus récent au plus ancien. */
+  loadRuns: LoadRun[]
+}

@@ -22,7 +22,7 @@ concurrency:
 jobs:
   # Job 1 : l'app Next.js
   app:
-    name: App (lint et build)
+    name: App (lint, tests et build)
     runs-on: ubuntu-latest
     env:
       NEXT_TELEMETRY_DISABLED: 1          # pas de statistiques envoyées à Vercel
@@ -35,6 +35,7 @@ jobs:
           cache: npm                      # garde les paquets d'un passage à l'autre
       - run: npm ci                       # installe exactement les versions de package-lock.json
       - run: npm run lint -- --max-warnings=0  # un avertissement fait échouer, comme le veut CLAUDE.md
+      - run: npm test                     # tests de src/lib/data (node --test, sans réseau)
       - run: npm run build
 
   # Job 2 : le pipeline Python (en parallèle du job 1)
