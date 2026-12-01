@@ -5,7 +5,7 @@ Frontend de Market Intelligence. Le MVP Guichet-Emplois lit les résultats publi
 ## Stack
 
 Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, Recharts, lucide-react.
-Commandes : `npm run dev`, `npm run build`, `npm run lint`, `npm test` (tests de `src/lib/data` avec `node --test`, intégré à Node 24). Les trois dernières doivent passer sans erreur ni avertissement.
+Commandes : `npm run dev`, `npm run build`, `npm run lint`, `npm test` (tous les `src/**/*.test.mjs` : fonctions pures de `src/lib/data` et formats d'affichage, avec `node --test`, intégré à Node 24). Les trois dernières doivent passer sans erreur ni avertissement.
 CI : `.github/workflows/ci.yml` lance `npm run lint -- --max-warnings=0`, `npm test`, `npm run build` et `pytest` à chaque PR vers `main`. Elle n'a aucun secret : n'y ajoute jamais `SUPABASE_DB_URL`. Si tu changes la version de Node ou de Python, change-la aussi dans ce fichier.
 
 ## Règle d'architecture
@@ -18,7 +18,7 @@ CI : `.github/workflows/ci.yml` lance `npm run lint -- --max-warnings=0`, `npm t
 - MVP Guichet-Emplois (Supabase, tables `mi_`) : `occupations.ts` (`getOccupations`, `getOccupation`, `getMethodology`, `getPublication`), `types-occupations.ts`, `columns.ts` (les colonnes lues ; `pipeline/tests/test_app_columns.py` les compare à la migration), `supabase.ts` (un `fetch` vers l'API REST, cache d'1 heure) et `transform.ts` (fonctions pures, testées dans `transform.test.mjs`).
 - Variables de `.env.local`, lues seulement par le serveur : `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY` (la clé `sb_publishable_`, lecture seule grâce à la RLS ; **jamais** la clé `sb_secret_`).
 - `src/lib/flags.ts` : `isMvpMode` (`NEXT_PUBLIC_MVP_MODE=1`) masque Rapports, Mes Documents, Mon Profil, Aide, Opportunités et les fenêtres de collecte et de rapport, sans les supprimer, et affiche « Métiers » (`/occupations`, qui lit Supabase). Sans la variable (comme dans la CI), c'est l'ancienne app, et `/occupations` répond 404.
-- Pages du MVP : `src/app/occupations/` (liste) ; formats d'affichage des métiers dans `src/components/occupations/display.ts`.
+- Pages du MVP : `src/app/occupations/` (liste) et `src/app/occupations/[code]/` (fiche), avec leurs sous-composants dans `src/components/occupations/` ; formats d'affichage dans `display.ts`. Les notes de lecture des cas documentés sont dans `src/lib/data/notes.ts`.
 - `src/lib/actions.ts` : actions factices (≈ 800 ms d'attente, faux résultat, aucun appel réseau).
 
 Interdits dans `src/app` et `src/components` : `fetch`, client Supabase, import direct de `mock.ts`, calculs de KPI (ils se font dans `src/lib/data`).

@@ -29,6 +29,8 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 
 **MVP Guichet-Emplois, étape 9b** : la liste `/occupations` (les 50 métiers de la vitrine, classés par score général) et l'entrée « Métiers » du menu en mode MVP, à la place d'« Opportunités » (`/opportunities` répond 404 en mode MVP). La fiche suit à l'étape 9c.
 
+**MVP Guichet-Emplois, étape 9c** : la fiche `/occupations/[code]` (score général, 4 sous-scores avec leur mesure brute, courbe de la part mensuelle, provinces, secteurs, 5 intitulés, et une note pour les cas documentés). Une répartition sur moins de 30 offres n'affiche pas de % (3 métiers de la vitrine ont moins de 30 offres directes).
+
 **MVP Guichet-Emplois, étape 7** : CI GitHub Actions (`.github/workflows/ci.yml`) : lint sans avertissement, build et pytest à chaque PR vers `main`, en 2 jobs parallèles, sans aucun secret.
 
 ## Décisions
@@ -60,7 +62,6 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 ### Interface non fonctionnelle (visible mais sans effet)
 
 - [ ] En mode MVP, le dashboard (données factices) a encore 2 liens vers `/opportunities`, qui répondent 404 : à régler quand le dashboard sera rebranché.
-- [ ] Jusqu'à l'étape 9c, les liens de la liste vers `/occupations/[code]` répondent 404.
 
 - [ ] Header : recherche, boutons précédent / suivant, sélecteur Today / Week / Month, cloche. L'avatar vient de dicebear.com (image externe).
 - [ ] « Aide » mène à `/help` (404) et « Déconnexion » n'a pas d'action.

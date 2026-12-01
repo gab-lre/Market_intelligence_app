@@ -73,3 +73,11 @@ test("toBreakdown : à égalité, ordre alphabétique ; sans offre, aucune divis
   assert.deepEqual(toBreakdown([]), [])
   assert.equal(toBreakdown([{ label: 'A', n_postings: 0 }])[0].share, 0)
 })
+
+test('OCCUPATION_NOTES : chaque note porte sur un code CNP valide et n\'est pas vide', async () => {
+  const { OCCUPATION_NOTES } = await import('./notes.ts')
+  for (const [code, note] of Object.entries(OCCUPATION_NOTES)) {
+    assert.ok(isValidNocCode(code), code)
+    assert.ok(note.length > 20, code)
+  }
+})

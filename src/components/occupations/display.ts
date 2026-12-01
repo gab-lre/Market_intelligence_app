@@ -13,9 +13,11 @@ export function formatScore(value: number | null): string {
   return value === null ? '—' : String(Math.round(value))
 }
 
-/** Une part de 0 à 1 en pourcentage : 0.0046 → « 0,46 % ». */
+/** Une part de 0 à 1 en pourcentage : 0.0046 → « 0,46 % » ; une part non nulle mais trop petite → « < 1 % ». */
 export function formatShare(value: number | null, digits = 1): string {
   if (value === null) return '—'
+  const smallest = 10 ** -digits  // la plus petite valeur affichable, en %
+  if (value > 0 && value * 100 < smallest / 2) return `< ${smallest.toLocaleString(LOCALE)} %`
   return `${(value * 100).toLocaleString(LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: digits })} %`
 }
 
@@ -43,6 +45,13 @@ export function formatMonth(month: string): string {
   const [year, m] = month.split('-').map(Number)
   return new Date(year, m - 1, 1).toLocaleDateString(LOCALE, { month: 'short', year: 'numeric' })
 }
+
+/**
+ * Sous 30 offres, une répartition en % n'est pas fiable (1 offre = « 100 % »). Même seuil que
+ * pour la Dynamique et la Tension (docs/projet.md). Touche surtout les secteurs, qui ne portent
+ * que sur les offres directes : Court clerks (14103) n'en a qu'une sur 12 mois.
+ */
+export const MIN_POSTINGS_FOR_SHARES = 30
 
 /** Les 4 sous-scores, dans l'ordre d'affichage (liste et fiche). */
 export const SCORE_KEYS = [

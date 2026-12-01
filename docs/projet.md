@@ -1,6 +1,6 @@
 # Projet : MVP Guichet-Emplois
 
-Référence pour Claude Code. Mis à jour le 2026-12-01 (étape 9b). Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
+Référence pour Claude Code. Mis à jour le 2026-12-01 (étape 9c). Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
 
 ## But
 
@@ -167,7 +167,7 @@ Seuls les agrégats partent en ligne. Le schéma est dans `supabase/migrations/`
 - **Vues** (`publish.sql`) : `recent_12m_postings` (offres uniques de la fenêtre `recent_12m`, codes de `occupations`), puis `publish_mi_occupation_provinces` et `publish_mi_occupation_sectors` (un `count(*)` par métier et par province ou secteur). Même fenêtre et mêmes offres que les intitulés : les chiffres de la fiche concordent.
 - **Contrôles** (2025-11 à 2026-10) : aucune province vide ; le secteur est présent pour 100 % des offres directes et 0 % des partenaires. La somme des provinces d'un métier = `n_postings_12m` (testé) ; la somme de ses secteurs = ses offres directes (testé). Au total, 433 635 offres par province et 163 790 par secteur (37,8 %). Les 5 383 offres manquantes sont celles sans code CNP utilisable.
 - **Affichage** : les parts par secteur sont calculées sur les **offres directes** seulement (`n_direct_postings`), et la fiche doit le dire. Les parts sont calculées dans `transform.ts` (`toBreakdown`, testé).
-- **Cas noté** : *Survey interviewers and statistical clerks* (14110) a 509 offres en Saskatchewan (60 % de ses offres), dans 497 villes, et 99 % sont des « census enumerator » : Statistique Canada publie une offre par localité pour le Recensement 2026. C'est un effet de la façon de publier, pas une demande concentrée en Saskatchewan. Son secteur principal est l'administration publique (492 offres directes sur 505).
+- **Cas noté** : *Survey interviewers and statistical clerks* (14110) a 509 offres en Saskatchewan (50 % de ses 1 009 offres ; corrigé à l'étape 9c, la 9a disait 60 %), dans 497 villes, et 99 % sont des « census enumerator » : Statistique Canada publie une offre par localité pour le Recensement 2026. C'est un effet de la façon de publier, pas une demande concentrée en Saskatchewan. Son secteur principal est l'administration publique (492 offres directes sur 505).
 
 ## Liste des métiers (étape 9b)
 
@@ -175,6 +175,14 @@ Seuls les agrégats partent en ligne. Le schéma est dans `supabase/migrations/`
 - **Colonnes** : rang (seulement pour les métiers classés), nom, code CNP et FEER, score général (pastille verte ≥ 60, orange ≥ 40, rouge en dessous, comme l'ancienne app), les 4 sous-scores, les offres uniques sur 12 mois et l'« Évolution sur 1 an » = `dynamic_change_pct` (la part des 3 derniers mois comparée aux mêmes 3 mois un an plus tôt). Les noms des métiers restent en anglais, comme dans les données.
 - **Pas de filtre ni de recherche** au MVP, ni de bouton « tous les métiers notés » (noté dans NOTES.md pour après).
 - **Vérifié** (captures Playwright, 1440 × 900) : 50 lignes, en tête *Software developers and programmers* (78), *Business management consulting* (74), *Financial auditors and accountants* (69), *Receptionists* (69), *Procurement agents* (67), comme à l'étape 5 ; 14110 et 64400 en fin de liste, « Non classé ». 40 des 48 métiers classés ont une évolution négative et 8 une évolution positive (comme à l'étape 5).
+
+## Fiche d'un métier (étape 9c)
+
+- **Page serveur** `src/app/occupations/[code]/page.tsx`, découpée en `ScoreCards`, `MonthlyShareChart` (composant client : Recharts dessine dans le navigateur), `BreakdownCard` (provinces, secteurs). Un code qui n'est pas fait de 2 à 5 chiffres, ou qui n'existe pas, donne une 404.
+- **Contenu** : le score général (ou « Non classé » et sa raison), les 4 sous-scores avec leur mesure brute (part des offres, évolution de la part, variation du salaire médian, centile de l'indice), la **part** mensuelle sur les 46 mois (pas le volume, divisé par 2 depuis 2025), les 6 premières provinces et les 6 premiers secteurs (puis « + N autres »), et les 5 intitulés les plus fréquents (première lettre mise en majuscule à l'affichage).
+- **Notes de lecture** (`src/lib/data/notes.ts`, une par code, toutes vérifiées dans les données) : 14110 (Recensement 2026), 11102 et 32124 (pics d'octobre 2025 venus des partenaires, ratios de 0,37 et 0,47).
+- **Seuil de 30 offres pour une répartition** (le même que pour la Dynamique et la Tension) : en dessous, pas de % mais « trop peu d'offres ». Il touche les secteurs, qui ne portent que sur les offres directes. Dans la vitrine, la part d'offres directes va de 0 % à 95 % (médiane 23 %), et 3 métiers ont moins de 30 offres directes sur 12 mois : *Court clerks* (14103, 1 seule), *Post-secondary teaching and research assistants* (41201, 27) et *Water and waste treatment plant operators* (92101, 28). Pour *Software developers* (21232), les secteurs reposent sur 232 offres directes sur 2 000.
+- **Vérifié** (captures Playwright, 1440 × 900) : les fiches 21232, 14110 et 14103, le clic depuis la liste, et les 404 de 99999 et « abc ».
 
 ## Comment conclure
 
@@ -198,7 +206,7 @@ Rien n'est supprimé. Les pages Rapports, Profil, Mes Documents et Aide, et les 
 6. ✅ Schéma Supabase et publication des résultats.
 7. ✅ CI : lint, build et pytest (`.github/workflows/ci.yml`, 2 jobs en parallèle, à chaque PR vers `main` et à chaque push sur `main` ; Node 24 et Python 3.9 comme le Mac, Python sur Ubuntu 24.04 car `ubuntu-latest` (26.04) n'a plus 3.9 ; lint avec `--max-warnings=0` ; aucun secret).
 8. ✅ Couche de données Supabase et feature flag (`src/lib/data/occupations.ts`, `src/lib/flags.ts`).
-9. Liste et fiche : 9a ✅ provinces et secteurs publiés (migration 0002, tables `mi_occupation_provinces` et `mi_occupation_sectors`) ; 9b ✅ la liste `/occupations` (les 50 métiers de la vitrine par score général, les 4 sous-scores, les offres sur 12 mois et l'évolution de la part sur un an ; les 2 non classés en fin de liste) et l'entrée « Métiers » du menu ; 9c la fiche `/occupations/[code]`. L'étape est découpée en 3 PR pour rester sous 400 lignes.
+9. ✅ Liste et fiche : 9a ✅ provinces et secteurs publiés (migration 0002, tables `mi_occupation_provinces` et `mi_occupation_sectors`) ; 9b ✅ la liste `/occupations` (les 50 métiers de la vitrine par score général, les 4 sous-scores, les offres sur 12 mois et l'évolution de la part sur un an ; les 2 non classés en fin de liste) et l'entrée « Métiers » du menu ; 9c ✅ la fiche `/occupations/[code]`. L'étape est découpée en 3 PR pour rester sous 400 lignes.
 10. Pages Sources et Méthode.
 11. Familles de tâches et conclusions (gabarit, sans IA).
 12. 🔴 IA pour les intitulés ambigus : probablement inutile.
