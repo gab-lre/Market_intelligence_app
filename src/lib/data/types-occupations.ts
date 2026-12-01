@@ -133,6 +133,37 @@ export interface TaskFamily extends TaskFamilyRow {
   occupations: { noc21_code: string; noc21_name: string }[]
 }
 
+/** Une famille du tableau de bord : ses chiffres, ses métiers et ses 3 phrases (gabarit). */
+export interface OverviewFamily extends TaskFamily {
+  /** Part de la famille dans les offres de la vitrine (0 à 1). */
+  showcase_share: number
+  sentences: string[]
+}
+
+/** Les données du tableau de bord du MVP : getOverview(). */
+export interface Overview {
+  publication: Publication | null
+  /** Les 5 derniers mois chargés, du plus récent au plus ancien. */
+  recentLoads: LoadRun[]
+  kpis: {
+    n_showcase: number
+    n_ranked: number
+    /** Métiers de la vitrine dont la part monte sur un an, parmi ceux qui ont une Dynamique. */
+    n_rising: number
+    n_with_dynamic: number
+    /** Part du groupe automatisable la dernière année (janvier à octobre), et son évolution en %. */
+    automatable_share: number | null
+    automatable_year: number | null
+    first_year: number | null
+    automatable_change_pct: number | null
+  }
+  families: OverviewFamily[]
+  /** Les 2 phrases d'ensemble (une période par phrase). */
+  headline: string[]
+  /** Parts mensuelles des 2 groupes, tous flux confondus. */
+  monthlyShares: GroupShareMonthly[]
+}
+
 // ─── Page Méthode ────────────────────────────────────────────────────────────
 
 export interface GroupShareYearly {

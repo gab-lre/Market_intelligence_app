@@ -1,6 +1,6 @@
 # Projet : MVP Guichet-Emplois
 
-Référence pour Claude Code. Mis à jour le 2026-12-01 (étape 11a). Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
+Référence pour Claude Code. Mis à jour le 2026-12-01 (étape 11b). Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
 
 ## But
 
@@ -160,7 +160,7 @@ Seuls les agrégats partent en ligne. Le schéma est dans `supabase/migrations/`
 - **Clés** : `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY`, sans préfixe `NEXT_PUBLIC_` : elles restent sur le serveur. La clé publishable lit tout et n'écrit rien (vérifié : 401 `permission denied`). Seule l'origine de l'URL est gardée : une URL copiée avec `/rest/v1/` fonctionne aussi.
 - **Cache** : chaque réponse est gardée 1 heure (`revalidate: 3600`), puisque les données changent une fois par mois. Une réponse de 1 000 lignes ou plus (la limite de Supabase) lève une erreur plutôt que d'afficher des données tronquées.
 - **Tests** : `npm test` (fonctions pures de `transform.ts`) et `pipeline/tests/test_app_columns.py` (chaque colonne de `columns.ts` existe dans la migration). Vérifié en direct : 50 métiers dans la vitrine, dont 14110 et 64400 non classés, 296 notés, le même top 5 qu'à l'étape 5.
-- **Feature flag** `NEXT_PUBLIC_MVP_MODE=1` (`src/lib/flags.ts`) : retire 4 entrées du menu et les 2 boutons du dashboard, et `/reports/*` et `/settings` répondent 404 (un `layout.tsx` dans chaque dossier). Depuis l'étape 9b, l'entrée « Opportunités » est remplacée par « Métiers » (`/occupations`), et `/opportunities` répond 404 en mode MVP ; à l'inverse, `/occupations` répond 404 sans le flag. Depuis l'étape 10, la page Sources affiche en mode MVP la version Guichet-Emplois, et l'entrée « Méthode » (`/methodology`, 404 sans le flag) est ajoutée. Le dashboard reste celui de l'ancienne app jusqu'à l'étape 11.
+- **Feature flag** `NEXT_PUBLIC_MVP_MODE=1` (`src/lib/flags.ts`) : retire 4 entrées du menu et les 2 boutons du dashboard, et `/reports/*` et `/settings` répondent 404 (un `layout.tsx` dans chaque dossier). Depuis l'étape 9b, l'entrée « Opportunités » est remplacée par « Métiers » (`/occupations`), et `/opportunities` répond 404 en mode MVP ; à l'inverse, `/occupations` répond 404 sans le flag. Depuis l'étape 10, la page Sources affiche en mode MVP la version Guichet-Emplois, et l'entrée « Méthode » (`/methodology`, 404 sans le flag) est ajoutée. Depuis l'étape 11b, le tableau de bord (`/`) affiche lui aussi la version MVP.
 
 ## Provinces et secteurs de la fiche (étape 9a)
 
@@ -211,6 +211,14 @@ Seuls les agrégats partent en ligne. Le schéma est dans `supabase/migrations/`
   | Autres métiers | 11 | 7 736 | 0,68 | 8 | — |
 - **Publication** : migration `0003_familles.sql`, tables `mi_task_families` (8 lignes) et `mi_occupation_families` (50 lignes) ; lecture par `getTaskFamilies()`.
 
+## Gabarit et tableau de bord (étape 11b)
+
+- **Gabarit** (`src/lib/data/families-text.ts`, validé par Gabriel, 7 tests) : 3 phrases par famille. (1) Le poids : métiers, offres en 12 mois, part des offres du Canada, et « le quart de la vitrine » (ou le cinquième, le tiers, la moitié) si la famille pèse au moins 20 % de la vitrine. (2) L'évolution : « la famille pèse X % de moins (ou de plus) dans les offres », les métiers qui reculent, et les métiers en hausse nommés s'il y en a 1 ou 2 (sinon leur nombre, ou « aucun ne progresse »). (3) Les tâches typiques selon OaSIS (sans article), ou, pour « Autres », l'absence de tâches communes. Les phrases décrivent des faits, jamais des causes.
+- **Phrases d'ensemble** : une période par phrase. La 1ʳᵉ version validée mettait côte à côte « les familles reculent en un an » et « le témoin progresse de 7,2 % » (de 2023 à 2026) : 2 périodes différentes. Corrigé : les familles sur un an, puis les 2 groupes de 2023 à 2026 (−11,7 % contre +7,2 %).
+- **Faits marquants** : les 8 familles reculent (de −14 % à −32 %) ; *Software developers and programmers* (+18 %) est le seul métier en hausse de la famille informatique ; le soutien administratif représente le quart des offres de la vitrine.
+- **Ce qu'on ne conclut pas** : la cause (pas de période avant ChatGPT), l'avenir des métiers, ni le sens de la hausse des salaires affichés (inséparable de l'inflation sans source externe).
+- **Tableau de bord MVP** (`getOverview()`, 6 requêtes en parallèle) : 5 KPI (offres uniques, métiers de la vitrine, métiers en hausse 8/48, part du groupe automatisable 14,2 % et −11,7 % depuis 2023, mois analysés), le radar des familles (composant de l'ancien tableau de bord, noms courts), les parts mensuelles des 2 groupes, les cartes des familles (phrases et liens vers les fiches) et, à droite, « À retenir », 3 liens (à la place des boutons factices) et les derniers chargements. Pas de tendance sur 7 jours : les données sont mensuelles.
+
 ## Comment conclure
 
 On compare à un groupe témoin, on teste un effet de dose et on vérifie la robustesse. On écrit « associé à », jamais « causé par ». Les limites à afficher :
@@ -235,7 +243,7 @@ Rien n'est supprimé. Les pages Rapports, Profil, Mes Documents et Aide, et les 
 8. ✅ Couche de données Supabase et feature flag (`src/lib/data/occupations.ts`, `src/lib/flags.ts`).
 9. ✅ Liste et fiche : 9a ✅ provinces et secteurs publiés (migration 0002, tables `mi_occupation_provinces` et `mi_occupation_sectors`) ; 9b ✅ la liste `/occupations` (les 50 métiers de la vitrine par score général, les 4 sous-scores, les offres sur 12 mois et l'évolution de la part sur un an ; les 2 non classés en fin de liste) et l'entrée « Métiers » du menu ; 9c ✅ la fiche `/occupations/[code]`. L'étape est découpée en 3 PR pour rester sous 400 lignes.
 10. ✅ Pages Sources et Méthode (`MvpSources`, `/methodology`).
-11. Familles de tâches et conclusions (gabarit, sans IA) : 11a ✅ familles calculées et publiées (migration 0003) ; 11b gabarit des phrases ; 11c tableau de bord MVP (hybride : la mise en page de l'ancien tableau de bord, avec les vraies données ; l'ancien est gardé sans le flag et marqué par le tag Git `tableau-de-bord-v0`).
+11. ✅ Familles de tâches et conclusions (gabarit, sans IA) : 11a familles calculées et publiées (migration 0003) ; 11b gabarit des phrases et tableau de bord MVP (une seule PR, au lieu de 11b et 11c : hybride, la mise en page de l'ancien tableau de bord avec les vraies données ; l'ancien est gardé sans le flag et marqué par le tag Git `tableau-de-bord-v0`).
 12. 🔴 IA pour les intitulés ambigus : probablement inutile.
 13. 🔴 Mise en ligne sur Vercel (Gabriel).
 14. README, CV, LinkedIn.

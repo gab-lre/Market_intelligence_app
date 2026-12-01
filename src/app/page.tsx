@@ -1,4 +1,6 @@
-import { getDashboardData } from '@/lib/data';
+import { getDashboardData, getOverview } from '@/lib/data';
+import { isMvpMode } from '@/lib/flags';
+import MvpDashboard from '@/components/overview/MvpDashboard';
 import DashboardRightSidebar from '@/components/Dashboard/RightSidebar';
 import { DepartmentDistributionChart } from '@/components/Charts/DepartmentDistributionChart';
 import { DoubleEvolutionChart } from '@/components/Charts/DoubleEvolutionChart';
@@ -11,6 +13,9 @@ function formatTrend(value: number) {
 }
 
 export default async function DashboardPage() {
+  // Mode MVP : le tableau de bord du Guichet-Emplois. Sans le flag, l'ancien ci-dessous, inchangé.
+  if (isMvpMode) return <MvpDashboard data={await getOverview()} />;
+
   const { kpis, trends, departments, evolution, opportunities, recentReports, recentRuns } = await getDashboardData();
 
   return (

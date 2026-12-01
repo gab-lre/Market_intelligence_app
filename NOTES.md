@@ -33,7 +33,9 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 
 **MVP Guichet-Emplois, étape 10** : en mode MVP, la page Sources montre les 2 sources, la licence, la publication et les 46 chargements ; la nouvelle page Méthode (`/methodology`, entrée « Méthode » du menu) explique l'indice, les scores, les poids, la robustesse, la comparaison avec le groupe témoin et les limites. Tous les résultats affichés viennent de Supabase. Sans le flag, l'ancienne page Sources est inchangée.
 
-**MVP Guichet-Emplois, étape 11a** : 8 familles de tâches pour les 50 métiers de la vitrine (sous-grande catégorie CNP, « Autres » sous 3 métiers), décrites par leurs 3 activités OaSIS caractéristiques, calculées par `pipeline/families.py` et publiées (migration `0003_familles.sql`). Les 8 familles ont une part en baisse sur un an. L'ancien tableau de bord est marqué par le tag Git `tableau-de-bord-v0` avant son remplacement en mode MVP (11c).
+**MVP Guichet-Emplois, étape 11a** : 8 familles de tâches pour les 50 métiers de la vitrine (sous-grande catégorie CNP, « Autres » sous 3 métiers), décrites par leurs 3 activités OaSIS caractéristiques, calculées par `pipeline/families.py` et publiées (migration `0003_familles.sql`). Les 8 familles ont une part en baisse sur un an. L'ancien tableau de bord est marqué par le tag Git `tableau-de-bord-v0` avant son remplacement en mode MVP.
+
+**MVP Guichet-Emplois, étape 11b** : le gabarit des phrases des familles (validé par Gabriel, testé) et le tableau de bord MVP hybride : la mise en page de l'ancien, avec les vraies données (KPI, radar des familles, parts mensuelles des 2 groupes, cartes des familles, « À retenir », derniers chargements). Les boutons factices et les tendances sur 7 jours ne sont pas affichés en mode MVP.
 
 **MVP Guichet-Emplois, étape 7** : CI GitHub Actions (`.github/workflows/ci.yml`) : lint sans avertissement, build et pytest à chaque PR vers `main`, en 2 jobs parallèles, sans aucun secret.
 
@@ -70,7 +72,6 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 
 ### Interface non fonctionnelle (visible mais sans effet)
 
-- [ ] En mode MVP, le dashboard (données factices) a encore 2 liens vers `/opportunities`, qui répondent 404 : à régler quand le dashboard sera rebranché.
 
 - [ ] Header : recherche, boutons précédent / suivant, sélecteur Today / Week / Month, cloche. L'avatar vient de dicebear.com (image externe).
 - [ ] « Aide » mène à `/help` (404) et « Déconnexion » n'a pas d'action.
