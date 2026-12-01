@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   buildRestUrl, isValidNocCode, latestLoadPerMonth, toBreakdown, toGroupComparison,
-  toOccupationSummary, toTaskFamilies, topMovers,
+  toIndexSeries, toOccupationSummary, toTaskFamilies, topMovers,
 } from './transform.ts'
 
 test('buildRestUrl : adresse PostgREST avec select et filtres encodés', () => {
@@ -137,4 +137,17 @@ test('topMovers : moins de 3 hausses, aucune baisse', () => {
   const { rising, falling } = topMovers([occ('1', 5), occ('2', 0)], [])
   assert.deepEqual(rising.map(m => m.noc21_code), ['1'])
   assert.deepEqual(falling, [])
+})
+
+test('toIndexSeries : base 100 la première année', () => {
+  const result = toIndexSeries([
+    { year: 2023, automatable: 0.16, control: 0.40 },
+    { year: 2026, automatable: 0.14, control: 0.44 },
+    { year: 2027, automatable: null, control: 0.42 },
+  ])
+  assert.deepEqual(result[0], { year: 2023, automatable: 100, control: 100 })
+  assert.ok(Math.abs(result[1].automatable - 87.5) < 1e-9)
+  assert.ok(Math.abs(result[1].control - 110) < 1e-9)
+  assert.equal(result[2].automatable, null)
+  assert.deepEqual(toIndexSeries([]), [])
 })

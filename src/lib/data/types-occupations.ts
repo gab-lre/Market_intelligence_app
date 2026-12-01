@@ -164,6 +164,8 @@ export interface Overview {
   }
   families: OverviewFamily[]
   movers: { rising: Mover[]; falling: Mover[] }
+  /** Part des offres des 2 groupes, base 100 la première année (janvier à octobre). */
+  indexSeries: { year: number; automatable: number | null; control: number | null }[]
   /** Le constat : évolution de la part des 2 groupes de la première à la dernière année, en %. */
   finding: {
     automatable_change_pct: number | null

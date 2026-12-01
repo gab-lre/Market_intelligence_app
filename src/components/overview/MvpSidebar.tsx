@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { BookOpen, Briefcase, ChevronRight, Database } from 'lucide-react'
+import { BookOpen, Briefcase, ChevronRight, Database, Layers } from 'lucide-react'
 import type { Overview } from '@/lib/data'
 import { changeColor, formatChange, formatMonth } from '@/components/occupations/display'
 
@@ -7,6 +7,7 @@ import { changeColor, formatChange, formatMonth } from '@/components/occupations
 // explorer (à la place des boutons factices de l'ancienne app) et la fraîcheur des données.
 const LINKS = [
   { href: '/occupations', label: 'Voir les métiers', sub: 'Classés par score général', icon: Briefcase, dark: true },
+  { href: '/families', label: 'Familles de tâches', sub: 'Détail et métiers en hausse', icon: Layers, dark: false },
   { href: '/methodology', label: 'Méthode', sub: 'Scores, groupe témoin, limites', icon: BookOpen, dark: false },
   { href: '/sources', label: 'Sources', sub: 'Licence et chargements', icon: Database, dark: false },
 ]
@@ -34,7 +35,7 @@ export default function MvpSidebar({ finding, lastMonth }: { finding: Overview['
             <Figure value={finding.control_change_pct} label="Métiers comparables, peu automatisables" />
           </div>
           <p className="text-[11px] text-[#707478] font-medium mt-3 leading-relaxed">
-            Une association, pas une preuve de cause.{' '}
+            Une association n&apos;est pas une preuve de cause.{' '}
             <Link href="/methodology" className="font-bold text-[#257b57] hover:underline">Voir la méthode</Link>
           </p>
         </div>

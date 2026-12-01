@@ -5,7 +5,7 @@ import { describeFamily } from './families-text'
 import { OCCUPATION_NOTES } from './notes'
 import { getOccupations, getPublication } from './occupations'
 import { selectRows } from './supabase'
-import { toGroupComparison, toTaskFamilies, topMovers } from './transform'
+import { toGroupComparison, toIndexSeries, toTaskFamilies, topMovers } from './transform'
 import type { GroupShareYearly, OccupationFamilyRow, Overview, TaskFamilyRow } from './types-occupations'
 
 export async function getOverview(): Promise<Overview> {
@@ -47,6 +47,7 @@ export async function getOverview(): Promise<Overview> {
     },
     families,
     movers: topMovers(showcase, Object.keys(OCCUPATION_NOTES), 5),
+    indexSeries: toIndexSeries(series),
     finding: {
       automatable_change_pct: comparison.automatableChangePct,
       control_change_pct: comparison.controlChangePct,

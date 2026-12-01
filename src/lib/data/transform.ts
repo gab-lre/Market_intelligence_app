@@ -125,3 +125,19 @@ export function topMovers(
     falling: measured.filter(m => m.change_pct < 0).slice(-n).reverse(),  // la plus forte baisse en premier
   }
 }
+
+/**
+ * La comparaison en base 100 : chaque part est divisée par celle de la première année, × 100.
+ * 88 = la part du groupe a baissé de 12 % depuis la première année. Met 2 groupes de tailles
+ * très différentes (14 % et 47 % des offres) sur la même échelle.
+ */
+export function toIndexSeries(series: GroupComparison['series']): { year: number; automatable: number | null; control: number | null }[] {
+  const first = series[0]
+  const index = (value: number | null, base: number | null | undefined) =>
+    value === null || !base ? null : (value / base) * 100
+  return series.map(s => ({
+    year: s.year,
+    automatable: index(s.automatable, first?.automatable),
+    control: index(s.control, first?.control),
+  }))
+}
