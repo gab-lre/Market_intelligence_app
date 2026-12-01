@@ -21,12 +21,17 @@ export function formatShare(value: number | null, digits = 1): string {
   return `${(value * 100).toLocaleString(LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: digits })} %`
 }
 
-/** Une variation déjà en % avec son signe : 18.2 → « +18 % », −3.4 → « −3 % ». */
-export function formatChange(value: number | null): string {
+/** Un nombre décimal à la française : 0.9168 → « 0,92 ». */
+export function formatDecimal(value: number | null, digits = 2): string {
+  return value === null ? '—' : value.toLocaleString(LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: digits })
+}
+
+/** Une variation déjà en % avec son signe : 18.2 → « +18 % », −3.4 → « −3 % » ; digits = 1 → « −1,6 % ». */
+export function formatChange(value: number | null, digits = 0): string {
   if (value === null) return '—'
-  const rounded = Math.round(value)
+  const rounded = Number(value.toFixed(digits))
   const sign = rounded > 0 ? '+' : rounded < 0 ? '−' : ''
-  return `${sign}${Math.abs(rounded).toLocaleString(LOCALE)} %`
+  return `${sign}${formatDecimal(Math.abs(rounded), digits)} %`
 }
 
 /** Couleur du texte d'une variation : vert si hausse, rouge si baisse. */

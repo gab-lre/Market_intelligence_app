@@ -114,6 +114,15 @@ export interface GroupShareYearly {
   group_share: number | null
 }
 
+/** La comparaison principale, prête pour le graphique de la page Méthode (toGroupComparison). */
+export interface GroupComparison {
+  /** Une ligne par année : parts (0 à 1) du groupe automatisable et du groupe témoin. */
+  series: { year: number; automatable: number | null; control: number | null }[]
+  /** Évolution de la part entre la première et la dernière année, en %. */
+  automatableChangePct: number | null
+  controlChangePct: number | null
+}
+
 export interface GroupShareMonthly {
   month: string
   flow: string
@@ -163,6 +172,8 @@ export interface Methodology {
   doseEffect: DoseEffect[]
   groupSharesYearly: GroupShareYearly[]
   groupSharesMonthly: GroupShareMonthly[]
+  /** La comparaison principale (offres uniques, sans minimum, toutes FEER). */
+  comparison: GroupComparison
 }
 
 // ─── Page Sources ────────────────────────────────────────────────────────────

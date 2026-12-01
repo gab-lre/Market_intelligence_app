@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  buildRestUrl, isValidNocCode, latestLoadPerMonth, toBreakdown, toOccupationSummary,
+  buildRestUrl, isValidNocCode, latestLoadPerMonth, toBreakdown, toGroupComparison,
+  toOccupationSummary,
 } from './transform.ts'
 
 test('buildRestUrl : adresse PostgREST avec select et filtres encodés', () => {
@@ -80,4 +81,27 @@ test('OCCUPATION_NOTES : chaque note porte sur un code CNP valide et n\'est pas 
     assert.ok(isValidNocCode(code), code)
     assert.ok(note.length > 20, code)
   }
+})
+
+test('toGroupComparison : garde la variante principale, aligne les groupes, calcule l\'évolution', () => {
+  const row = (group_name, year, group_share, overrides = {}) => ({
+    version: 'unique', variant: 'sans minimum', feer: 'toutes', group_name, year, group_share, ...overrides,
+  })
+  const result = toGroupComparison([
+    row('témoin', 2026, 0.466), row('automatisable', 2026, 0.142),
+    row('automatisable', 2023, 0.161), row('témoin', 2023, 0.435),
+    row('automatisable', 2023, 0.9, { version: 'all' }),        // contrôle : ignoré
+    row('automatisable', 2023, 0.9, { variant: 'minimum 200' }), // contrôle : ignoré
+    row('automatisable', 2023, 0.9, { feer: '2' }),             // détail par FEER : ignoré
+  ])
+  assert.deepEqual(result.series, [
+    { year: 2023, automatable: 0.161, control: 0.435 },
+    { year: 2026, automatable: 0.142, control: 0.466 },
+  ])
+  assert.ok(Math.abs(result.automatableChangePct - (0.142 / 0.161 - 1) * 100) < 1e-9)
+  assert.ok(result.controlChangePct > 0)
+})
+
+test('toGroupComparison : sans données, aucune évolution', () => {
+  assert.deepEqual(toGroupComparison([]), { series: [], automatableChangePct: null, controlChangePct: null })
 })

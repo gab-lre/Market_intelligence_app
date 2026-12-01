@@ -1,5 +1,7 @@
 import { Briefcase, Users, Rocket, Star, Calendar, CheckCircle2, AlertCircle, Clock } from 'lucide-react'
-import { getSources } from '@/lib/data'
+import { getPublication, getSources } from '@/lib/data'
+import { isMvpMode } from '@/lib/flags'
+import MvpSources from '@/components/sources/MvpSources'
 import Link from 'next/link'
 import LaunchRunButton from '@/components/LaunchRunButton'
 import SourceStartButton from '@/components/SourceStartButton'
@@ -28,6 +30,9 @@ function formatDateShort(iso: string) {
 // ──────────────────────────────────────────────
 
 export default async function SourcesPage() {
+  // Mode MVP : la page du Guichet-Emplois. Sans le flag, l'ancienne page ci-dessous, inchangée.
+  if (isMvpMode) return <MvpSources info={await getPublication()} />
+
   const { categories, history, lastRunBySource: lastRunMap } = await getSources()
 
   // KPIs
