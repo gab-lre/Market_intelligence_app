@@ -15,6 +15,7 @@ import {
   Briefcase,
   BookOpen,
   Layers,
+  FileText,
 } from 'lucide-react';
 import { isMvpMode } from '@/lib/flags';
 
@@ -35,6 +36,8 @@ const NAV_ITEMS: {
       // En mode MVP, les métiers du Guichet-Emplois remplacent les opportunités (étape 9).
       { href: '/occupations',   label: 'Métiers',       icon: Briefcase,       match: (p: string) => p.startsWith('/occupations'), onlyInMvp: true },
       { href: '/families',      label: 'Familles',      icon: Layers,          match: (p: string) => p.startsWith('/families'), onlyInMvp: true },
+      // Rapport « insights » du MVP (étape 11d) : les conclusions des données, imprimables en PDF.
+      { href: '/rapport',       label: 'Rapport',       icon: FileText,        match: (p: string) => p.startsWith('/rapport'), onlyInMvp: true },
       // Page Documents supprimée : l'entrée mène à la liste des rapports.
       { href: '/reports',       label: 'Mes Documents', icon: FolderOpen,      match: (p: string) => p.startsWith('/documents'), hiddenInMvp: true },
       { href: '/reports',       label: 'Rapports',      icon: BarChart2,       match: (p: string) => p.startsWith('/reports'), hiddenInMvp: true },
@@ -56,7 +59,7 @@ export default function Navigation() {
   const pathname = usePathname();
 
   return (
-    <aside className="w-[220px] h-full bg-white rounded-3xl shadow-[0_4px_20px_rgba(0,0,0,0.03)] flex flex-col py-7 px-5 shrink-0 z-20">
+    <aside className="w-[220px] h-full bg-white rounded-3xl shadow-[0_4px_20px_rgba(0,0,0,0.03)] flex flex-col py-7 px-5 shrink-0 z-20 print:hidden">
       {/* Logo */}
       <div className="flex items-center justify-between mb-8">
         <div className="flex items-center gap-2.5">

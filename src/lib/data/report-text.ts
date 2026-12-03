@@ -111,6 +111,8 @@ export interface InsightsReport {
   footnotes: string[]
   chartData: {
     yearly: Edition['trend']['yearly']
+    /** La part de chaque groupe divisée par celle de la 1re année × 100 (arrondie). */
+    yearlyIndex: { year: number; automatable: number; control: number }[]
     monthly: { month: string; share: number; isAnomaly: boolean }[]
   }
 }
@@ -325,19 +327,26 @@ export function buildReport(e: Edition): InsightsReport {
       'métiers notés) sont définis sur la page Méthode.',
   ]
 
+  // En français, « % » ne se sépare pas de son nombre : une espace insécable (U+00A0) partout.
+  const keep = (text: string) => text.replace(/ %/g, '\u00a0%')
   return {
     title: 'Les employeurs canadiens recrutent moins pour les tâches de bureau automatisables',
     subtitle: `Édition de ${e.edition.label.toLowerCase()} · offres du Guichet-Emplois, de ` +
       `${monthLabel(e.edition.first_month)} à ${monthLabel(e.edition.last_month)} · ` +
       `${int(e.edition.n_postings_unique)} offres uniques`,
-    essentials,
-    insights,
-    reperes,
-    wageNote,
+    essentials: essentials.map(keep),
+    insights: insights.map(i => ({ ...i, keyFigure: keep(i.keyFigure), concretely: keep(i.concretely), limit: keep(i.limit) })),
+    reperes: reperes.map(r => ({ ...r, change: keep(r.change), provinces: keep(r.provinces) })),
+    wageNote: keep(wageNote),
     notSaid,
     footnotes,
     chartData: {
       yearly: t.yearly,
+      yearlyIndex: t.yearly.map(y => ({
+        year: y.year,
+        automatable: Math.round(100 * y.automatable_share / first.automatable_share),
+        control: Math.round(100 * y.control_share / first.control_share),
+      })),
       monthly: total.map(m => ({ month: m.month, share: m.automatable_share, isAnomaly: t.anomaly_months.includes(m.month) })),
     },
   }

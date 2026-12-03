@@ -1,1 +1,8 @@
 @import "tailwindcss";
+
+/* Impression (rapport « insights ») : A4, marges réduites. Le menu et la barre du haut sont
+   masqués par leurs variantes print:hidden. */
+@page {
+  size: A4;
+  margin: 12mm;
+}

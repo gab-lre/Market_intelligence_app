@@ -167,3 +167,15 @@ test("buildReport : les périodes de début et de fin viennent de l'édition", (
 test("buildReport : l'effet de dose se lit en mots simples", () => {
   assert.match(plain(report.insights[4].concretely), /une évolution de sa part plus faible de 1,6 %/)
 })
+
+test('buildReport : la part des 2 groupes en base 100 pour le graphique annuel', () => {
+  const index = report.chartData.yearlyIndex
+  assert.deepEqual(index[0], { year: 2023, automatable: 100, control: 100 })
+  assert.deepEqual(index.at(-1), { year: 2026, automatable: 88, control: 107 })
+})
+
+test('buildReport : « % » ne part jamais seul à la ligne (espace insécable)', () => {
+  const texts = [...report.essentials, ...report.insights.flatMap(i => [i.keyFigure, i.concretely, i.limit]),
+    ...report.reperes.flatMap(r => [r.change, r.provinces]), report.wageNote]
+  for (const text of texts) assert.doesNotMatch(text, / %/, text)
+})

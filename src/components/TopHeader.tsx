@@ -12,7 +12,7 @@ export default function TopHeader({ name, role, guide }: { name: string; role: s
   const [query, setQuery] = useState('')
 
   return (
-    <header className="flex justify-between items-center mb-2 shrink-0 z-30 h-12">
+    <header className="flex justify-between items-center mb-2 shrink-0 z-30 h-12 print:hidden">
       <div className="bg-white rounded-[40px] px-2 py-2 flex items-center w-full shadow-[0_4px_20px_rgba(0,0,0,0.02)] h-full">
         
         {/* LEFT ZONE: Aligns with main content (flex-1) */}

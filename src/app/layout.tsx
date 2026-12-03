@@ -27,13 +27,13 @@ export default async function RootLayout({
 
   return (
     <html lang="fr">
-      <body className={`${inter.className} bg-[#F4F6F8] text-[#1A1C1E] h-screen w-screen overflow-hidden antialiased selection:bg-[#E6F4EA]`}>
+      <body className={`${inter.className} bg-[#F4F6F8] text-[#1A1C1E] h-screen w-screen overflow-hidden antialiased selection:bg-[#E6F4EA] print:h-auto print:w-auto print:overflow-visible print:bg-white`}>
         {/* Full container padding for floating effect */}
-        <div className="flex h-full w-full p-4 lg:p-6 gap-2">
+        <div className="flex h-full w-full p-4 lg:p-6 gap-2 print:block print:h-auto print:p-0">
           <Navigation />
-          <main className="flex-1 flex flex-col h-full min-w-0">
+          <main className="flex-1 flex flex-col h-full min-w-0 print:h-auto">
             <TopHeader name={profile?.display_name ?? ""} role={profile?.role ?? ""} guide={guide} />
-            <div className="flex-1 overflow-y-auto plugin-noscrollbar flex flex-col">
+            <div className="flex-1 overflow-y-auto plugin-noscrollbar flex flex-col print:overflow-visible">
               {children}
             </div>
           </main>
