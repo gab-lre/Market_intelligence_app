@@ -1,0 +1,142 @@
+"""Le fichier d'édition du rapport « insights » (étape 11d).
+
+Usage : python pipeline/report.py --edition 2026-12
+(après python pipeline/scores.py et python pipeline/families.py)
+
+Le rapport est une édition datée et figée : ce script relit les résultats déjà calculés dans
+data/market.duckdb (pipeline/sql/report_edition.sql) et les écrit dans
+src/lib/data/report-edition.json, commité. L'app rédige ensuite les phrases à partir de ce
+fichier (src/lib/data/report-text.ts) : chaque chiffre du rapport vient donc d'une requête SQL.
+"""
+
+import math
+
+from load import ROOT, SQL_DIR
+
+# Le premier mois de la pente observée à l'étape 5 (docs/projet.md, « Une pente, pas une
+# cassure ») : on compte, mois par mois, les baisses de la part depuis ce mois.
+TREND_START = "2025-11"
+# Les mois anormaux, exclus des comparaisons de niveau : octobre 2026, environ 2 970 offres
+# « inside sales representative » publiées par un même site partenaire (docs/projet.md).
+ANOMALY_MONTHS = ["2026-10"]
+# En dessous de 30 salaires, une médiane n'est pas fiable (même seuil que la Tension).
+MIN_WAGES = 30
+EDITION_PATH = ROOT / "src" / "lib" / "data" / "report-edition.json"
+
+MONTH_NAMES = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
+               "septembre", "octobre", "novembre", "décembre"]
+
+
+def clean(value, digits):
+    """Arrondit un nombre ; NULL, NaN et l'infini deviennent None (le JSON n'a pas d'infini)."""
+    if value is None or not math.isfinite(value):
+        return None
+    return round(float(value), digits)
+
+
+def share(value):
+    return clean(value, 4)
+
+
+def pct(value):
+    return clean(value, 1)
+
+
+def edition_label(edition_month):
+    """« 2026-12 » → « Décembre 2026 »."""
+    year, month = edition_month.split("-")
+    return f"{MONTH_NAMES[int(month) - 1].capitalize()} {year}"
+
+
+def rows(con, query):
+    """Les lignes d'une requête, en dictionnaires (nom de colonne → valeur)."""
+    cursor = con.execute(query)
+    names = [d[0] for d in cursor.description]
+    return [dict(zip(names, row)) for row in cursor.fetchall()]
+
+
+def prepare(con):
+    """Crée les tables de réglages, puis lance report_edition.sql."""
+    con.execute("CREATE OR REPLACE TEMP TABLE report_settings AS SELECT ? AS trend_start",
+                [TREND_START])
+    con.execute("CREATE OR REPLACE TEMP TABLE report_anomaly_months (month VARCHAR)")
+    con.executemany("INSERT INTO report_anomaly_months VALUES (?)", [[m] for m in ANOMALY_MONTHS])
+    con.execute((SQL_DIR / "report_edition.sql").read_text(encoding="utf-8"))
+
+
+def edition_block(con, edition_month):
+    first, last, n_unique = con.execute(
+        "SELECT strftime(min(first_posting_date), '%Y-%m'), strftime(max(first_posting_date), '%Y-%m'), "
+        "(SELECT count(*) FROM unique_postings) FROM postings").fetchone()
+    return {"edition_month": edition_month, "label": edition_label(edition_month),
+            "first_month": first, "last_month": last, "n_postings_unique": n_unique}
+
+
+def trend_block(con):
+    raw = rows(con, "SELECT * FROM report_yearly ORDER BY year")
+    yearly = [{"year": r["year"], "automatable_share": share(r["automatable_share"]),
+               "control_share": share(r["control_share"])} for r in raw]
+
+    def change(column):
+        """L'évolution de la part entre la première et la dernière année, en %."""
+        if len(raw) < 2 or not raw[0][column]:
+            return None
+        return pct(100 * (raw[-1][column] / raw[0][column] - 1))
+
+    compared, declining = con.execute(
+        "SELECT compared_months, declining_months FROM report_trend").fetchone()
+    periods = rows(con, "SELECT period, month FROM report_period_months ORDER BY month")
+    partner = {r["period"]: r["partner_share"] for r in rows(con, "SELECT * FROM report_partner_postings")}
+    return {
+        "yearly": yearly,
+        "automatable_change_pct": change("automatable_share"),
+        "control_change_pct": change("control_share"),
+        "monthly": [{"month": r["month"], "flow": r["flow"], "n_postings": r["n_postings"],
+                     "automatable_share": share(r["automatable_share"])}
+                    for r in rows(con, "SELECT * FROM report_monthly ORDER BY month, flow")],
+        "since_month": TREND_START,
+        "compared_months": compared,
+        "declining_months": declining,
+        "anomaly_months": list(ANOMALY_MONTHS),
+        "start_months": [p["month"] for p in periods if p["period"] == "start"],
+        "end_months": [p["month"] for p in periods if p["period"] == "end"],
+        "flows": [{"flow": r["flow"], "start_share": share(r["start_share"]),
+                   "end_share": share(r["end_share"])}
+                  for r in rows(con, "SELECT * FROM report_flows ORDER BY flow")],
+        "partner_postings_start": share(partner.get("start")),
+        "partner_postings_end": share(partner.get("end")),
+    }
+
+
+def showcase_block(con):
+    occupations = rows(con, "SELECT * FROM report_showcase "
+                            "ORDER BY change_pct DESC NULLS LAST, noc21_code")
+    ranked = [o for o in occupations if o["is_ranked"]]
+    wage_median = con.execute("SELECT median(wage_change) FROM report_showcase").fetchone()[0]
+    return {
+        "n_occupations": len(occupations),
+        "n_ranked": len(ranked),
+        "n_rising": sum(1 for o in ranked if o["change_pct"] is not None and o["change_pct"] > 0),
+        "n_falling": sum(1 for o in ranked if o["change_pct"] is not None and o["change_pct"] < 0),
+        "wage_change_median_pct": pct(wage_median),
+        "occupations": [{"noc21_code": o["noc21_code"], "name": o["name"],
+                         "n_postings_12m": o["n_postings_12m"], "change_pct": pct(o["change_pct"])}
+                        for o in occupations],
+    }
+
+
+def dose_block(con):
+    return [{"sample": r["sample"], "n_occupations": r["n_occupations"],
+             "change_per_10_points": pct(r["change_per_10_points"]), "t_stat": clean(r["t_stat"], 2)}
+            for r in rows(con, "SELECT * FROM report_dose ORDER BY sample")]
+
+
+def build_edition(con, edition_month):
+    """Tous les chiffres du rapport, dans la forme du fichier d'édition (un dict)."""
+    prepare(con)
+    return {
+        "edition": edition_block(con, edition_month),
+        "trend": trend_block(con),
+        "showcase": showcase_block(con),
+        "dose": dose_block(con),
+    }
