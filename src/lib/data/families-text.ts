@@ -22,10 +22,10 @@ export interface FamilyFacts {
   showcase_share: number
 }
 
-const int = (n: number) => n.toLocaleString(LOCALE)
-const pct = (share: number, digits = 1) =>
+export const int = (n: number) => n.toLocaleString(LOCALE)
+export const pct = (share: number, digits = 1) =>
   `${(share * 100).toLocaleString(LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: digits })} %`
-const signed = (value: number) => `${value > 0 ? '+' : '−'}${int(Math.abs(Math.round(value)))} %`
+export const signed = (value: number) => `${value > 0 ? '+' : '−'}${int(Math.abs(Math.round(value)))} %`
 const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`
 
 /** « le quart », « le tiers »… si la part est à moins de 2 points d'une fraction simple, et au moins 20 %. */

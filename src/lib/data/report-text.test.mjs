@@ -4,12 +4,14 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { checkClaims } from './report-text.ts'
+import { buildReport, checkClaims } from './report-text.ts'
 
 const edition = JSON.parse(readFileSync(new URL('./report-edition.json', import.meta.url), 'utf-8'))
 const copy = () => structuredClone(edition)
 const flow = (e, name) => e.trend.flows.find(f => f.flow === name)
 const dose = (e, sample) => e.dose.find(d => d.sample === sample)
+const plain = text => text.replace(/\s/g, ' ')  // espaces insécables de fr-CA → espaces simples
+const report = buildReport(edition)
 
 test("checkClaims : toutes les affirmations sont vraies dans l'édition commitée", () => {
   assert.deepEqual(checkClaims(edition), [])
@@ -52,4 +54,116 @@ test('checkClaims : un effet significatif hors catégorie 1 fait tomber dose_mod
   assert.deepEqual(checkClaims(e), ['dose_modest'])
   const weak = copy(); dose(weak, 'all').t_stat = -1.5
   assert.deepEqual(checkClaims(weak), ['dose_modest'])
+})
+
+test("checkClaims : une baisse annuelle qui ralentit fait tomber accelerating", () => {
+  const e = copy(); const y = e.trend.yearly
+  y[y.length - 1].automatable_share = y[y.length - 2].automatable_share * 0.99
+  assert.deepEqual(checkClaims(e), ['accelerating'])
+})
+
+// --- Le texte (buildReport) -----------------------------------------------------------------
+
+const allText = r => [r.title, r.subtitle, ...r.essentials,
+  ...r.insights.flatMap(i => [i.title, i.keyFigure, i.concretely, i.limit]), r.wageNote].join(' ')
+
+test("buildReport : aucune consigne ni cause hors de « Ce que ces données ne disent pas »", () => {
+  assert.doesNotMatch(allText(report), /recommand|devr(ie)?z|il faut|faites|à cause|caus[ée]/i)
+})
+
+test('buildReport : 5 lignes essentielles et 5 insights, chacun avec un chiffre et une limite', () => {
+  assert.equal(report.essentials.length, 5)
+  assert.equal(report.insights.length, 5)
+  for (const i of report.insights) {
+    assert.ok(i.title && i.keyFigure && i.concretely && i.limit, i.title)
+    assert.match(i.keyFigure, /\d/)
+  }
+  report.essentials.forEach(line => assert.match(line, /\d/))
+})
+
+test('buildReport : le titre, la date et la période viennent de l’édition', () => {
+  assert.equal(report.title, 'Les employeurs canadiens recrutent moins pour les tâches de bureau automatisables')
+  assert.equal(plain(report.subtitle),
+    'Édition de décembre 2026 · offres du Guichet-Emplois, de janvier 2023 à octobre 2026 · 2 538 709 offres uniques')
+})
+
+test("buildReport : l'insight 1 dit « 1 offre sur 6 » puis « 1 sur 7 »", () => {
+  assert.match(plain(report.insights[0].concretely), /1 offre sur 6 .* 1 sur 7/)
+  assert.equal(plain(report.insights[0].keyFigure), '−12 % contre +7 %')
+})
+
+test("buildReport : l'insight 2 dit « chaque mois » si toutes les comparaisons baissent, sinon « presque »", () => {
+  assert.match(report.essentials[1], /recule chaque mois/)
+  const e = copy(); e.trend.declining_months = e.trend.compared_months - 1
+  assert.match(buildReport(e).essentials[1], /recule presque chaque mois/)
+})
+
+test("buildReport : l'insight 4 nomme le seul métier de gros volume en hausse", () => {
+  assert.match(plain(report.insights[3].concretely), /^Software developers and programmers est le seul métier de gros volume en hausse \(\+18 %, 2 000 offres en 12 mois\)/)
+  const e = copy(); e.showcase.occupations.find(o => o.noc21_code === '72024').n_postings_12m = 1500
+  assert.match(plain(buildReport(e).insights[3].concretely), /^2 métiers de gros volume sont en hausse : /)
+})
+
+test('buildReport : un cas documenté porte un astérisque partout où il apparaît', () => {
+  const text = allText(report)
+  const names = ['Financial advisors', 'Pharmacy technicians']
+  for (const name of names) {
+    const all = text.split(name).length - 1
+    const starred = text.split(`${name}*`).length - 1
+    assert.ok(all > 0 && all === starred, name)
+  }
+  assert.ok(report.footnotes.some(f => f.startsWith('* ')))
+})
+
+test('buildReport : sans cas documenté cité, pas de note « * »', () => {
+  const e = copy()
+  e.showcase.occupations = e.showcase.occupations.filter(o => !['11102', '32124'].includes(o.noc21_code))
+  assert.ok(!buildReport(e).footnotes.some(f => f.startsWith('* ')))
+})
+
+test('buildReport : un intitulé documenté porte une croix et sa note', () => {
+  const finance = report.reperes.find(r => r.label === 'Professionnels de la finance et des affaires')
+  assert.match(finance.titles, /^Testing, adjusting and balancing .*†/)
+  assert.ok(report.footnotes.some(f => f.startsWith('† ')))
+})
+
+test('buildReport : les repères, formatés, et un salaire null affiché « — »', () => {
+  assert.equal(report.reperes.length, 8)
+  const first = report.reperes[0]
+  assert.equal(plain(first.postings), '15 743')
+  assert.equal(plain(first.change), '−22 %')
+  assert.equal(plain(first.provinces), 'Ontario 30 %, Québec 24 %, British Columbia 18 %')
+  assert.equal(first.titles, 'Receptionist, Dental receptionist, Medical office assistant')
+  assert.equal(plain(first.wage), '22,87 $/h')
+  const e = copy(); e.families[0].wage_median = null
+  assert.equal(buildReport(e).reperes[0].wage, '—')
+})
+
+test('buildReport : refuse une édition dont une affirmation est fausse', () => {
+  const e = copy(); e.trend.control_change_pct = -1
+  assert.throws(() => buildReport(e), /gap_opposite/)
+})
+
+test('buildReport : les données des graphiques, avec le mois anormal signalé', () => {
+  assert.equal(report.chartData.yearly.length, 4)
+  const last = report.chartData.monthly.at(-1)
+  assert.deepEqual([last.month, last.isAnomaly], ['2026-10', true])
+  assert.ok(report.chartData.monthly.slice(0, -1).every(m => !m.isAnomaly))
+})
+
+test('buildReport : la variation des salaires porte un seul signe', () => {
+  assert.match(plain(report.wageNote), / est de \+3,3 %\./)
+})
+
+test('buildReport : le mois écarté commence sa phrase par une majuscule', () => {
+  assert.match(report.insights[1].limit, /\. Octobre 2026 est écarté/)
+})
+
+test("buildReport : les périodes de début et de fin viennent de l'édition", () => {
+  const text = plain(report.insights[1].concretely)
+  assert.match(text, /18 les visaient de janvier à mars 2025, 13 de juillet à septembre 2026/)
+})
+
+test("buildReport : l'effet de dose se lit en mots simples", () => {
+  assert.match(plain(report.insights[4].concretely), /une évolution de sa part plus faible de 1,6 %/)
 })
