@@ -33,7 +33,7 @@ export default function ReportPage() {
       <section className={REPORT_CARD_SPLITTABLE}>
         <CardTitle
           title="Repères par famille de métiers"
-          subtitle="Offres uniques des 12 derniers mois des 50 métiers suivis : où elles se trouvent, sous quel intitulé et à quel salaire affiché."
+          subtitle={report.reperesIntro}
         />
         <ReportReperes rows={report.reperes} />
         <p className="text-[12px] text-[#707478] leading-relaxed mt-4">{report.wageNote}</p>

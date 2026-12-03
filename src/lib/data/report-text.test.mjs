@@ -38,15 +38,16 @@ test('checkClaims : une famille en hausse fait tomber most_falling', () => {
 })
 
 test('checkClaims : moins de 3 métiers sur 4 en baisse font tomber most_falling', () => {
+  // (la liste des baisses ne correspond plus au compte : lists_match_counts tombe aussi)
   const e = copy(); e.showcase.n_falling = Math.floor(0.75 * e.showcase.n_ranked) - 1
-  assert.deepEqual(checkClaims(e), ['most_falling'])
+  assert.ok(checkClaims(e).includes('most_falling'))
 })
 
 test('checkClaims : aucun métier, ou plus du quart, en hausse font tomber few_rising', () => {
   const none = copy(); none.showcase.n_rising = 0
-  assert.deepEqual(checkClaims(none), ['few_rising'])
+  assert.ok(checkClaims(none).includes('few_rising'))
   const many = copy(); many.showcase.n_rising = Math.floor(many.showcase.n_ranked / 4) + 1
-  assert.deepEqual(checkClaims(many), ['few_rising'])
+  assert.ok(checkClaims(many).includes('few_rising'))
 })
 
 test('checkClaims : un effet significatif hors catégorie 1 fait tomber dose_modest', () => {
@@ -118,6 +119,7 @@ test('buildReport : un cas documenté porte un astérisque partout où il appara
 test('buildReport : sans cas documenté cité, pas de note « * »', () => {
   const e = copy()
   e.showcase.occupations = e.showcase.occupations.filter(o => !['11102', '32124'].includes(o.noc21_code))
+  e.showcase.n_falling -= 2
   assert.ok(!buildReport(e).footnotes.some(f => f.startsWith('* ')))
 })
 
@@ -178,4 +180,32 @@ test('buildReport : « % » ne part jamais seul à la ligne (espace insécable)'
   const texts = [...report.essentials, ...report.insights.flatMap(i => [i.keyFigure, i.concretely, i.limit]),
     ...report.reperes.flatMap(r => [r.change, r.provinces]), report.wageNote]
   for (const text of texts) assert.doesNotMatch(text, / %/, text)
+})
+
+// --- Corrections de la revue finale -------------------------------------------------------------
+
+test('checkClaims : les listes de hausses et de baisses ont la taille de leurs comptes', () => {
+  const e = copy(); e.showcase.occupations.find(o => o.change_pct === null).change_pct = 5
+  assert.deepEqual(checkClaims(e), ['lists_match_counts'])
+})
+
+test("buildReport : le poids relatif des sites partenaires vient de l'édition", () => {
+  assert.match(plain(report.insights[1].limit), /où ces métiers pèsent 2 fois plus/)
+  const e = copy(); flow(e, 'directes').end_share = flow(e, 'partenaires').end_share / 3
+  assert.match(plain(buildReport(e).insights[1].limit), /où ces métiers pèsent 3 fois plus/)
+})
+
+test('buildReport : le nombre de métiers suivis des repères vient de l’édition', () => {
+  assert.match(report.reperesIntro, /des 50 métiers suivis/)
+  const e = copy(); e.showcase.n_occupations = 40
+  assert.match(buildReport(e).reperesIntro, /des 40 métiers suivis/)
+})
+
+test("buildReport : le titre de l'insight 1 nomme le groupe de comparaison", () => {
+  assert.equal(report.insights[0].title,
+    'La part des métiers de bureau automatisables recule, celle des métiers de comparaison monte')
+})
+
+test("buildReport : l'accélération est chiffrée par les 2 dernières évolutions annuelles", () => {
+  assert.match(plain(report.insights[1].concretely), /de 2024 à 2025, −2 %, puis de 2025 à 2026, −17 %/)
 })

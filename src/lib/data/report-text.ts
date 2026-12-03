@@ -48,7 +48,7 @@ export const HIGH_VOLUME = 1000
 
 /** Les affirmations des titres du rapport, une par vérification. */
 export type ClaimId = 'gap_opposite' | 'declines_most_months' | 'lower_in_both_flows'
-  | 'accelerating' | 'most_falling' | 'few_rising' | 'dose_modest'
+  | 'accelerating' | 'most_falling' | 'few_rising' | 'lists_match_counts' | 'dose_modest'
 
 /** Seuil de significativité au risque de 5 % (|t| > 1,96). */
 const T_SIGNIFICANT = 1.96
@@ -88,6 +88,11 @@ export function checkClaims(e: Edition): ClaimId[] {
       && s.n_falling >= 0.75 * s.n_ranked,
     // Insight 4 : « quelques métiers résistent » : au moins 1, au plus le quart.
     few_rising: s.n_rising >= 1 && s.n_rising <= s.n_ranked / 4,
+    // Insights 3 et 4 : les métiers cités en hausse ou en baisse sont ceux que comptent
+    // n_rising et n_falling (les classés). Un métier non classé avec une évolution les ferait diverger.
+    lists_match_counts:
+      s.occupations.filter(o => o.change_pct !== null && o.change_pct > 0).length === s.n_rising
+      && s.occupations.filter(o => o.change_pct !== null && o.change_pct < 0).length === s.n_falling,
     // Insight 5 : « réel mais modeste » : significatif sur tous les métiers notés, plus hors catégorie 1.
     dose_modest: all !== undefined && withoutCat1 !== undefined
       && all.t_stat <= -T_SIGNIFICANT && Math.abs(withoutCat1.t_stat) < T_SIGNIFICANT,
@@ -106,6 +111,8 @@ export interface InsightsReport {
   insights: { title: string; keyFigure: string; concretely: string; limit: string; chart: 'yearly' | 'monthly' | null }[]
   /** Une ligne par famille, déjà formatée ; wage = « — » sous 30 salaires. */
   reperes: { label: string; postings: string; change: string; provinces: string; titles: string; wage: string }[]
+  /** Le sous-titre de la carte des repères. */
+  reperesIntro: string
   wageNote: string
   notSaid: string[]
   footnotes: string[]
@@ -175,7 +182,7 @@ export function buildReport(e: Edition): InsightsReport {
   // 1. Le recul est réel
   const oneIn = (share: number) => Math.round(1 / share)
   const insight1 = {
-    title: 'La part des métiers de bureau automatisables recule, celle des autres monte',
+    title: 'La part des métiers de bureau automatisables recule, celle des métiers de comparaison monte',
     keyFigure: `${signed(t.automatable_change_pct)} contre ${signed(t.control_change_pct)}`,
     concretely: `En ${first.year}, environ 1 offre sur ${oneIn(first.automatable_share)} visait un métier de bureau ` +
       `parmi les plus automatisables ; en ${last.year}, 1 sur ${oneIn(last.automatable_share)}. Sur la même ` +
@@ -195,17 +202,23 @@ export function buildReport(e: Edition): InsightsReport {
   const direct = flow('directes')
   const partner = flow('partenaires')
   const all3 = flow('tous')
+  // Combien de fois plus ces métiers pèsent chez les partenaires qu'en offres directes (fin de période)
+  const weight = Math.round(10 * partner.end_share / direct.end_share) / 10
+  const [y1, y2, y3] = t.yearly.slice(-3)
+  const yearChange = (a: typeof y1, b: typeof y1) => signed(100 * (b.automatable_share / a.automatable_share - 1))
   const insight2 = {
     title: `La baisse s'accélère depuis ${monthLabel(t.since_month).replace(/^\S+ /, 'fin ')}`,
     keyFigure: `${pct(from.automatable_share)} → ${pct(to.automatable_share)}`,
     concretely: `Depuis ${monthLabel(t.since_month)}, la part de ces métiers dans les offres recule ${every} ` +
-      `(${t.declining_months} baisses en ${t.compared_months} mois). Sur 100 offres publiées, ` +
+      `(${t.declining_months} baisses en ${t.compared_months} mois). D'une année à l'autre (de janvier à ` +
+      `${MONTHS[Number(e.edition.last_month.slice(5)) - 1]}), elle évolue de ${y1.year} à ${y2.year}, ` +
+      `${yearChange(y1, y2)}, puis de ${y2.year} à ${y3.year}, ${yearChange(y2, y3)}. Sur 100 offres publiées, ` +
       `${share100(all3.start_share)} les visaient ${period(t.start_months)}, ${share100(all3.end_share)} ${period(t.end_months)}. ` +
       `La baisse se voit dans les 2 sources d'offres : de ${pct(direct.start_share)} à ` +
       `${pct(direct.end_share)} dans les offres publiées directement par les employeurs, de ` +
       `${pct(partner.start_share)} à ${pct(partner.end_share)} dans celles des sites partenaires.`,
     limit: `Une partie de la baisse du total est mécanique : les sites partenaires, où ces métiers pèsent ` +
-      `2 fois plus, sont passés de ${pct(t.partner_postings_start, 0)} à ${pct(t.partner_postings_end, 0)} des ` +
+      `${weight.toLocaleString('fr-CA')} fois plus, sont passés de ${pct(t.partner_postings_start, 0)} à ${pct(t.partner_postings_end, 0)} des ` +
       `offres. ${capitalize(t.anomaly_months.map(monthLabel).join(', '))} est écarté : un lot inhabituel d'offres d'un ` +
       `même site partenaire.`,
     chart: 'monthly' as const,
@@ -337,6 +350,8 @@ export function buildReport(e: Edition): InsightsReport {
     essentials: essentials.map(keep),
     insights: insights.map(i => ({ ...i, keyFigure: keep(i.keyFigure), concretely: keep(i.concretely), limit: keep(i.limit) })),
     reperes: reperes.map(r => ({ ...r, change: keep(r.change), provinces: keep(r.provinces) })),
+    reperesIntro: `Offres uniques des 12 derniers mois des ${s.n_occupations} métiers suivis : où elles se ` +
+      'trouvent, sous quel intitulé et à quel salaire affiché.',
     wageNote: keep(wageNote),
     notSaid,
     footnotes,
