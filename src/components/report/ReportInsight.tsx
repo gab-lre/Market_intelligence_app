@@ -26,7 +26,8 @@ export default function ReportInsight({ number, insight, chartData }: {
           <span className="font-bold">Limite. </span>{insight.limit}
         </p>
       </div>
-      <div className="flex flex-col gap-3">
+      {/* Le chiffre clé (et son graphique) est centré en hauteur : seul ou non, il occupe la colonne de la même façon. */}
+      <div className="flex flex-col justify-center gap-3">
         <p className="text-[26px] print:text-[20px] font-black tracking-tight leading-tight text-[#1A1C1E]">{insight.keyFigure}</p>
         {insight.chart === 'yearly' && <YearlyIndexChart data={chartData.yearlyIndex} />}
         {insight.chart === 'monthly' && <MonthlyShareChart data={chartData.monthly} />}
