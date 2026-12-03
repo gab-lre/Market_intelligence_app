@@ -37,6 +37,10 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 
 **MVP Guichet-Emplois, étape 11b** : le gabarit des phrases des familles (validé par Gabriel, testé) et le tableau de bord MVP, fixe et sans défilement (titre, 4 KPI, la part des offres des 2 groupes en base 100, les familles en bref, « Constat » à droite), et la page Familles (`/families` : les 8 familles en détail, puis les métiers en hausse et en baisse, cas documentés signalés par un astérisque). Les boutons factices et les tendances sur 7 jours ne sont pas affichés en mode MVP.
 
+**MVP Guichet-Emplois, étape 12 : abandonnée** (décidé par Gabriel le 3 décembre 2026). L'IA pour les intitulés ambigus n'est pas nécessaire : le code CNP officiel est présent pour plus de 97 % des offres, et les textes de l'app viennent d'un gabarit testé, sans IA.
+
+**Page Méthode, explications** (après l'étape 11) : les sections 3 (les 4 scores et le score général), 4 (robustesse) et 5 (groupe témoin) sont réécrites pour un lecteur non technique : une question par score, un exemple de rang centile, comment lire Spearman et le top 20, pourquoi un groupe témoin et ce que montrent les 2 tests. Le tableau des poids passe dans la section 4, où servent les autres jeux de poids. Le résumé de la robustesse (plus faible corrélation, plus petit top 20) est calculé par `summarizeRobustness` (testée), jamais écrit en dur.
+
 **MVP Guichet-Emplois, étape 7** : CI GitHub Actions (`.github/workflows/ci.yml`) : lint sans avertissement, build et pytest à chaque PR vers `main`, en 2 jobs parallèles, sans aucun secret.
 
 **MVP Guichet-Emplois, étape 11c** : la grille de lecture (`src/components/ReadingGuide.tsx`), ouverte d'elle-même à la première visite (clé `mi-guide-vu` dans `localStorage`) et rouvrable avec le bouton « ? » de l'en-tête, en mode MVP seulement. Elle décrit les données, les pages, la lecture d'un score et les limites ; ses seuls chiffres (offres, période, métiers de la vitrine) viennent de `getGuideFacts()`, qui renvoie null si Supabase ne répond pas.

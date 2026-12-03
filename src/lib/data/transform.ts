@@ -3,7 +3,7 @@
 
 import type {
   BreakdownItem, GroupComparison, GroupShareYearly, LoadRun, Mover, OccupationFamilyRow,
-  OccupationInfo, OccupationScores, OccupationSummary, TaskFamily, TaskFamilyRow,
+  OccupationInfo, OccupationScores, OccupationSummary, ScoreRobustness, TaskFamily, TaskFamilyRow,
 } from './types-occupations'
 
 /**
@@ -83,6 +83,19 @@ export function toGroupComparison(rows: GroupShareYearly[]): GroupComparison {
     return first && last !== null ? (last / first - 1) * 100 : null
   }
   return { series, automatableChangePct: change('automatable'), controlChangePct: change('control') }
+}
+
+/**
+ * Le résumé des tests de robustesse de la page Méthode : la plus faible corrélation de
+ * Spearman et le plus petit nombre de métiers restés dans le top 20, tous tests confondus.
+ * Les valeurs absentes sont ignorées ; sans aucune valeur, le résultat est null.
+ */
+export function summarizeRobustness(rows: ScoreRobustness[]): { minSpearman: number | null; minTop20Kept: number | null } {
+  const min = (values: (number | null)[]) => {
+    const known = values.filter((v): v is number => v !== null)
+    return known.length ? Math.min(...known) : null
+  }
+  return { minSpearman: min(rows.map(r => r.spearman)), minTop20Kept: min(rows.map(r => r.top20_kept)) }
 }
 
 /**

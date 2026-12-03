@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   buildRestUrl, isValidNocCode, latestLoadPerMonth, toBreakdown, toGroupComparison,
-  sortOccupations, toIndexSeries, toOccupationSummary, toTaskFamilies, topMovers,
+  sortOccupations, summarizeRobustness, toIndexSeries, toOccupationSummary, toTaskFamilies, topMovers,
 } from './transform.ts'
 
 test('buildRestUrl : adresse PostgREST avec select et filtres encodés', () => {
@@ -174,4 +174,13 @@ test('sortOccupations : une autre colonne, dans les 2 sens, sans changer le rang
 test('sortOccupations : une clé ou un ordre inconnus reviennent au tri par défaut', () => {
   const { key, order } = sortOccupations(list, 'n_importe_quoi', 'zz')
   assert.deepEqual([key, order], ['score', 'desc'])
+})
+
+test('summarizeRobustness : plus faible Spearman et plus petit top 20, valeurs absentes ignorées', () => {
+  const row = (spearman, top20_kept) => ({ comparison: 'c', scope: 's', n_occupations: 10, spearman, top20_kept })
+  assert.deepEqual(
+    summarizeRobustness([row(0.95, 19), row(0.82, null), row(null, 13)]),
+    { minSpearman: 0.82, minTop20Kept: 13 },
+  )
+  assert.deepEqual(summarizeRobustness([]), { minSpearman: null, minTop20Kept: null })
 })
