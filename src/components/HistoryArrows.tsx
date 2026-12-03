@@ -26,9 +26,13 @@ export default function HistoryArrows() {
       setState({ back: nav ? nav.canGoBack : window.history.length > 1, forward: nav ? nav.canGoForward : true })
     }
     update()
+    // Next.js change l'historique pendant un moment du rendu où React interdit toute mise à
+    // jour (« useInsertionEffect must not schedule updates »), et Chrome prévient aussitôt :
+    // on décale donc la mise à jour des flèches juste après (micro-tâche, invisible à l'œil).
+    const onChange = () => queueMicrotask(update)
     const nav = navigationApi()
-    nav?.addEventListener('currententrychange', update)
-    return () => nav?.removeEventListener('currententrychange', update)
+    nav?.addEventListener('currententrychange', onChange)
+    return () => nav?.removeEventListener('currententrychange', onChange)
   }, [pathname])
 
   const parent = parentPath(pathname)
