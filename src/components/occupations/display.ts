@@ -8,6 +8,11 @@ export function formatInt(value: number | null): string {
   return value === null ? '—' : value.toLocaleString(LOCALE)
 }
 
+/** Un grand nombre en millions, 2 décimales au plus : 2538709 → « 2,54 M ». */
+export function formatMillions(value: number | null): string {
+  return value === null ? '—' : `${(value / 1e6).toLocaleString(LOCALE, { maximumFractionDigits: 2 })} M`
+}
+
 /** Un score de 0 à 100, arrondi à l'entier. */
 export function formatScore(value: number | null): string {
   return value === null ? '—' : String(Math.round(value))

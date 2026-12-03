@@ -5,7 +5,7 @@
 
 import * as db from './mock'
 export {
-  getMethodology, getOccupation, getOccupations, getPublication, getTaskFamilies,
+  getGuideFacts, getMethodology, getOccupation, getOccupations, getPublication, getTaskFamilies,
 } from './occupations'
 export { getOverview } from './overview'
 export { SORT_KEYS, sortOccupations, type SortKey, type SortOrder } from './transform'

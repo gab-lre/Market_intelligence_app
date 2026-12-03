@@ -226,6 +226,13 @@ Seuls les agrégats partent en ligne. Le schéma est dans `supabase/migrations/`
 - **Les cas documentés sont signalés** : les 2 plus fortes baisses (*Financial advisors* −63 %, *Pharmacy technicians* −53 %) sont gonflées par le pic d'octobre 2025 venu des partenaires. On ne les retire pas ; elles portent un astérisque (« * Chiffre à nuancer, expliqué sur la fiche du métier »), d'après `notes.ts`.
 - **Couleurs** : une baisse s'affiche en brique doux (`#A8584F`) plutôt qu'en rouge vif, une hausse dans le vert de l'app ; les barres de poids sont en bleu-gris neutre, pour ne pas les confondre avec une hausse. Les couleurs des variations sont communes à toute l'app (`UP`, `DOWN` et `changeColor` dans `src/components/occupations/display.ts`).
 
+## Grille de lecture (étape 11c)
+
+- **But** : dire au visiteur, dès l'ouverture, ce que l'app analyse, ce qu'on trouve sur chaque page, comment lire un score et ce que l'app ne permet pas de dire. Le tableau de bord ne change pas.
+- **Fonctionnement** : un seul composant client, `src/components/ReadingGuide.tsx`, affiché dans l'en-tête (`TopHeader`) en mode MVP. À la première visite, il s'ouvre et enregistre la clé `mi-guide-vu` dans le `localStorage` du navigateur ; ensuite, le bouton « ? » le rouvre. Fermeture : croix, fond, Échap ou l'un des 2 liens (« Explorer les métiers », « Voir la méthode complète »). « Pour aller plus loin » est un `<details>` natif, replié.
+- **Texte** : validé par Gabriel, à partir de sa version et du brouillon de l'organisateur, corrigé là où celui-ci affirmait plus que les données (« où les employeurs peinent à recruter » retiré ; « ne tient pas compte des salaires » faux, puisque la Tension les utilise). Les seuls chiffres (offres uniques, période, métiers de la vitrine) viennent de `getGuideFacts()` (`occupations.ts`), appelée par `src/app/layout.tsx` en mode MVP ; elle renvoie null si Supabase ne répond pas, et la grille s'affiche alors sans chiffres.
+- **Vérifié** avec Playwright et Chrome (1440×900) : ouverture à la 1ʳᵉ visite, pas de retour au rechargement, réouverture par « ? », Échap, lien vers `/occupations` ; le pied reste visible quand « Pour aller plus loin » est déplié.
+
 ## Comment conclure
 
 On compare à un groupe témoin, on teste un effet de dose et on vérifie la robustesse. On écrit « associé à », jamais « causé par ». Les limites à afficher :

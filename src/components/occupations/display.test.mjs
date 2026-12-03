@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { capitalize, formatChange, formatShare } from './display.ts'
+import { capitalize, formatChange, formatMillions, formatShare } from './display.ts'
 
 const plain = text => text.replace(/\s/g, ' ')
 
@@ -26,4 +26,10 @@ test('formatChange : signe explicite, arrondi à l\'entier', () => {
 test('capitalize : première lettre en majuscule, le reste intact', () => {
   assert.equal(capitalize('census enumerator'), 'Census enumerator')
   assert.equal(capitalize('Developer, software'), 'Developer, software')
+})
+
+test('formatMillions : millions avec virgule, 2 décimales au plus', () => {
+  assert.equal(plain(formatMillions(2538709)), '2,54 M')
+  assert.equal(plain(formatMillions(3000000)), '3 M')
+  assert.equal(formatMillions(null), '—')
 })

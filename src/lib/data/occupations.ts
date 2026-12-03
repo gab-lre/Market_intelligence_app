@@ -10,7 +10,7 @@ import {
 } from './transform'
 import type {
   DoseEffect, GroupShareMonthly, GroupShareYearly, LoadRun, Methodology, OccupationDetail,
-  OccupationFamilyRow, OccupationMonth, OccupationProvince, OccupationSector, OccupationSummary,
+  GuideFacts, OccupationFamilyRow, OccupationMonth, OccupationProvince, OccupationSector, OccupationSummary,
   OccupationTitle, Publication, PublicationInfo, TaskFamily, TaskFamilyRow,
   ScorePeriod, ScoreRobustness, ScoreWeights,
 } from './types-occupations'
@@ -96,4 +96,24 @@ export async function getPublication(): Promise<PublicationInfo> {
     selectRows<LoadRun>('mi_load_runs'),
   ])
   return { publication: publications[0] ?? null, loadRuns: latestLoadPerMonth(runs) }
+}
+
+/**
+ * Les chiffres de la grille de lecture, affichée sur toutes les pages : offres analysées,
+ * période et nombre de métiers de la vitrine. Renvoie null si Supabase ne répond pas, pour
+ * que la grille (et l'en-tête qui l'affiche) reste utilisable sans chiffres.
+ */
+export async function getGuideFacts(): Promise<GuideFacts | null> {
+  try {
+    const [{ publication }, showcase] = await Promise.all([getPublication(), getOccupations()])
+    if (!publication) return null
+    return {
+      nPostings: publication.n_postings_unique,
+      firstMonth: publication.first_month,
+      lastMonth: publication.last_month,
+      nShowcase: showcase.length,
+    }
+  } catch {
+    return null
+  }
 }
