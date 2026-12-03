@@ -41,6 +41,8 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 
 **Page Méthode, explications** (après l'étape 11) : les sections 3 (les 4 scores et le score général), 4 (robustesse) et 5 (groupe témoin) sont réécrites pour un lecteur non technique : une question par score, un exemple de rang centile, comment lire Spearman et le top 20, pourquoi un groupe témoin et ce que montrent les 2 tests. Le tableau des poids passe dans la section 4, où servent les autres jeux de poids. Le résumé de la robustesse (plus faible corrélation, plus petit top 20) est calculé par `summarizeRobustness` (testée), jamais écrit en dur.
 
+**MVP Guichet-Emplois, étape 11d (PR 1)** : `pipeline/report.py` écrit l'édition figée du rapport « insights » (`src/lib/data/report-edition.json`, décembre 2026) : tendance des 2 groupes, pente mensuelle par flux, vitrine, repères par famille, effet de dose. Trouvé en chemin : 59 % des offres de *Business management consulting* (11201) sont des techniciens HVAC mal classés à la source (voir docs/projet.md, « Cas notés »).
+
 **MVP Guichet-Emplois, étape 7** : CI GitHub Actions (`.github/workflows/ci.yml`) : lint sans avertissement, build et pytest à chaque PR vers `main`, en 2 jobs parallèles, sans aucun secret.
 
 **MVP Guichet-Emplois, étape 11c** : la grille de lecture (`src/components/ReadingGuide.tsx`), ouverte d'elle-même à la première visite (clé `mi-guide-vu` dans `localStorage`) et rouvrable avec le bouton « ? » de l'en-tête, en mode MVP seulement. Elle décrit les données, les pages, la lecture d'un score et les limites ; ses seuls chiffres (offres, période, métiers de la vitrine) viennent de `getGuideFacts()`, qui renvoie null si Supabase ne répond pas.

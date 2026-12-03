@@ -1,5 +1,7 @@
 """Tests de pipeline/report.py et de report_edition.sql, sur une mini-base en mémoire (sans réseau)."""
 
+import json
+
 import pytest
 
 import families
@@ -202,3 +204,32 @@ def test_wage_median_is_null_under_30_wages(con_places):
 
 def test_showcase_shares_sum_to_one(con_places):
     assert only_family(con_places)["showcase_share"] == 1.0
+
+
+# --- Écriture du fichier (tâche 3) ---------------------------------------------------------
+
+def test_write_is_idempotent(con, tmp_path):
+    report.write_edition(report.build_edition(con, "2026-12"), tmp_path / "a.json")
+    report.write_edition(report.build_edition(con, "2026-12"), tmp_path / "b.json")
+    assert (tmp_path / "a.json").read_bytes() == (tmp_path / "b.json").read_bytes()
+
+
+def test_written_file_is_sorted_utf8_json(edition, tmp_path):
+    path = tmp_path / "edition.json"
+    report.write_edition(edition, path)
+    text = path.read_text(encoding="utf-8")
+    assert json.loads(text) == edition
+    assert "Décembre 2026" in text  # lisible, pas « D\\u00e9cembre »
+    assert text.endswith("}\n")
+    assert list(json.loads(text)) == sorted(edition)  # clés triées
+
+
+@pytest.mark.parametrize("value", ["décembre", "2026-13", "2026-1"])
+def test_edition_argument_is_checked(value):
+    with pytest.raises(SystemExit):
+        report.main(["--edition", value])
+
+
+def test_edition_argument_is_required():
+    with pytest.raises(SystemExit):
+        report.main([])

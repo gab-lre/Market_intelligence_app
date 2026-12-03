@@ -9,9 +9,12 @@ src/lib/data/report-edition.json, commité. L'app rédige ensuite les phrases à
 fichier (src/lib/data/report-text.ts) : chaque chiffre du rapport vient donc d'une requête SQL.
 """
 
+import argparse
+import json
 import math
+import re
 
-from load import ROOT, SQL_DIR
+from load import DB_PATH, ROOT, SQL_DIR, connect
 
 # Le premier mois de la pente observée à l'étape 5 (docs/projet.md, « Une pente, pas une
 # cassure ») : on compte, mois par mois, les baisses de la part depuis ce mois.
@@ -163,3 +166,52 @@ def build_edition(con, edition_month):
         "families": families_block(con),
         "dose": dose_block(con),
     }
+
+
+def write_edition(edition, path):
+    """Écrit le fichier d'édition : clés triées et UTF-8 lisible, pour qu'un 2ᵉ lancement sur
+    les mêmes données donne exactement le même fichier (et un diff Git lisible)."""
+    text = json.dumps(edition, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    path.write_text(text, encoding="utf-8")
+
+
+def edition_month(value):
+    """Vérifie l'argument --edition : AAAA-MM, avec un mois de 01 à 12."""
+    if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", value):
+        raise argparse.ArgumentTypeError("format attendu : AAAA-MM, par exemple 2026-12")
+    return value
+
+
+def print_summary(e):
+    """Les chiffres de la synthèse, pour les relire avant de commiter le fichier."""
+    t, s = e["trend"], e["showcase"]
+    print(f"Édition {e['edition']['label']} : données de {e['edition']['first_month']} "
+          f"à {e['edition']['last_month']}, {e['edition']['n_postings_unique']:,} offres uniques.")
+    print(f"Part des automatisables : {t['automatable_change_pct']} % ; témoin : "
+          f"{t['control_change_pct']} % (de {t['yearly'][0]['year']} à {t['yearly'][-1]['year']}).")
+    print(f"Depuis {t['since_month']} : {t['declining_months']} baisses sur "
+          f"{t['compared_months']} mois. Flux (début → fin) : " + " ; ".join(
+              f"{f['flow']} {f['start_share']} → {f['end_share']}" for f in t["flows"]))
+    print(f"Vitrine : {s['n_ranked']} classés, {s['n_rising']} en hausse, {s['n_falling']} en baisse ; "
+          f"salaires : médiane de la variation {s['wage_change_median_pct']} %.")
+    for f in e["families"]:
+        print(f"  {f['label']} : {f['n_postings_12m']:,} offres, {f['change_pct']} %, "
+              f"salaire médian {f['wage_median']} $/h")
+    for d in e["dose"]:
+        print(f"Effet de dose ({d['sample']}) : {d['change_per_10_points']} % (t = {d['t_stat']})")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Écrit le fichier d'édition du rapport.")
+    parser.add_argument("--edition", required=True, type=edition_month,
+                        help="le mois de l'édition, AAAA-MM (par exemple 2026-12)")
+    args = parser.parse_args(argv)
+    con = connect(DB_PATH)
+    edition = build_edition(con, args.edition)
+    write_edition(edition, EDITION_PATH)
+    print_summary(edition)
+    print(f"\nÉcrit : {EDITION_PATH.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

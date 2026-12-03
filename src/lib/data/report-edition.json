@@ -1,0 +1,1041 @@
+{
+  "dose": [
+    {
+      "change_per_10_points": -1.6,
+      "n_occupations": 292,
+      "sample": "all",
+      "t_stat": -2.21
+    },
+    {
+      "change_per_10_points": -0.5,
+      "n_occupations": 252,
+      "sample": "without_category_1",
+      "t_stat": -0.62
+    }
+  ],
+  "edition": {
+    "edition_month": "2026-12",
+    "first_month": "2023-01",
+    "label": "Décembre 2026",
+    "last_month": "2026-10",
+    "n_postings_unique": 2538709
+  },
+  "families": [
+    {
+      "change_pct": -21.7,
+      "family_code": "14",
+      "label": "Soutien administratif et logistique",
+      "n_falling": 9,
+      "n_occupations": 10,
+      "n_postings_12m": 15743,
+      "n_rising": 0,
+      "n_wages": 15525,
+      "showcase_share": 0.2567,
+      "top_provinces": [
+        {
+          "province": "Ontario",
+          "share": 0.2964
+        },
+        {
+          "province": "Québec",
+          "share": 0.2397
+        },
+        {
+          "province": "British Columbia",
+          "share": 0.1809
+        }
+      ],
+      "top_titles": [
+        "receptionist",
+        "dental receptionist",
+        "medical office assistant"
+      ],
+      "wage_median": 22.87
+    },
+    {
+      "change_pct": -28.6,
+      "family_code": "11",
+      "label": "Professionnels de la finance et des affaires",
+      "n_falling": 5,
+      "n_occupations": 6,
+      "n_postings_12m": 11925,
+      "n_rising": 1,
+      "n_wages": 11576,
+      "showcase_share": 0.1945,
+      "top_provinces": [
+        {
+          "province": "Ontario",
+          "share": 0.4325
+        },
+        {
+          "province": "Québec",
+          "share": 0.2006
+        },
+        {
+          "province": "British Columbia",
+          "share": 0.1545
+        }
+      ],
+      "top_titles": [
+        "testing, adjusting and balancing (tab) technician for heating, ventilating and air conditioning (hvac)",
+        "accountant",
+        "financial analyst"
+      ],
+      "wage_median": 41.63
+    },
+    {
+      "change_pct": -25.5,
+      "family_code": "13",
+      "label": "Adjoints administratifs et logistique",
+      "n_falling": 4,
+      "n_occupations": 5,
+      "n_postings_12m": 9381,
+      "n_rising": 1,
+      "n_wages": 9228,
+      "showcase_share": 0.153,
+      "top_provinces": [
+        {
+          "province": "Ontario",
+          "share": 0.2832
+        },
+        {
+          "province": "Québec",
+          "share": 0.2418
+        },
+        {
+          "province": "British Columbia",
+          "share": 0.1758
+        }
+      ],
+      "top_titles": [
+        "administrative assistant",
+        "administrative assistant - office",
+        "office administrative assistant"
+      ],
+      "wage_median": 25.64
+    },
+    {
+      "change_pct": -27.7,
+      "family_code": "12",
+      "label": "Administration et finance spécialisées",
+      "n_falling": 5,
+      "n_occupations": 5,
+      "n_postings_12m": 7309,
+      "n_rising": 0,
+      "n_wages": 7115,
+      "showcase_share": 0.1192,
+      "top_provinces": [
+        {
+          "province": "Ontario",
+          "share": 0.3148
+        },
+        {
+          "province": "Québec",
+          "share": 0.2344
+        },
+        {
+          "province": "British Columbia",
+          "share": 0.1835
+        }
+      ],
+      "top_titles": [
+        "bookkeeper",
+        "executive assistant",
+        "accounting technician"
+      ],
+      "wage_median": 31.29
+    },
+    {
+      "change_pct": -14.8,
+      "family_code": "21",
+      "label": "Professionnels des sciences et de l'informatique",
+      "n_falling": 5,
+      "n_occupations": 6,
+      "n_postings_12m": 5127,
+      "n_rising": 1,
+      "n_wages": 4949,
+      "showcase_share": 0.0836,
+      "top_provinces": [
+        {
+          "province": "Ontario",
+          "share": 0.5906
+        },
+        {
+          "province": "Québec",
+          "share": 0.1381
+        },
+        {
+          "province": "British Columbia",
+          "share": 0.1079
+        }
+      ],
+      "top_titles": [
+        "software developer",
+        "web developer",
+        "business systems analyst"
+      ],
+      "wage_median": 48.0
+    },
+    {
+      "change_pct": -26.4,
+      "family_code": "22",
+      "label": "Techniciens des sciences et du génie",
+      "n_falling": 2,
+      "n_occupations": 3,
+      "n_postings_12m": 2382,
+      "n_rising": 1,
+      "n_wages": 2191,
+      "showcase_share": 0.0388,
+      "top_provinces": [
+        {
+          "province": "Québec",
+          "share": 0.3128
+        },
+        {
+          "province": "Ontario",
+          "share": 0.3048
+        },
+        {
+          "province": "British Columbia",
+          "share": 0.1486
+        }
+      ],
+      "top_titles": [
+        "construction estimator",
+        "estimator, construction",
+        "detailer"
+      ],
+      "wage_median": 33.33
+    },
+    {
+      "change_pct": -13.8,
+      "family_code": "41",
+      "label": "Professionnels du droit, de l'enseignement et des services publics",
+      "n_falling": 2,
+      "n_occupations": 4,
+      "n_postings_12m": 1715,
+      "n_rising": 2,
+      "n_wages": 1681,
+      "showcase_share": 0.028,
+      "top_provinces": [
+        {
+          "province": "Québec",
+          "share": 0.3848
+        },
+        {
+          "province": "Ontario",
+          "share": 0.2023
+        },
+        {
+          "province": "British Columbia",
+          "share": 0.1329
+        }
+      ],
+      "top_titles": [
+        "demonstrator, laboratory - post-secondary teaching assistance",
+        "sustainability program coordinator",
+        "environmental project manager"
+      ],
+      "wage_median": 30.77
+    },
+    {
+      "change_pct": -31.8,
+      "family_code": "autres",
+      "label": "Autres métiers",
+      "n_falling": 8,
+      "n_occupations": 11,
+      "n_postings_12m": 7736,
+      "n_rising": 2,
+      "n_wages": 7593,
+      "showcase_share": 0.1262,
+      "top_provinces": [
+        {
+          "province": "Ontario",
+          "share": 0.3956
+        },
+        {
+          "province": "Québec",
+          "share": 0.1722
+        },
+        {
+          "province": "British Columbia",
+          "share": 0.1512
+        }
+      ],
+      "top_titles": [
+        "customer service representative - financial services",
+        "retail merchandiser",
+        "finance manager"
+      ],
+      "wage_median": 35.9
+    }
+  ],
+  "showcase": {
+    "n_falling": 40,
+    "n_occupations": 50,
+    "n_ranked": 48,
+    "n_rising": 8,
+    "occupations": [
+      {
+        "change_pct": 33.3,
+        "n_postings_12m": 476,
+        "name": "Other financial officers",
+        "noc21_code": "11109"
+      },
+      {
+        "change_pct": 18.5,
+        "n_postings_12m": 600,
+        "name": "Supervisors, motor transport and other ground transit operators",
+        "noc21_code": "72024"
+      },
+      {
+        "change_pct": 18.2,
+        "n_postings_12m": 2000,
+        "name": "Software developers and programmers",
+        "noc21_code": "21232"
+      },
+      {
+        "change_pct": 9.2,
+        "n_postings_12m": 250,
+        "name": "Water and waste treatment plant operators",
+        "noc21_code": "92101"
+      },
+      {
+        "change_pct": 8.1,
+        "n_postings_12m": 211,
+        "name": "Post-secondary teaching and research assistants",
+        "noc21_code": "41201"
+      },
+      {
+        "change_pct": 4.7,
+        "n_postings_12m": 506,
+        "name": "Career development practitioners and career counsellors (except education)",
+        "noc21_code": "41321"
+      },
+      {
+        "change_pct": 4.4,
+        "n_postings_12m": 568,
+        "name": "Medical administrative assistants",
+        "noc21_code": "13112"
+      },
+      {
+        "change_pct": 3.6,
+        "n_postings_12m": 467,
+        "name": "Chemical technologists and technicians",
+        "noc21_code": "22100"
+      },
+      {
+        "change_pct": -0.7,
+        "n_postings_12m": 570,
+        "name": "Dispatchers",
+        "noc21_code": "14404"
+      },
+      {
+        "change_pct": -9.8,
+        "n_postings_12m": 429,
+        "name": "Database analysts and data administrators",
+        "noc21_code": "21223"
+      },
+      {
+        "change_pct": -12.2,
+        "n_postings_12m": 295,
+        "name": "Medical laboratory technologists",
+        "noc21_code": "32120"
+      },
+      {
+        "change_pct": -13.3,
+        "n_postings_12m": 539,
+        "name": "Supervisors, general office and administrative support workers",
+        "noc21_code": "12010"
+      },
+      {
+        "change_pct": -13.9,
+        "n_postings_12m": 3241,
+        "name": "Professional occupations in business management consulting",
+        "noc21_code": "11201"
+      },
+      {
+        "change_pct": -16.8,
+        "n_postings_12m": 7364,
+        "name": "Receptionists",
+        "noc21_code": "14101"
+      },
+      {
+        "change_pct": -17.7,
+        "n_postings_12m": 735,
+        "name": "Paralegals and related occupations",
+        "noc21_code": "42200"
+      },
+      {
+        "change_pct": -18.1,
+        "n_postings_12m": 430,
+        "name": "Social policy researchers, consultants and program officers",
+        "noc21_code": "41403"
+      },
+      {
+        "change_pct": -18.2,
+        "n_postings_12m": 2854,
+        "name": "Accounting and related clerks",
+        "noc21_code": "14200"
+      },
+      {
+        "change_pct": -19.2,
+        "n_postings_12m": 638,
+        "name": "Property administrators",
+        "noc21_code": "13101"
+      },
+      {
+        "change_pct": -20.4,
+        "n_postings_12m": 502,
+        "name": "Payroll administrators",
+        "noc21_code": "13102"
+      },
+      {
+        "change_pct": -22.0,
+        "n_postings_12m": 255,
+        "name": "Medical laboratory assistants and related technical occupations",
+        "noc21_code": "33101"
+      },
+      {
+        "change_pct": -23.1,
+        "n_postings_12m": 1066,
+        "name": "Legal administrative assistants",
+        "noc21_code": "13111"
+      },
+      {
+        "change_pct": -23.6,
+        "n_postings_12m": 1383,
+        "name": "Procurement and purchasing agents and officers",
+        "noc21_code": "12102"
+      },
+      {
+        "change_pct": -25.6,
+        "n_postings_12m": 3408,
+        "name": "Financial auditors and accountants",
+        "noc21_code": "11100"
+      },
+      {
+        "change_pct": -25.6,
+        "n_postings_12m": 394,
+        "name": "Purchasing and inventory control workers",
+        "noc21_code": "14403"
+      },
+      {
+        "change_pct": -27.4,
+        "n_postings_12m": 950,
+        "name": "Executive assistants",
+        "noc21_code": "12100"
+      },
+      {
+        "change_pct": -27.6,
+        "n_postings_12m": 972,
+        "name": "Retail and wholesale buyers",
+        "noc21_code": "62101"
+      },
+      {
+        "change_pct": -28.9,
+        "n_postings_12m": 689,
+        "name": "Human resources and recruitment officers",
+        "noc21_code": "12101"
+      },
+      {
+        "change_pct": -28.9,
+        "n_postings_12m": 6607,
+        "name": "Administrative assistants",
+        "noc21_code": "13110"
+      },
+      {
+        "change_pct": -29.1,
+        "n_postings_12m": 1034,
+        "name": "Drafting technologists and technicians",
+        "noc21_code": "22212"
+      },
+      {
+        "change_pct": -29.8,
+        "n_postings_12m": 436,
+        "name": "Court clerks and related court services occupations",
+        "noc21_code": "14103"
+      },
+      {
+        "change_pct": -30.9,
+        "n_postings_12m": 3748,
+        "name": "Accounting technicians and bookkeepers",
+        "noc21_code": "12200"
+      },
+      {
+        "change_pct": -32.1,
+        "n_postings_12m": 2120,
+        "name": "General office support workers",
+        "noc21_code": "14100"
+      },
+      {
+        "change_pct": -32.1,
+        "n_postings_12m": 595,
+        "name": "Cybersecurity specialists",
+        "noc21_code": "21220"
+      },
+      {
+        "change_pct": -33.5,
+        "n_postings_12m": 568,
+        "name": "Natural and applied science policy researchers, consultants and program officers",
+        "noc21_code": "41400"
+      },
+      {
+        "change_pct": -33.8,
+        "n_postings_12m": 503,
+        "name": "Insurance agents and brokers",
+        "noc21_code": "63100"
+      },
+      {
+        "change_pct": -33.9,
+        "n_postings_12m": 2540,
+        "name": "Financial managers",
+        "noc21_code": "10010"
+      },
+      {
+        "change_pct": -34.6,
+        "n_postings_12m": 720,
+        "name": "Data scientists",
+        "noc21_code": "21211"
+      },
+      {
+        "change_pct": -35.3,
+        "n_postings_12m": 1378,
+        "name": "Financial and investment analysts",
+        "noc21_code": "11101"
+      },
+      {
+        "change_pct": -35.5,
+        "n_postings_12m": 726,
+        "name": "Web developers and programmers",
+        "noc21_code": "21234"
+      },
+      {
+        "change_pct": -36.6,
+        "n_postings_12m": 881,
+        "name": "Construction estimators",
+        "noc21_code": "22303"
+      },
+      {
+        "change_pct": -36.6,
+        "n_postings_12m": 1624,
+        "name": "Human resources professionals",
+        "noc21_code": "11200"
+      },
+      {
+        "change_pct": -37.5,
+        "n_postings_12m": 499,
+        "name": "Production logistics workers",
+        "noc21_code": "14402"
+      },
+      {
+        "change_pct": -37.8,
+        "n_postings_12m": 290,
+        "name": "Data entry clerks",
+        "noc21_code": "14111"
+      },
+      {
+        "change_pct": -40.5,
+        "n_postings_12m": 285,
+        "name": "Power engineers and power systems operators",
+        "noc21_code": "92100"
+      },
+      {
+        "change_pct": -41.6,
+        "n_postings_12m": 657,
+        "name": "Business systems specialists",
+        "noc21_code": "21221"
+      },
+      {
+        "change_pct": -53.4,
+        "n_postings_12m": 552,
+        "name": "Pharmacy technicians",
+        "noc21_code": "32124"
+      },
+      {
+        "change_pct": -55.7,
+        "n_postings_12m": 207,
+        "name": "Personnel clerks",
+        "noc21_code": "14102"
+      },
+      {
+        "change_pct": -63.1,
+        "n_postings_12m": 1798,
+        "name": "Financial advisors",
+        "noc21_code": "11102"
+      },
+      {
+        "change_pct": null,
+        "n_postings_12m": 1009,
+        "name": "Survey interviewers and statistical clerks",
+        "noc21_code": "14110"
+      },
+      {
+        "change_pct": null,
+        "n_postings_12m": 749,
+        "name": "Customer services representatives - financial institutions",
+        "noc21_code": "64400"
+      }
+    ],
+    "wage_change_median_pct": 3.3
+  },
+  "trend": {
+    "anomaly_months": [
+      "2026-10"
+    ],
+    "automatable_change_pct": -11.7,
+    "compared_months": 10,
+    "control_change_pct": 7.2,
+    "declining_months": 10,
+    "end_months": [
+      "2026-07",
+      "2026-08",
+      "2026-09"
+    ],
+    "flows": [
+      {
+        "end_share": 0.0807,
+        "flow": "directes",
+        "start_share": 0.1204
+      },
+      {
+        "end_share": 0.1639,
+        "flow": "partenaires",
+        "start_share": 0.2024
+      },
+      {
+        "end_share": 0.1311,
+        "flow": "tous",
+        "start_share": 0.1809
+      }
+    ],
+    "monthly": [
+      {
+        "automatable_share": 0.1291,
+        "flow": "directes",
+        "month": "2025-01",
+        "n_postings": 17190
+      },
+      {
+        "automatable_share": 0.2048,
+        "flow": "partenaires",
+        "month": "2025-01",
+        "n_postings": 46208
+      },
+      {
+        "automatable_share": 0.1842,
+        "flow": "tous",
+        "month": "2025-01",
+        "n_postings": 63398
+      },
+      {
+        "automatable_share": 0.1184,
+        "flow": "directes",
+        "month": "2025-02",
+        "n_postings": 14530
+      },
+      {
+        "automatable_share": 0.2074,
+        "flow": "partenaires",
+        "month": "2025-02",
+        "n_postings": 42578
+      },
+      {
+        "automatable_share": 0.1848,
+        "flow": "tous",
+        "month": "2025-02",
+        "n_postings": 57108
+      },
+      {
+        "automatable_share": 0.1135,
+        "flow": "directes",
+        "month": "2025-03",
+        "n_postings": 14808
+      },
+      {
+        "automatable_share": 0.195,
+        "flow": "partenaires",
+        "month": "2025-03",
+        "n_postings": 41933
+      },
+      {
+        "automatable_share": 0.1737,
+        "flow": "tous",
+        "month": "2025-03",
+        "n_postings": 56741
+      },
+      {
+        "automatable_share": 0.1124,
+        "flow": "directes",
+        "month": "2025-04",
+        "n_postings": 14944
+      },
+      {
+        "automatable_share": 0.1872,
+        "flow": "partenaires",
+        "month": "2025-04",
+        "n_postings": 32383
+      },
+      {
+        "automatable_share": 0.1636,
+        "flow": "tous",
+        "month": "2025-04",
+        "n_postings": 47327
+      },
+      {
+        "automatable_share": 0.1129,
+        "flow": "directes",
+        "month": "2025-05",
+        "n_postings": 14655
+      },
+      {
+        "automatable_share": 0.2021,
+        "flow": "partenaires",
+        "month": "2025-05",
+        "n_postings": 34916
+      },
+      {
+        "automatable_share": 0.1757,
+        "flow": "tous",
+        "month": "2025-05",
+        "n_postings": 49571
+      },
+      {
+        "automatable_share": 0.1096,
+        "flow": "directes",
+        "month": "2025-06",
+        "n_postings": 14658
+      },
+      {
+        "automatable_share": 0.1937,
+        "flow": "partenaires",
+        "month": "2025-06",
+        "n_postings": 32185
+      },
+      {
+        "automatable_share": 0.1673,
+        "flow": "tous",
+        "month": "2025-06",
+        "n_postings": 46843
+      },
+      {
+        "automatable_share": 0.1056,
+        "flow": "directes",
+        "month": "2025-07",
+        "n_postings": 14433
+      },
+      {
+        "automatable_share": 0.1869,
+        "flow": "partenaires",
+        "month": "2025-07",
+        "n_postings": 27038
+      },
+      {
+        "automatable_share": 0.1586,
+        "flow": "tous",
+        "month": "2025-07",
+        "n_postings": 41471
+      },
+      {
+        "automatable_share": 0.1018,
+        "flow": "directes",
+        "month": "2025-08",
+        "n_postings": 13494
+      },
+      {
+        "automatable_share": 0.1818,
+        "flow": "partenaires",
+        "month": "2025-08",
+        "n_postings": 25904
+      },
+      {
+        "automatable_share": 0.1544,
+        "flow": "tous",
+        "month": "2025-08",
+        "n_postings": 39398
+      },
+      {
+        "automatable_share": 0.0969,
+        "flow": "directes",
+        "month": "2025-09",
+        "n_postings": 12338
+      },
+      {
+        "automatable_share": 0.19,
+        "flow": "partenaires",
+        "month": "2025-09",
+        "n_postings": 28304
+      },
+      {
+        "automatable_share": 0.1617,
+        "flow": "tous",
+        "month": "2025-09",
+        "n_postings": 40642
+      },
+      {
+        "automatable_share": 0.1002,
+        "flow": "directes",
+        "month": "2025-10",
+        "n_postings": 10855
+      },
+      {
+        "automatable_share": 0.2107,
+        "flow": "partenaires",
+        "month": "2025-10",
+        "n_postings": 27930
+      },
+      {
+        "automatable_share": 0.1798,
+        "flow": "tous",
+        "month": "2025-10",
+        "n_postings": 38785
+      },
+      {
+        "automatable_share": 0.0925,
+        "flow": "directes",
+        "month": "2025-11",
+        "n_postings": 11413
+      },
+      {
+        "automatable_share": 0.2291,
+        "flow": "partenaires",
+        "month": "2025-11",
+        "n_postings": 19692
+      },
+      {
+        "automatable_share": 0.179,
+        "flow": "tous",
+        "month": "2025-11",
+        "n_postings": 31105
+      },
+      {
+        "automatable_share": 0.0982,
+        "flow": "directes",
+        "month": "2025-12",
+        "n_postings": 11151
+      },
+      {
+        "automatable_share": 0.2254,
+        "flow": "partenaires",
+        "month": "2025-12",
+        "n_postings": 16882
+      },
+      {
+        "automatable_share": 0.1748,
+        "flow": "tous",
+        "month": "2025-12",
+        "n_postings": 28033
+      },
+      {
+        "automatable_share": 0.1058,
+        "flow": "directes",
+        "month": "2026-01",
+        "n_postings": 14065
+      },
+      {
+        "automatable_share": 0.2051,
+        "flow": "partenaires",
+        "month": "2026-01",
+        "n_postings": 23795
+      },
+      {
+        "automatable_share": 0.1682,
+        "flow": "tous",
+        "month": "2026-01",
+        "n_postings": 37860
+      },
+      {
+        "automatable_share": 0.0949,
+        "flow": "directes",
+        "month": "2026-02",
+        "n_postings": 11955
+      },
+      {
+        "automatable_share": 0.2011,
+        "flow": "partenaires",
+        "month": "2026-02",
+        "n_postings": 21462
+      },
+      {
+        "automatable_share": 0.1631,
+        "flow": "tous",
+        "month": "2026-02",
+        "n_postings": 33417
+      },
+      {
+        "automatable_share": 0.0997,
+        "flow": "directes",
+        "month": "2026-03",
+        "n_postings": 14015
+      },
+      {
+        "automatable_share": 0.188,
+        "flow": "partenaires",
+        "month": "2026-03",
+        "n_postings": 23545
+      },
+      {
+        "automatable_share": 0.1551,
+        "flow": "tous",
+        "month": "2026-03",
+        "n_postings": 37560
+      },
+      {
+        "automatable_share": 0.0851,
+        "flow": "directes",
+        "month": "2026-04",
+        "n_postings": 14100
+      },
+      {
+        "automatable_share": 0.1866,
+        "flow": "partenaires",
+        "month": "2026-04",
+        "n_postings": 26333
+      },
+      {
+        "automatable_share": 0.1512,
+        "flow": "tous",
+        "month": "2026-04",
+        "n_postings": 40433
+      },
+      {
+        "automatable_share": 0.0931,
+        "flow": "directes",
+        "month": "2026-05",
+        "n_postings": 13819
+      },
+      {
+        "automatable_share": 0.1748,
+        "flow": "partenaires",
+        "month": "2026-05",
+        "n_postings": 22707
+      },
+      {
+        "automatable_share": 0.1439,
+        "flow": "tous",
+        "month": "2026-05",
+        "n_postings": 36526
+      },
+      {
+        "automatable_share": 0.0857,
+        "flow": "directes",
+        "month": "2026-06",
+        "n_postings": 14306
+      },
+      {
+        "automatable_share": 0.17,
+        "flow": "partenaires",
+        "month": "2026-06",
+        "n_postings": 24736
+      },
+      {
+        "automatable_share": 0.1391,
+        "flow": "tous",
+        "month": "2026-06",
+        "n_postings": 39042
+      },
+      {
+        "automatable_share": 0.0825,
+        "flow": "directes",
+        "month": "2026-07",
+        "n_postings": 14933
+      },
+      {
+        "automatable_share": 0.1684,
+        "flow": "partenaires",
+        "month": "2026-07",
+        "n_postings": 23010
+      },
+      {
+        "automatable_share": 0.1346,
+        "flow": "tous",
+        "month": "2026-07",
+        "n_postings": 37943
+      },
+      {
+        "automatable_share": 0.0823,
+        "flow": "directes",
+        "month": "2026-08",
+        "n_postings": 14996
+      },
+      {
+        "automatable_share": 0.1609,
+        "flow": "partenaires",
+        "month": "2026-08",
+        "n_postings": 23089
+      },
+      {
+        "automatable_share": 0.1299,
+        "flow": "tous",
+        "month": "2026-08",
+        "n_postings": 38085
+      },
+      {
+        "automatable_share": 0.0772,
+        "flow": "directes",
+        "month": "2026-09",
+        "n_postings": 14623
+      },
+      {
+        "automatable_share": 0.1625,
+        "flow": "partenaires",
+        "month": "2026-09",
+        "n_postings": 22531
+      },
+      {
+        "automatable_share": 0.1289,
+        "flow": "tous",
+        "month": "2026-09",
+        "n_postings": 37154
+      },
+      {
+        "automatable_share": 0.0803,
+        "flow": "directes",
+        "month": "2026-10",
+        "n_postings": 14414
+      },
+      {
+        "automatable_share": 0.1296,
+        "flow": "partenaires",
+        "month": "2026-10",
+        "n_postings": 27446
+      },
+      {
+        "automatable_share": 0.1127,
+        "flow": "tous",
+        "month": "2026-10",
+        "n_postings": 41860
+      }
+    ],
+    "partner_postings_end": 0.6064,
+    "partner_postings_start": 0.7375,
+    "since_month": "2025-11",
+    "start_months": [
+      "2025-01",
+      "2025-02",
+      "2025-03"
+    ],
+    "yearly": [
+      {
+        "automatable_share": 0.161,
+        "control_share": 0.4346,
+        "year": 2023
+      },
+      {
+        "automatable_share": 0.1759,
+        "control_share": 0.4448,
+        "year": 2024
+      },
+      {
+        "automatable_share": 0.1716,
+        "control_share": 0.4511,
+        "year": 2025
+      },
+      {
+        "automatable_share": 0.1422,
+        "control_share": 0.4657,
+        "year": 2026
+      }
+    ]
+  }
+}
