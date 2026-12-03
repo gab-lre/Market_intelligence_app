@@ -1,6 +1,6 @@
 # Projet : MVP Guichet-Emplois
 
-Référence pour Claude Code. Mis à jour le 2026-12-01 (étape 11b). Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
+Référence pour Claude Code. Mis à jour le 2026-12-03 (page Méthode, étape 12 abandonnée). Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
 
 ## But
 
@@ -190,6 +190,7 @@ Seuls les agrégats partent en ligne. Le schéma est dans `supabase/migrations/`
 - **Sources** (mode MVP) : les 2 sources (Guichet-Emplois et OaSIS 2025, EDSC) avec le lien du jeu de données et la licence ; la phrase d'attribution exigée par la Licence du gouvernement ouvert – Canada (« Contient des informations visées par… ») ; la date de publication, la période (46 mois) et les offres analysées (3 895 879, dont 2 538 709 uniques) ; le dernier chargement de chaque mois. Données : `getPublication()`.
 - **Méthode** `/methodology` : 6 sections (données, indice, scores et poids, robustesse, groupe témoin, limites et aide de l'IA). **Règle** : le texte décrit des règles (seuils, formule) ; tous les **résultats** viennent de Supabase (`getMethodology()`, `getPublication()`), pour que la page ne contredise jamais les données après une nouvelle publication. Les résultats des étapes 4 et 5 qui ne sont pas publiés (couverture de 99,18 %, Spearman de 0,965 de l'indice) ne sont donc pas affichés.
 - **Comparaison** : `toGroupComparison` (testée) garde la variante principale (offres uniques, sans minimum, toutes FEER) et calcule l'évolution entre la première et la dernière année. Vérifié : −11,7 % pour le groupe automatisable, +7,2 % pour le témoin, effet de dose de −1,6 % (t = −2,21) puis −0,5 % (t = −0,62) sans la catégorie 1, comme à l'étape 5.
+- **Explications pour un lecteur non technique** (après l'étape 11) : chaque score répond à une question (« les employeurs en cherchent-ils beaucoup ? »…), le rang centile est illustré par un exemple, la section 4 explique comment lire Spearman et le top 20 et en tire la leçon (l'ordre d'ensemble tient, le rang exact est une indication), et la section 5 explique le rôle du groupe témoin, puis présente les 2 tests (les 2 groupes, puis métier par métier). La phrase sur l'effet de dose dépend de |t| ≥ 2 et le résumé de la robustesse vient de `summarizeRobustness` (testée) : aucun résultat écrit en dur.
 - **Pas encore affichés** (pour après le MVP) : les parts par mois et par flux (`mi_group_shares_monthly`) et le détail par FEER, déjà publiés.
 - **Point technique** : un texte JSX qui contient `&apos;` perdait l'espace qui le précède (« <b>associée</b>à »). Corrigé avec `{' '}` et vérifié dans le HTML de toutes les pages du MVP (règle ajoutée à CLAUDE.md).
 
@@ -251,6 +252,6 @@ Rien n'est supprimé. Les pages Rapports, Profil, Mes Documents et Aide, et les 
 9. ✅ Liste et fiche : 9a ✅ provinces et secteurs publiés (migration 0002, tables `mi_occupation_provinces` et `mi_occupation_sectors`) ; 9b ✅ la liste `/occupations` (les 50 métiers de la vitrine par score général, les 4 sous-scores, les offres sur 12 mois et l'évolution de la part sur un an ; les 2 non classés en fin de liste) et l'entrée « Métiers » du menu ; 9c ✅ la fiche `/occupations/[code]`. L'étape est découpée en 3 PR pour rester sous 400 lignes.
 10. ✅ Pages Sources et Méthode (`MvpSources`, `/methodology`).
 11. ✅ Familles de tâches et conclusions (gabarit, sans IA) : 11a familles calculées et publiées (migration 0003) ; 11b gabarit des phrases et tableau de bord MVP (une seule PR, au lieu de 11b et 11c : hybride, la mise en page de l'ancien tableau de bord avec les vraies données ; l'ancien est gardé sans le flag et marqué par le tag Git `tableau-de-bord-v0`).
-12. 🔴 IA pour les intitulés ambigus : probablement inutile.
+12. ❌ IA pour les intitulés ambigus : abandonnée le 2026-12-03 (le code CNP couvre plus de 97 % des offres, et les textes de l'app viennent d'un gabarit testé).
 13. 🔴 Mise en ligne sur Vercel (Gabriel).
 14. README, CV, LinkedIn.

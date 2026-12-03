@@ -1,4 +1,4 @@
-import { getMethodology, getPublication } from '@/lib/data'
+import { getMethodology, getPublication, summarizeRobustness } from '@/lib/data'
 import CardTitle from '@/components/CardTitle'
 import PageHeader from '@/components/PageHeader'
 import { GroupComparisonChart } from '@/components/methodology/GroupComparisonChart'
@@ -32,6 +32,10 @@ export default async function MethodologyPage() {
   const { comparison: c } = m
   const firstYear = c.series[0]?.year
   const lastYear = c.series[c.series.length - 1]?.year
+  const mainWeights = m.weights.find(w => w.is_main)
+  const { minSpearman, minTop20Kept } = summarizeRobustness(m.robustness)
+  // Règle usuelle : au-delà de 2 en valeur absolue, un effet se distingue du hasard.
+  const isClear = (t: number | null) => t !== null && Math.abs(t) >= 2
 
   return (
     <div className="w-full flex-1 flex flex-col gap-2">
@@ -74,51 +78,88 @@ export default async function MethodologyPage() {
       </Section>
 
       <Section title="3. Les 4 scores et le score général">
+        <p className={TEXT}>Chaque métier reçoit 4 notes, qui répondent chacune à une question simple :</p>
         <ul className={`${TEXT} list-disc pl-5 space-y-1`}>
-          <li><b>Demande</b> : la part des offres du Canada sur les 12 derniers mois.</li>
-          <li><b>Dynamique</b> : la part des 3 derniers mois ÷ la part des mêmes mois un an plus tôt (au moins 30 offres sur chaque période).</li>
-          <li><b>Tension</b> : la variation du salaire horaire médian sur un an, calculée par unité de salaire (l&apos;heure avec l&apos;heure, l&apos;année avec l&apos;année), au moins 30 salaires par unité.</li>
-          <li><b>Automatisabilité</b> : l&apos;indice ci-dessus.</li>
+          <li><b>Demande</b>{' '}: les employeurs en cherchent-ils beaucoup ? C&apos;est la part des offres du Canada qui visent ce métier, sur les 12 derniers mois.</li>
+          <li><b>Dynamique</b>{' '}: cette demande augmente-t-elle ? On compare sa part des 3 derniers mois à celle des mêmes mois un an plus tôt, pour ne pas confondre une tendance avec un effet de saison (au moins 30 offres sur chaque période).</li>
+          <li><b>Tension</b>{' '}: les employeurs ont-ils du mal à recruter ? Un salaire proposé qui monte sur un an en est le signe. On compare l&apos;heure avec l&apos;heure, l&apos;année avec l&apos;année (au moins 30 salaires).</li>
+          <li><b>Automatisabilité</b>{' '}: ce travail peut-il être confié à un logiciel ? C&apos;est l&apos;indice de la section 2.</li>
         </ul>
         <p className={TEXT}>
-          Chaque mesure est convertie en rang centile de 0 à 100 parmi les métiers notés (au moins 200 offres uniques sur
-          12 mois), ce qui met des unités différentes sur la même échelle. Le score général est leur moyenne pondérée. Il
-          n&apos;est calculé que si les 4 scores existent : sinon, le métier est « non classé ». Un score absent ne fait jamais
-          monter un métier.
+          <b>Une même échelle.</b>{' '}Ces 4 mesures n&apos;ont pas la même unité (une part, un rapport, un % de salaire). On remplace
+          donc chacune par un rang de 0 à 100 parmi les métiers notés (au moins 200 offres uniques sur 12 mois). Par exemple,
+          80 en Demande signifie que le métier est plus demandé que 80 % des métiers notés.
         </p>
-        <WeightsTable weights={m.weights} />
+        <p className={TEXT}>
+          <b>Le score général</b>{' '}est la moyenne des 4 notes ({mainWeights?.label ?? '—'}). En tête, on trouve donc les métiers à
+          la fois recherchés, en croissance, difficiles à pourvoir et automatisables : là où un outil d&apos;automatisation a le
+          plus de valeur. S&apos;il manque une note (trop peu d&apos;offres récentes, par exemple), le métier est « non classé » :
+          une moyenne sur 3 notes pourrait le favoriser.
+        </p>
       </Section>
 
       <Section title="4. Robustesse du classement">
         <p className={TEXT}>
-          On recalcule le classement en changeant les poids ou en gardant toutes les offres (republications comprises), puis
-          on le compare au classement principal avec la corrélation de Spearman : 1 = même ordre, 0 = aucun lien.
+          Le classement repose sur 2 choix qu&apos;aucune donnée ne permet de trancher : le poids de chaque note
+          ({mainWeights?.label ?? '—'}, car aucune n&apos;est plus importante qu&apos;une autre a priori) et le retrait des
+          republications. Il n&apos;existe pas de « vrai » classement auquel se comparer : on ne cherche donc pas le meilleur
+          choix, on vérifie que <b>le résultat ne dépend pas trop du choix</b>.
         </p>
+        <p className={TEXT}>
+          Pour cela, on refait le classement avec d&apos;autres choix raisonnables (2 autres jeux de poids, puis toutes les
+          offres) et on le compare au <b>classement principal</b>, la référence. S&apos;ils se ressemblent, on peut se fier au
+          résultat ; s&apos;ils divergent, c&apos;est le choix, et non les données, qui fait le classement.
+        </p>
+        <WeightsTable weights={m.weights} />
         <RobustnessTable robustness={m.robustness} weights={m.weights} />
+        <ul className={`${TEXT} list-disc pl-5 space-y-1`}>
+          <li><b>Spearman</b>{' '}: mesure si 2 classements rangent les métiers dans le même ordre. 1 = exactement le même ordre, 0 = aucun rapport.</li>
+          <li><b>Restés dans le top 20</b>{' '}: parmi les 20 premiers du classement principal, combien restent dans les 20 premiers.</li>
+        </ul>
+        <p className={TEXT}>
+          <b>Ce qu&apos;on a décidé</b>{' '}: la plus faible corrélation est de {formatDecimal(minSpearman)}, donc l&apos;ordre
+          d&apos;ensemble tient : on garde le classement principal ({mainWeights?.label ?? '—'}). Mais jusqu&apos;à
+          {' '}{minTop20Kept === null ? '—' : 20 - minTop20Kept}{' '}métiers du top 20 changent selon le choix : lisez le rang
+          d&apos;un métier comme un ordre de grandeur, pas au rang près.
+        </p>
       </Section>
 
       <Section title="5. Comparaison avec un groupe témoin">
         <p className={TEXT}>
-          Le <b>groupe automatisable</b> réunit les métiers d&apos;information au centile 75 ou plus ; le <b>groupe témoin</b>,
-          les métiers sous le centile 50 de mêmes niveaux de formation (FEER). Part de chaque groupe dans les offres uniques du
-          Canada, de janvier à octobre de chaque année :
+          La part d&apos;un métier peut baisser pour bien des raisons : conjoncture, règles d&apos;immigration, changement de source.
+          Pour isoler ce qui tient à l&apos;automatisation, on compare 2 groupes de métiers qui diffèrent surtout par là, comme un
+          essai médical compare des patients traités à un groupe qui ne l&apos;est pas :
+        </p>
+        <ul className={`${TEXT} list-disc pl-5 space-y-1`}>
+          <li><b>Groupe automatisable</b>{' '}: les métiers d&apos;information au centile 75 ou plus de l&apos;indice.</li>
+          <li><b>Groupe témoin</b>{' '}: des métiers peu automatisables (sous le centile 50), de mêmes niveaux de formation (FEER).</li>
+        </ul>
+        <p className={TEXT}>
+          Si les 2 groupes reculent ensemble, c&apos;est le marché qui ralentit. Si seul le groupe automatisable recule, le signal
+          est propre à ces métiers. Part de chaque groupe dans les offres uniques du Canada, de janvier à octobre de chaque
+          année (les mêmes mois, car {lastYear}{' '}s&apos;arrête en octobre) :
         </p>
         <div className="h-64">
           <GroupComparisonChart series={c.series} />
         </div>
         <p className={TEXT}>
-          De {firstYear} à {lastYear}, la part du groupe automatisable évolue de <b>{formatChange(c.automatableChangePct, 1)}</b>,
-          celle du groupe témoin de <b>{formatChange(c.controlChangePct, 1)}</b>.
-          {doseAll && doseNoCat1 && (
-            <> Métier par métier, 10 points de centile de plus sont associés à une variation de {formatChange(doseAll.change_per_10_points, 1)} du
-            ratio de Dynamique (t = {formatDecimal(doseAll.t_stat)}, R² = {formatShare(doseAll.r2)}). Sans la catégorie « Affaires,
-            finance et administration », elle n&apos;est plus que de {formatChange(doseNoCat1.change_per_10_points, 1)}
-            {' '}(t = {formatDecimal(doseNoCat1.t_stat)}) : l&apos;effet tient surtout aux métiers de bureau.</>
-          )}
+          <b>Test 1, les 2 groupes</b>{' '}: de {firstYear} à {lastYear}, la part du groupe automatisable évolue de
+          {' '}<b>{formatChange(c.automatableChangePct, 1)}</b>, celle du groupe témoin de <b>{formatChange(c.controlChangePct, 1)}</b>.
         </p>
+        {doseAll && doseNoCat1 && (
+          <p className={TEXT}>
+            <b>Test 2, métier par métier</b>{' '}: si l&apos;automatisation jouait, les métiers les plus automatisables devraient
+            reculer le plus. Ici, 10 points de plus sur l&apos;indice vont avec une variation de la Dynamique de {formatChange(doseAll.change_per_10_points, 1)}
+            {' '}(t = {formatDecimal(doseAll.t_stat)} ; au-delà de 2 en valeur absolue, un effet se distingue du hasard).
+            {' '}{isClear(doseAll.t_stat) ? "L'effet existe, mais il est faible" : "L'effet ne se distingue pas du hasard"}{' '}: l&apos;indice
+            n&apos;explique que {formatShare(doseAll.r2)}{' '}des écarts de Dynamique entre métiers. Sans la catégorie « Affaires, finance
+            et administration », il passe à {formatChange(doseNoCat1.change_per_10_points, 1)}{' '}(t = {formatDecimal(doseNoCat1.t_stat)})
+            {isClear(doseNoCat1.t_stat) ? '.' : ', ce qui ne se distingue plus du hasard : il tient surtout aux métiers de bureau.'}
+          </p>
+        )}
         <p className={TEXT}>
-          <b>Conclusion prudente</b> : la baisse de la part des métiers automatisables est <b>associée</b>{' '}à leur automatisabilité,
-          ce qui ne prouve pas qu&apos;elle en soit la cause. Elle peut aussi refléter un ralentissement propre à ces secteurs.
+          <b>Conclusion prudente</b>{' '}: la baisse de la part des métiers automatisables est <b>associée</b>{' '}à leur automatisabilité,
+          sans prouver qu&apos;elle en soit la cause. Elle peut aussi venir d&apos;un ralentissement propre à ces secteurs.
         </p>
       </Section>
 
