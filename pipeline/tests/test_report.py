@@ -133,3 +133,72 @@ def test_dose_has_both_samples_in_unique_version(edition):
     assert {d["sample"] for d in edition["dose"]} == {"all", "without_category_1"}
     assert all(set(d) == {"sample", "n_occupations", "change_per_10_points", "t_stat"}
                for d in edition["dose"])
+
+
+# --- Repères par famille (tâche 2) -------------------------------------------------------
+# Dans la mini-base, 14111 et 21232 sont seuls de leur catégorie : une famille « Autres ».
+# Offres des 12 derniers mois (2025-11 à 2026-10) : 300 pour 14111, 240 pour 21232.
+
+@pytest.fixture
+def con_places(con):
+    """La mini-base avec des provinces et des intitulés pour les 12 derniers mois."""
+    con.execute("""UPDATE postings SET province = CASE
+        WHEN noc21_code = '14111' THEN 'Ontario'
+        WHEN noc21_code = '21232' AND month < '2026-04' THEN 'Quebec'
+        ELSE 'Alberta' END""")
+    # 100 « Census Enumerator » et 80 « census enumerator » : un seul intitulé de 180 offres
+    con.execute("UPDATE postings SET job_title = 'Census Enumerator' "
+                "WHERE noc21_code = '14111' AND month BETWEEN '2025-11' AND '2026-03'")
+    con.execute("UPDATE postings SET job_title = 'census enumerator' "
+                "WHERE noc21_code = '14111' AND month BETWEEN '2026-04' AND '2026-07'")
+    return con
+
+
+def only_family(con):
+    families_ = report.build_edition(con, "2026-12")["families"]
+    assert len(families_) == 1
+    return families_[0]
+
+
+def test_family_figures_come_from_task_families(con_places):
+    f = only_family(con_places)
+    ratio, label = con_places.execute(
+        "SELECT dynamic_ratio, family_label FROM task_families").fetchone()
+    assert (f["family_code"], f["label"], f["n_occupations"]) == ("autres", label, 2)
+    assert f["n_postings_12m"] == 540
+    assert f["change_pct"] == round(100 * (ratio - 1), 1)
+    assert (f["n_rising"], f["n_falling"]) == (1, 0)
+
+
+def test_top_provinces_are_3_largest_shares(con_places):
+    # Ontario 300, Alberta 140 (21232 d'avril à octobre 2026), Quebec 100
+    assert only_family(con_places)["top_provinces"] == [
+        {"province": "Ontario", "share": round(300 / 540, 4)},
+        {"province": "Alberta", "share": round(140 / 540, 4)},
+        {"province": "Quebec", "share": round(100 / 540, 4)},
+    ]
+
+
+def test_titles_are_grouped_case_insensitively(con_places):
+    # job 21232 : 240 ; census enumerator : 100 + 80 = 180 ; job 14111 : 120
+    assert only_family(con_places)["top_titles"] == ["job 21232", "census enumerator", "job 14111"]
+
+
+def test_wage_median_of_family(con_places):
+    # 300 × 21 $/h (14111), 180 × 20 $/h et 60 × 33 $/h (21232) : la médiane est 21 $/h
+    f = only_family(con_places)
+    assert (f["wage_median"], f["n_wages"]) == (21.0, 540)
+
+
+def test_wage_median_is_null_under_30_wages(con_places):
+    con_places.execute("""UPDATE postings SET salary_per = NULL
+        WHERE first_posting_date >= DATE '2025-11-01' AND posting_id NOT IN (
+            SELECT posting_id FROM postings
+            WHERE first_posting_date >= DATE '2025-11-01' AND noc21_code IN ('14111', '21232')
+            ORDER BY posting_id LIMIT 29)""")
+    f = only_family(con_places)
+    assert (f["wage_median"], f["n_wages"]) == (None, 29)
+
+
+def test_showcase_shares_sum_to_one(con_places):
+    assert only_family(con_places)["showcase_share"] == 1.0

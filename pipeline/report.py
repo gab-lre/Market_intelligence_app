@@ -131,6 +131,28 @@ def dose_block(con):
             for r in rows(con, "SELECT * FROM report_dose ORDER BY sample")]
 
 
+def families_block(con):
+    """Les repères des familles : la plus grosse d'abord, « Autres métiers » en dernier."""
+    provinces, titles = {}, {}
+    for r in rows(con, "SELECT * FROM report_family_provinces ORDER BY family_code, rank"):
+        provinces.setdefault(r["family_code"], []).append(
+            {"province": r["province"], "share": share(r["share"])})
+    for r in rows(con, "SELECT * FROM report_family_titles ORDER BY family_code, rank"):
+        titles.setdefault(r["family_code"], []).append(r["job_title"])
+    families = rows(con, "SELECT * FROM report_families "
+                         "ORDER BY family_code = 'autres', n_postings_12m DESC, family_code")
+    return [{
+        "family_code": f["family_code"], "label": f["label"], "n_occupations": f["n_occupations"],
+        "n_postings_12m": f["n_postings_12m"], "showcase_share": share(f["showcase_share"]),
+        "change_pct": pct(f["change_pct"]), "n_rising": f["n_rising"], "n_falling": f["n_falling"],
+        "top_provinces": provinces.get(f["family_code"], []),
+        "top_titles": titles.get(f["family_code"], []),
+        # une médiane sur moins de MIN_WAGES salaires n'est pas fiable : pas de chiffre
+        "wage_median": clean(f["wage_median"], 2) if f["n_wages"] >= MIN_WAGES else None,
+        "n_wages": f["n_wages"],
+    } for f in families]
+
+
 def build_edition(con, edition_month):
     """Tous les chiffres du rapport, dans la forme du fichier d'édition (un dict)."""
     prepare(con)
@@ -138,5 +160,6 @@ def build_edition(con, edition_month):
         "edition": edition_block(con, edition_month),
         "trend": trend_block(con),
         "showcase": showcase_block(con),
+        "families": families_block(con),
         "dose": dose_block(con),
     }

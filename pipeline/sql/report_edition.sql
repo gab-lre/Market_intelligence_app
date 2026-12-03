@@ -89,3 +89,60 @@ SELECT CASE sample_name WHEN 'Tous les métiers notés' THEN 'all'
        n_occupations, change_per_10_points, t_stat
 FROM dose_effect
 WHERE version = 'unique';
+
+-- 9. Les repères par famille : les offres uniques des 12 derniers mois des métiers de la
+--    vitrine, chacune avec la famille de son métier (étape 11a).
+CREATE OR REPLACE TEMP TABLE report_family_postings AS
+SELECT f.family_code, u.province, lower(trim(u.job_title)) AS job_title,
+       hourly_wage(u.salary_min, u.salary_max, u.salary_per) AS wage
+FROM unique_postings AS u
+JOIN score_periods AS p
+  ON p.period = 'recent_12m'
+ AND u.first_posting_date >= p.start_date AND u.first_posting_date < p.end_date
+JOIN occupation_families AS f USING (noc21_code);
+
+-- Les 3 provinces qui concentrent le plus d'offres (à égalité : ordre alphabétique) et
+-- leur part dans les offres de la famille.
+CREATE OR REPLACE TEMP TABLE report_family_provinces AS
+WITH counted AS (
+    SELECT family_code, province, count(*) AS n
+    FROM report_family_postings
+    WHERE province IS NOT NULL
+    GROUP BY ALL
+),
+ranked AS (
+    SELECT *, n / sum(n) OVER (PARTITION BY family_code) AS share,
+           row_number() OVER (PARTITION BY family_code ORDER BY n DESC, province) AS rank
+    FROM counted
+)
+SELECT family_code, province, share, rank FROM ranked WHERE rank <= 3;
+
+-- Les 3 intitulés les plus fréquents, en minuscules : « Census Enumerator » et
+-- « census enumerator » sont le même intitulé.
+CREATE OR REPLACE TEMP TABLE report_family_titles AS
+WITH counted AS (
+    SELECT family_code, job_title, count(*) AS n
+    FROM report_family_postings
+    WHERE job_title IS NOT NULL AND job_title <> ''
+    GROUP BY ALL
+)
+SELECT family_code, job_title,
+       row_number() OVER (PARTITION BY family_code ORDER BY n DESC, job_title) AS rank
+FROM counted
+QUALIFY rank <= 3;
+
+-- Le salaire horaire médian affiché (macro hourly_wage : unités converties, bornes de
+-- 15 à 200 $/h) et le nombre de salaires ; report.py le met à NULL sous 30 salaires.
+CREATE OR REPLACE TEMP TABLE report_family_wages AS
+SELECT family_code, median(wage) AS wage_median, count(wage) AS n_wages
+FROM report_family_postings
+GROUP BY family_code;
+
+-- Les chiffres de la famille (étape 11a) et son poids dans les offres de la vitrine.
+CREATE OR REPLACE TEMP TABLE report_families AS
+SELECT t.family_code, t.family_label AS label, t.n_occupations, t.n_postings_12m,
+       t.n_postings_12m / sum(t.n_postings_12m) OVER () AS showcase_share,
+       100 * (t.dynamic_ratio - 1) AS change_pct, t.n_rising, t.n_falling,
+       w.wage_median, coalesce(w.n_wages, 0) AS n_wages
+FROM task_families AS t
+LEFT JOIN report_family_wages AS w USING (family_code);
