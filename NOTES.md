@@ -43,7 +43,7 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 
 **MVP Guichet-Emplois, étape 11d (PR 1)** : `pipeline/report.py` écrit l'édition figée du rapport « insights » (`src/lib/data/report-edition.json`, décembre 2026) : tendance des 2 groupes, pente mensuelle par flux, vitrine, repères par famille, effet de dose. Trouvé en chemin : 59 % des offres de *Business management consulting* (11201) sont des techniciens HVAC mal classés à la source (voir docs/projet.md, « Cas notés »).
 
-**MVP Guichet-Emplois, étape 11d (PR 2)** : la page `/rapport` (entrée « Rapport » du menu, mode MVP) : l'essentiel en 5 lignes, 5 insights, les repères par famille et ce que les données ne disent pas, rédigés par `buildReport` à partir de l'édition ; chaque titre est vérifié par `checkClaims`, et la page s'imprime en PDF (A4, 4 pages, sans menu).
+**MVP Guichet-Emplois, étape 11d (PR 2)** : la page `/rapport` (entrée « Rapport » du menu, mode MVP) : l'essentiel en 5 lignes, 5 insights, les repères par famille et ce que les données ne disent pas, rédigés par `buildReport` à partir de l'édition ; chaque titre est vérifié par `checkClaims`, et la page s'imprime en PDF (A4, 4 pages, sans menu). Revu par Gabriel : titre « La part des offres de bureau automatisables recule depuis fin 2025 », plus de « s'accélère », moins de chiffres, groupes définis dans le rapport, sigles des intitulés en majuscules. **C'est le dernier ajout avant la mise en ligne.**
 
 **MVP Guichet-Emplois, étape 7** : CI GitHub Actions (`.github/workflows/ci.yml`) : lint sans avertissement, build et pytest à chaque PR vers `main`, en 2 jobs parallèles, sans aucun secret.
 
