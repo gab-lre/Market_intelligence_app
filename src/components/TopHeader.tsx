@@ -3,9 +3,12 @@
 import { useState } from 'react'
 import { Search, Bell, ChevronDown } from 'lucide-react'
 import HistoryArrows from './HistoryArrows'
+import ReadingGuide from './ReadingGuide'
+import type { GuideFacts } from '@/lib/data'
+import { isMvpMode } from '@/lib/flags'
 
-/** Nom et rôle de l'utilisateur, lus dans le profil par le layout. */
-export default function TopHeader({ name, role }: { name: string; role: string }) {
+/** Nom et rôle de l'utilisateur, lus dans le profil par le layout ; chiffres de la grille de lecture (mode MVP). */
+export default function TopHeader({ name, role, guide }: { name: string; role: string; guide: GuideFacts | null }) {
   const [query, setQuery] = useState('')
 
   return (
@@ -63,6 +66,9 @@ export default function TopHeader({ name, role }: { name: string; role: string }
            </div>
 
            <div className="w-[1px] h-6 bg-[#E0E0E0] mx-4 shrink-0"></div>
+
+           {/* Grille de lecture : le bouton « ? » et sa fenêtre (mode MVP) */}
+           {isMvpMode && <div className="mr-1 shrink-0"><ReadingGuide facts={guide} /></div>}
 
            <div className="relative flex items-center shrink-0">
               <button className="w-8 h-8 rounded-full flex items-center justify-center text-[#1A1C1E] hover:bg-[#F4F6F8] transition-colors">

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
-import { formatMonth, formatShare } from '@/components/occupations/display'
+import { formatMillions, formatMonth, formatShare } from '@/components/occupations/display'
 import type { Overview } from '@/lib/data'
 import { CARD_SUBTITLE_CLASS, CARD_TITLE_CLASS } from '@/components/CardTitle'
 import PageHeader from '@/components/PageHeader'
@@ -50,7 +50,7 @@ function Panel({ title, subtitle, link, children }: {
 
 export default function MvpDashboard({ data, familyCode }: { data: Overview; familyCode?: string }) {
   const { publication: pub, kpis: k, families, finding } = data
-  const millions = pub ? `${(pub.n_postings_unique / 1e6).toLocaleString('fr-CA', { maximumFractionDigits: 2 })} M` : '—'
+  const millions = formatMillions(pub?.n_postings_unique ?? null)
   const opened = families.find(f => f.family_code === familyCode)  // un code inconnu n'ouvre rien
   const period = pub ? `de ${formatMonth(pub.first_month)} à ${formatMonth(pub.last_month)}` : ''
 

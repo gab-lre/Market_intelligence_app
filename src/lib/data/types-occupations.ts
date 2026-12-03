@@ -269,6 +269,16 @@ export interface Publication {
   n_postings_unique: number
 }
 
+/** Les chiffres de la grille de lecture : getGuideFacts(). */
+export interface GuideFacts {
+  /** Offres uniques analysées. */
+  nPostings: number
+  firstMonth: string
+  lastMonth: string
+  /** Métiers de la vitrine. */
+  nShowcase: number
+}
+
 export interface PublicationInfo {
   publication: Publication | null
   /** Le dernier chargement de chaque mois, du mois le plus récent au plus ancien. */

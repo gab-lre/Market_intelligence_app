@@ -3,7 +3,8 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import Navigation from "@/components/Navigation";
 import TopHeader from "@/components/TopHeader";
-import { getProfile } from "@/lib/data";
+import { getGuideFacts, getProfile } from "@/lib/data";
+import { isMvpMode } from "@/lib/flags";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -21,7 +22,8 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const profile = await getProfile();
+  // En mode MVP, les chiffres de la grille de lecture (null hors MVP ou si Supabase ne répond pas).
+  const [profile, guide] = await Promise.all([getProfile(), isMvpMode ? getGuideFacts() : null]);
 
   return (
     <html lang="fr">
@@ -30,7 +32,7 @@ export default async function RootLayout({
         <div className="flex h-full w-full p-4 lg:p-6 gap-2">
           <Navigation />
           <main className="flex-1 flex flex-col h-full min-w-0">
-            <TopHeader name={profile?.display_name ?? ""} role={profile?.role ?? ""} />
+            <TopHeader name={profile?.display_name ?? ""} role={profile?.role ?? ""} guide={guide} />
             <div className="flex-1 overflow-y-auto plugin-noscrollbar flex flex-col">
               {children}
             </div>
