@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   buildRestUrl, isValidNocCode, latestLoadPerMonth, toBreakdown, toGroupComparison,
-  filterOccupations, occupationsUrl, sortOccupations, summarizeRobustness, toIndexSeries, toOccupationSummary, toTaskFamilies, topMovers,
+  filterOccupations, occupationsUrl, sortOccupations, summarizeRobustness, toIndexSeries, toOccupationSummary, toTaskFamilies, topMovers, topOpportunities,
 } from './transform.ts'
 
 test('buildRestUrl : adresse PostgREST avec select et filtres encodés', () => {
@@ -224,4 +224,22 @@ test('occupationsUrl : garde la recherche avec le tri, et l\'encode', () => {
     '/occupations?tri=offres&ordre=desc&q=admin+%26+co')
   assert.equal(occupationsUrl({ q: '  ' }), '/occupations')
   assert.equal(occupationsUrl({}), '/occupations')
+})
+
+const ranked = (noc21_code, overall_score) => ({ noc21_code, noc21_name: `M${noc21_code}`, scores: { overall_score } })
+
+test('topOpportunities : les métiers classés par score général, sans les non classés ni les écartés', () => {
+  const showcase = [ranked('21232', 77.7), ranked('11201', 73.8), ranked('14110', null), ranked('11100', 69.1),
+    ranked('14101', 69.0)]
+  const top = topOpportunities(showcase, { '21232': 'Informatique', '11100': 'Finance' }, ['11201'], 2)
+  assert.deepEqual(top, [
+    { noc21_code: '21232', name: 'M21232', family_label: 'Informatique', overall_score: 77.7 },
+    { noc21_code: '11100', name: 'M11100', family_label: 'Finance', overall_score: 69.1 },
+  ])
+})
+
+test('topOpportunities : l\'ordre ne dépend pas de l\'ordre reçu, et une famille inconnue vaut null', () => {
+  const top = topOpportunities([ranked('2', 50), ranked('1', 60), ranked('3', 60)], {}, [], 10)
+  assert.deepEqual(top.map(o => o.noc21_code), ['1', '3', '2'])  // à égalité : par code
+  assert.equal(top[0].family_label, null)
 })

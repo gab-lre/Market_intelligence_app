@@ -2,7 +2,7 @@
 // Testées par `node --test` dans transform.test.mjs, sans aucune bibliothèque.
 
 import type {
-  BreakdownItem, GroupComparison, GroupShareYearly, LoadRun, Mover, OccupationFamilyRow,
+  BreakdownItem, GroupComparison, GroupShareYearly, LoadRun, Mover, OccupationFamilyRow, TopOpportunity,
   OccupationInfo, OccupationScores, OccupationSummary, ScoreRobustness, TaskFamily, TaskFamilyRow,
 } from './types-occupations'
 
@@ -137,6 +137,27 @@ export function topMovers(
     rising: measured.filter(m => m.change_pct > 0).slice(0, n),
     falling: measured.filter(m => m.change_pct < 0).slice(-n).reverse(),  // la plus forte baisse en premier
   }
+}
+
+/**
+ * Le top des opportunités (V2) : les métiers classés de la vitrine, du meilleur score général au
+ * moins bon (à égalité, par code), sans les métiers écartés (EXCLUDED_OPPORTUNITIES, notes.ts).
+ * familyByCode : le libellé de la famille de chaque métier.
+ */
+export function topOpportunities(
+  showcase: Pick<OccupationSummary, 'noc21_code' | 'noc21_name' | 'scores'>[],
+  familyByCode: Record<string, string>, excludedCodes: string[], n = 10,
+): TopOpportunity[] {
+  return showcase
+    .filter(o => o.scores.overall_score !== null && !excludedCodes.includes(o.noc21_code))
+    .map(o => ({
+      noc21_code: o.noc21_code,
+      name: o.noc21_name,
+      family_label: familyByCode[o.noc21_code] ?? null,
+      overall_score: o.scores.overall_score as number,
+    }))
+    .sort((a, b) => b.overall_score - a.overall_score || a.noc21_code.localeCompare(b.noc21_code))
+    .slice(0, n)
 }
 
 /**
