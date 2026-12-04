@@ -3,12 +3,14 @@ import { getOccupation } from '@/lib/data'
 import CardTitle from '@/components/CardTitle'
 import PageHeader from '@/components/PageHeader'
 import ScoreCards from '@/components/occupations/ScoreCards'
+import OpportunityCard from '@/components/occupations/OpportunityCard'
 import BreakdownCard from '@/components/occupations/BreakdownCard'
 import { MonthlyShareChart } from '@/components/occupations/MonthlyShareChart'
 import { capitalize, formatInt, formatScore } from '@/components/occupations/display'
 
-// Fiche d'un métier (étape 9) : score général, 4 sous-scores, courbe mensuelle,
-// provinces, secteurs et exemples d'intitulés. Toutes les données viennent de getOccupation.
+// Fiche d'un métier (étape 9) : la fiche opportunité (V2, métiers classés seulement), puis le
+// score général, les 4 sous-scores, la courbe mensuelle, les provinces, les secteurs et les
+// exemples d'intitulés. Toutes les données viennent de getOccupation.
 
 const CARD = 'bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]'
 const BADGE = 'px-2.5 py-1 text-[11px] font-bold tracking-wider uppercase rounded-[8px] shadow-sm border'
@@ -45,6 +47,8 @@ export default async function OccupationPage({ params }: { params: Promise<{ cod
             {o.note && <p className="text-sm text-[#1A1C1E]"><span className="font-black">À lire. </span>{o.note}</p>}
           </div>
         )}
+
+        {o.opportunity && <OpportunityCard opportunity={o.opportunity} />}
 
         <ScoreCards occupation={o} />
 
