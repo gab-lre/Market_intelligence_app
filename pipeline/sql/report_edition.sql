@@ -73,14 +73,49 @@ GROUP BY p.period;
 
 -- 7. Les métiers de la vitrine (offres uniques) : volume, évolution de la part sur 1 an,
 --    classés ou non, et la variation du salaire médian (Tension).
+--    V2 : aussi la famille, le score général et les 4 sous-scores (la fiche opportunité).
 CREATE OR REPLACE TEMP TABLE report_showcase AS
 SELECT s.noc21_code, n.noc21_name AS name, s.n_postings_12m,
        100 * (s.dynamic_ratio - 1) AS change_pct,
        s.overall_score IS NOT NULL AS is_ranked,
-       s.wage_change
+       s.wage_change,
+       f.family_code, s.overall_score, s.demand_score, s.dynamic_score, s.tension_score,
+       s.automation_score
 FROM occupation_scores AS s
 JOIN noc_names AS n USING (noc21_code)
+LEFT JOIN occupation_families AS f USING (noc21_code)
 WHERE s.version = 'unique' AND s.is_showcase;
+
+-- 7 bis. Les secteurs de chaque métier de la vitrine (V2), comme sur la fiche : offres uniques
+--    des 12 derniers mois, offres DIRECTES seulement (les sites partenaires ne donnent pas le
+--    secteur). La part d'un secteur est calculée sur toutes les offres directes du métier.
+CREATE OR REPLACE TEMP TABLE report_direct_postings AS
+SELECT u.noc21_code, u.naics
+FROM unique_postings AS u
+JOIN score_periods AS p
+  ON p.period = 'recent_12m'
+ AND u.first_posting_date >= p.start_date AND u.first_posting_date < p.end_date
+WHERE NOT u.is_external
+  AND u.noc21_code IN (SELECT noc21_code FROM report_showcase);
+
+CREATE OR REPLACE TEMP TABLE report_direct_counts AS
+SELECT noc21_code, count(*) AS n_direct_postings
+FROM report_direct_postings
+GROUP BY noc21_code;
+
+-- Les 3 premiers secteurs (à égalité : ordre alphabétique).
+CREATE OR REPLACE TEMP TABLE report_occupation_sectors AS
+WITH counted AS (
+    SELECT noc21_code, naics AS sector, count(*) AS n
+    FROM report_direct_postings
+    WHERE naics IS NOT NULL
+    GROUP BY ALL
+)
+SELECT c.noc21_code, c.sector, c.n / d.n_direct_postings AS share,
+       row_number() OVER (PARTITION BY c.noc21_code ORDER BY c.n DESC, c.sector) AS rank
+FROM counted AS c
+JOIN report_direct_counts AS d USING (noc21_code)
+QUALIFY rank <= 3;
 
 -- 8. L'effet de dose (offres uniques), sous des noms courts.
 CREATE OR REPLACE TEMP TABLE report_dose AS

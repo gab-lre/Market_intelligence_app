@@ -116,15 +116,30 @@ def showcase_block(con):
                             "ORDER BY change_pct DESC NULLS LAST, noc21_code")
     ranked = [o for o in occupations if o["is_ranked"]]
     wage_median = con.execute("SELECT median(wage_change) FROM report_showcase").fetchone()[0]
+    direct = dict(con.execute("SELECT noc21_code, n_direct_postings FROM report_direct_counts").fetchall())
+    sectors = {}
+    for r in rows(con, "SELECT * FROM report_occupation_sectors ORDER BY noc21_code, rank"):
+        sectors.setdefault(r["noc21_code"], []).append({"sector": r["sector"], "share": share(r["share"])})
     return {
         "n_occupations": len(occupations),
         "n_ranked": len(ranked),
         "n_rising": sum(1 for o in ranked if o["change_pct"] is not None and o["change_pct"] > 0),
         "n_falling": sum(1 for o in ranked if o["change_pct"] is not None and o["change_pct"] < 0),
         "wage_change_median_pct": pct(wage_median),
-        "occupations": [{"noc21_code": o["noc21_code"], "name": o["name"],
-                         "n_postings_12m": o["n_postings_12m"], "change_pct": pct(o["change_pct"])}
-                        for o in occupations],
+        "occupations": [{
+            "noc21_code": o["noc21_code"], "name": o["name"],
+            "n_postings_12m": o["n_postings_12m"], "change_pct": pct(o["change_pct"]),
+            # V2 : de quoi rédiger la fiche opportunité (pourquoi ce signal, où)
+            "family_code": o["family_code"],
+            "overall_score": pct(o["overall_score"]),
+            "demand_score": pct(o["demand_score"]),
+            "dynamic_score": pct(o["dynamic_score"]),
+            "tension_score": pct(o["tension_score"]),
+            "automation_score": pct(o["automation_score"]),
+            "wage_change_pct": pct(o["wage_change"]),
+            "n_direct_postings": direct.get(o["noc21_code"], 0),
+            "top_sectors": sectors.get(o["noc21_code"], []),
+        } for o in occupations],
     }
 
 

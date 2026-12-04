@@ -6,7 +6,7 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, v2-opportunites]  # v2-opportunites : la V2, en petites PR, avant main
   push:
     branches: [main]
 
