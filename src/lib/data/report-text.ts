@@ -1,6 +1,6 @@
 // Le rapport « insights » (étape 11d) : les phrases sont rédigées à partir du fichier
 // d'édition (src/lib/data/report-edition.json, écrit par pipeline/report.py), et chaque
-// affirmation qualitative d'un titre (« 8 familles sur 8 », « presque chaque mois »…) a sa
+// affirmation qualitative d'un titre (« 8 familles sur 8 », « la grande majorité »…) a sa
 // vérification dans checkClaims. Fonctions pures, testées dans report-text.test.mjs.
 // Pas d'import en « @/ » : node --test charge ce fichier tel quel, comme families-text.ts ;
 // les imports gardent leur extension .ts (allowImportingTsExtensions dans tsconfig.json).
@@ -235,7 +235,7 @@ export function buildReport(e: Edition): InsightsReport {
   const fraction = fractionWord(biggest.showcase_share)
   const window = `${monthLabel(monthsBefore(e.edition.last_month, 2)).split(' ')[0]} à ${monthLabel(e.edition.last_month)}`
   const insight3 = {
-    title: 'Le recul touche presque tous les métiers suivis',
+    title: 'Le recul touche la grande majorité des métiers suivis',
     keyFigure: `${e.families.length} familles sur ${e.families.length}`,
     concretely: `Sur un an, les ${e.families.length} familles de métiers suivies pèsent toutes moins dans les ` +
       `offres (de ${signed(Math.max(...changes))} à ${signed(Math.min(...changes))}), et ${s.n_falling} des ` +

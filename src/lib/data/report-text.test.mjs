@@ -236,3 +236,7 @@ test('buildReport : les 2 groupes comparés sont définis dans le rapport', () =
 test('buildReport : « % » insécable aussi dans les notes', () => {
   for (const f of report.footnotes) assert.doesNotMatch(f, / %/, f)
 })
+
+test("buildReport : le titre de l'insight 3 dit « la grande majorité », pas « presque tous »", () => {
+  assert.equal(report.insights[2].title, 'Le recul touche la grande majorité des métiers suivis')
+})
