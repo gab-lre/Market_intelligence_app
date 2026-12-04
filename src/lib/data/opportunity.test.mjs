@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
   MAX_PER_TYPE, NO_SOLUTION, TASK_RULES, buildOpportunity, classifyDuty, describeWhere,
-  explainSignal, pickTasks, suggestSolution,
+  explainSignal, occupationOpportunity, pickTasks, suggestSolution,
 } from './opportunity.ts'
 import { EXCLUDED_OPPORTUNITIES, OCCUPATION_NOTES } from './notes.ts'
 
@@ -67,7 +67,7 @@ test('pickTasks : le texte d\'OaSIS est mis en forme (majuscule, sans point fina
 test('suggestSolution : le type le plus fréquent ; à égalité, celui qui vient en premier', () => {
   const solution = suggestSolution(pickTasks(duties['14111']))  // saisie ×2, données, vérification
   assert.equal(solution.type, 'saisie')
-  assert.match(solution.text, /^Piste à explorer : /)
+  assert.match(plain(solution.text), /^Piste à explorer : /)
   const tie = suggestSolution([{ type: 'demandes' }, { type: 'saisie' }, { type: 'saisie' }, { type: 'demandes' }])
   assert.equal(tie.type, 'demandes')
   assert.equal(suggestSolution([]), null)
@@ -94,8 +94,8 @@ test('describeWhere : les 3 premiers secteurs et la part des offres dont le sect
   const where = describeWhere(WHERE)
   assert.equal(where.family, 'Soutien administratif et logistique')
   assert.equal(plain(where.sectors),
-    'Professional services (55 %), Information (10 %), Finance (5 %), en part des offres directes. ' +
-    'Le secteur n\'est connu que pour 12 % des offres de ce métier : les sites partenaires ne le donnent pas.')
+    'Professional services (55 %), Information (10 %), Finance (5 %), d\'après les offres directes, ' +
+    'soit 12 % des offres de ce métier : les sites partenaires ne donnent pas le secteur.')
 })
 
 test('describeWhere : sous 30 offres directes, le secteur est inconnu', () => {
@@ -108,6 +108,7 @@ test('buildOpportunity : moins de 3 tâches répétitives, la fiche le dit ; auc
   const few = buildOpportunity({ ...SIGNAL, ...WHERE, duties: duties['12100'] })  // Executive assistants
   assert.ok(few.tasks.length > 0 && few.tasks.length < 3)
   assert.match(few.tasksNote, /tâches de jugement/)
+  assert.doesNotMatch(few.tasksNote, / :/)  // espace insécable avant les deux-points
   const none = buildOpportunity({ ...SIGNAL, ...WHERE, duties: duties['11102'] })
   assert.deepEqual([none.tasks, none.solution], [[], null])
   assert.match(none.tasksNote, /aucune tâche répétitive/)
@@ -144,4 +145,21 @@ test('TASK_RULES : chaque type est unique et a un libellé, des exemples et une 
 test('EXCLUDED_OPPORTUNITIES : chaque métier écarté a sa note de lecture', () => {
   assert.ok('11201' in EXCLUDED_OPPORTUNITIES)
   for (const code of Object.keys(EXCLUDED_OPPORTUNITIES)) assert.ok(OCCUPATION_NOTES[code], code)
+})
+
+test('occupationOpportunity : une fiche opportunité seulement pour un métier classé de la vitrine', () => {
+  const o = {
+    is_showcase: true, dynamic_change_pct: -10, n_direct_postings: 40,
+    sectors: [{ label: 'Finance and insurance', n_postings: 20, share: 0.5 }],
+    scores: { overall_score: 47.4, demand_score: 50, dynamic_score: 30, tension_score: 40,
+      automation_score: 99, wage_change: 2, n_postings_12m: 290 },
+  }
+  const opp = occupationOpportunity(o, 'Soutien administratif et logistique', duties['14111'])
+  assert.equal(opp.family, 'Soutien administratif et logistique')
+  assert.equal(opp.tasks.length, 4)
+  assert.match(plain(opp.sectors), /^Finance and insurance \(50 %\)/)
+  assert.match(opp.why, /recule sur un an plus que pour la plupart des métiers/)
+  const unranked = { ...o, scores: { ...o.scores, overall_score: null } }
+  assert.equal(occupationOpportunity(unranked, null, duties['14111']), null)
+  assert.equal(occupationOpportunity({ ...o, is_showcase: false }, null, duties['14111']), null)
 })
