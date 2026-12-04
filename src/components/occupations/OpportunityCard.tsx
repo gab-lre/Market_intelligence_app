@@ -1,5 +1,6 @@
 import { NO_SOLUTION, SOLUTION_CAVEAT, type OccupationDetail } from '@/lib/data'
 import CardTitle from '@/components/CardTitle'
+import { TASK_LABEL } from './display'
 
 // La fiche opportunité (V2 « du signal à l'action ») : 4 questions, en tête de la fiche métier.
 // Tout le texte vient de src/lib/data/opportunity.ts ; la carte ne fait que l'afficher.
@@ -42,7 +43,7 @@ export default function OpportunityCard({ opportunity: o }: { opportunity: Oppor
             <ul className="flex flex-col gap-1.5">
               {o.tasks.map(t => (
                 <li key={t.text} className={TEXT}>
-                  <span className="mr-1.5 px-1.5 py-0.5 rounded-md bg-[#F4F6F8] text-[10px] font-bold text-[#707478] whitespace-nowrap">{t.label}</span>
+                  <span className={TASK_LABEL}>{t.label}</span>
                   {t.text}
                 </li>
               ))}

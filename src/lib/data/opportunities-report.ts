@@ -6,7 +6,6 @@
 import { int, signed } from './families-text.ts'
 import { EXCLUDED_OPPORTUNITIES, OCCUPATION_NOTES } from './notes.ts'
 import { HIGH_SCORE, TASK_RULES, buildOpportunity, pickTasks, type PickedTask, type TaskType } from './opportunity.ts'
-import { monthLabel } from './report-text.ts'
 import { topOpportunities } from './transform.ts'
 import type { OccupationScores, TopOpportunity } from './types-occupations.ts'
 
@@ -42,6 +41,14 @@ const TOP = 10
 const CASES_PER_FAMILY = 2
 const CASE_TASKS = 3
 const NBSP = '\u00a0'
+const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août',
+  'septembre', 'octobre', 'novembre', 'décembre']
+
+/** « 2026-10 » → « octobre 2026 ». */
+export function monthLabel(month: string): string {
+  const [year, m] = month.split('-')
+  return `${MONTHS[Number(m) - 1]} ${year}`
+}
 
 /** Les affirmations du rapport, une par vérification. */
 export type OpportunityClaimId = 'gap_opposite' | 'declines_most_months' | 'lower_in_both_flows'
@@ -253,7 +260,8 @@ export function buildOpportunitiesReport(e: ReportEdition, duties: Record<string
     'Score : le score général de l’app, de 0 à 100, qui combine 4 rangs parmi les métiers notés ; ce n’est ' +
       'pas une probabilité d’automatisation.',
     'Tâches : OaSIS 2025 v1.0, Fonctions principales (EDSC), citées telles quelles. Un cas en montre 3 au plus, ' +
-      'repérées comme répétitives par la règle de l’app (page Méthode) ; la fiche du métier en donne jusqu’à 5.',
+      'repérées comme répétitives par la règle de l’app (page Méthode) et coupées après 2 lignes ; la fiche du ' +
+      'métier les donne en entier, jusqu’à 5.',
     'Familles, métiers suivis et métiers classés : voir la page Méthode.',
   ]
 

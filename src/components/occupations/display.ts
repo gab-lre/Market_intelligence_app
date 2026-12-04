@@ -75,3 +75,6 @@ export const SCORE_KEYS = [
   { key: 'tension_score', label: 'Tension', sort: 'tension' },
   { key: 'automation_score', label: 'Automatisabilité', sort: 'automatisabilite' },
 ] as const
+
+/** L'étiquette du type d'une tâche (« Saisie et enregistrement »), devant son texte. */
+export const TASK_LABEL = 'mr-1.5 px-1.5 py-0.5 rounded-md bg-[#F4F6F8] text-[10px] font-bold text-[#707478] whitespace-nowrap'
