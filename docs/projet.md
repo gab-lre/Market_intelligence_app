@@ -1,6 +1,6 @@
 # Projet : MVP Guichet-Emplois
 
-Référence pour Claude Code. Mis à jour le 2026-12-03 (page Méthode, étape 12 abandonnée). Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
+Référence pour Claude Code. Mis à jour le 2026-12-04 (V2 « du signal à l'action », étape 11f). Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
 
 ## But
 
@@ -248,6 +248,13 @@ Seuls les agrégats partent en ligne. Le schéma est dans `supabase/migrations/`
 - **La page** `/rapport` (mode MVP seulement, entrée « Rapport » du menu après « Familles ») : `src/app/rapport/page.tsx` et `src/components/report/` (`ReportInsight`, `ReportCharts` en SVG dessiné sur le serveur, sans Recharts, pour l'impression ; `ReportReperes` ; `ReportPrintButton`). Données : `getInsightsReport()` (`src/lib/data/report.ts`), qui importe le fichier d'édition. « Télécharger en PDF » ouvre l'impression du navigateur : A4 (`@page` dans `globals.css`), menu et barre du haut masqués par des variantes `print:` (aucun changement à l'écran), cartes jamais coupées sauf le tableau des repères. Le PDF fait 4 pages.
 - **Vérifié** : captures 1440×900 avant et après, comparées pixel par pixel hors du menu : contenu identique sur Métiers, Familles, Sources et Méthode ; tableau de bord et fiche : seulement le bruit des animations Recharts (2 à 35 pixels entre 2 captures identiques ; la fiche « avant » était prise pendant l'animation de sa courbe). Sans le flag : `/rapport` répond 404 et le menu n'a pas l'entrée. `tsconfig.json` a `allowImportingTsExtensions` : un fichier de `src/lib/data` chargé par `node --test` peut importer un autre `.ts` avec son extension.
 
+## V2 « Du signal à l'action » (étape 11f)
+
+- **But** : passer de « décrire le marché » à « dire où agir », pour un consultant ou un professionnel de l'automatisation et de l'IA. Le cœur : une fiche opportunité par métier classé (48), qui répond à 4 questions : pourquoi ce signal, où, quelles tâches, qu'en faire. Autour : un top 10 sur le tableau de bord, le rapport « Où sont les opportunités d'automatisation » et la grille de lecture « Du signal à l'action en 3 étapes ». Dernier changement de structure avant la mise en ligne. Branche `v2-opportunites` (depuis `main`), en 7 petites PR empilées.
+- **Décisions de Gabriel** (4 décembre 2026) : les tâches viennent du fichier « Fonctions principales 2025 v1.0 » d'OaSIS (même jeu de données que l'indice, même licence : un fichier de plus, pas une nouvelle source) ; la fiche opportunité est en tête de la fiche métier (pas de nouvelle page) ; le top 10 remplace les 4 liens de la colonne de droite du tableau de bord ; 11201 est écarté du top 10 et des cas du rapport (règle d'affichage, scores inchangés).
+- **Les tâches** (`pipeline/duties.py`) : le fichier français a 2 lignes d'en-tête (« Column1;Column2 », puis les titres) et, profil par profil, autant de tâches que l'anglais (900 profils sur 900, 4 991 tâches). Les sous-profils d'un code sont réunis dans leur ordre (14101 en a 4), une tâche répétée d'un sous-profil à l'autre n'est gardée qu'une fois. Les 50 métiers de la vitrine ont de 5 à 25 tâches (médiane : 8). Le texte est gardé tel qu'OaSIS l'écrit (minuscule initiale, parfois un point final) : la mise en forme se fait à l'affichage.
+- **L'édition du rapport** donne aussi, pour chaque métier de la vitrine, sa famille, ses scores et ses secteurs (offres directes uniques des 12 derniers mois, comme la fiche : 232 offres directes pour *Software developers*). Les champs existants n'ont pas changé (vérifié sur le fichier régénéré).
+
 ## Comment conclure
 
 On compare à un groupe témoin, on teste un effet de dose et on vérifie la robustesse. On écrit « associé à », jamais « causé par ». Les limites à afficher :
@@ -275,6 +282,7 @@ Rien n'est supprimé. Les pages Rapports, Profil, Mes Documents et Aide, et les 
 11. ✅ Familles de tâches et conclusions (gabarit, sans IA) : 11a familles calculées et publiées (migration 0003) ; 11b gabarit des phrases et tableau de bord MVP (une seule PR, au lieu de 11b et 11c : hybride, la mise en page de l'ancien tableau de bord avec les vraies données ; l'ancien est gardé sans le flag et marqué par le tag Git `tableau-de-bord-v0`).
     - 11d ✅ Rapport « insights » : PR 1 fichier d'édition (`pipeline/report.py`) ; PR 2 le texte et la page `/rapport`.
     - 11e ✅ En-tête et menu du MVP, avant la mise en ligne : l'app SaaS est rangée (tag Git `saas-v1`, et toujours là sans le flag) ; en mode MVP, Today/Week/Month, le profil « Admin User », la cloche, la rubrique « Compte » et Déconnexion disparaissent. À leur place : la recherche d'un métier (nom ou début du code CNP, sans tenir compte des majuscules ni des accents ; Entrée ouvre la liste filtrée, le rang reste celui de toute la vitrine), le badge « MVP · version de démonstration », le bouton « Guide ? » et, en bas du menu, « Réalisé par Gabriel Lorée » avec LinkedIn et GitHub (le portfolio s'ajoute dans `src/lib/author.ts`). Today/Week/Month n'avaient pas de sens : les données sont mensuelles et les scores portent sur 12 mois.
+    - 11f 🟠 V2 « Du signal à l'action » (branche `v2-opportunites`, 7 PR) : voir la section V2.
 12. ❌ IA pour les intitulés ambigus : abandonnée le 2026-12-03 (le code CNP couvre plus de 97 % des offres, et les textes de l'app viennent d'un gabarit testé).
 13. 🔴 Mise en ligne sur Vercel (Gabriel).
 14. README, CV, LinkedIn.

@@ -19,7 +19,7 @@ const SOURCES = [
   {
     name: 'OaSIS 2025 v1.0',
     publisher: 'Emploi et Développement social Canada (EDSC)',
-    desc: 'Les activités et le contexte de travail de chaque profession (CNP 2021). Ils servent à calculer l\'indice d\'automatisabilité.',
+    desc: 'Les activités et le contexte de travail de chaque profession (CNP 2021), qui servent à calculer l\'indice d\'automatisabilité, et ses fonctions principales, d\'où viennent les tâches de la fiche.',
     url: 'https://ouvert.canada.ca/data/fr/dataset/10ce43bd-fb58-4969-806b-4bffebc87bec',
   },
 ]
