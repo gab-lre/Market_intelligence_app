@@ -7,7 +7,7 @@ import type { GuideFacts } from '@/lib/data'
 import { formatMillions, formatMonth } from '@/components/occupations/display'
 
 // Grille de lecture (mode MVP) : ouverte d'elle-même à la première visite (mémorisée dans le
-// navigateur), puis rouvrable avec le bouton « ? » de l'en-tête. Le texte décrit des règles ;
+// navigateur), puis rouvrable avec le bouton « Guide ? » de l'en-tête. Le texte décrit des règles ;
 // les seuls chiffres (offres, période, métiers) viennent de Supabase, et la grille reste
 // utilisable sans eux.
 
@@ -49,8 +49,9 @@ export default function ReadingGuide({ facts }: { facts: GuideFacts | null }) {
 
   return (
     <>
-      <button onClick={() => setOpen(true)} aria-label="Grille de lecture" title="Grille de lecture"
-        className="w-8 h-8 rounded-full flex items-center justify-center text-[#1A1C1E] hover:bg-[#F4F6F8] transition-colors">
+      <button onClick={() => setOpen(true)} aria-label="Ouvrir le guide de lecture" title="Grille de lecture"
+        className="h-8 pl-3.5 pr-2 rounded-full flex items-center gap-1.5 text-[13px] font-bold text-[#1A1C1E] hover:bg-[#F4F6F8] transition-colors">
+        Guide
         <CircleHelp strokeWidth={2} className="w-[18px] h-[18px]" />
       </button>
 

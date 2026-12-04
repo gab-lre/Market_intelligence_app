@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   buildRestUrl, isValidNocCode, latestLoadPerMonth, toBreakdown, toGroupComparison,
-  sortOccupations, summarizeRobustness, toIndexSeries, toOccupationSummary, toTaskFamilies, topMovers,
+  filterOccupations, occupationsUrl, sortOccupations, summarizeRobustness, toIndexSeries, toOccupationSummary, toTaskFamilies, topMovers,
 } from './transform.ts'
 
 test('buildRestUrl : adresse PostgREST avec select et filtres encodés', () => {
@@ -183,4 +183,45 @@ test('summarizeRobustness : plus faible Spearman et plus petit top 20, valeurs a
     { minSpearman: 0.82, minTop20Kept: 13 },
   )
   assert.deepEqual(summarizeRobustness([]), { minSpearman: null, minTop20Kept: null })
+})
+
+// --- Recherche d'un métier (en-tête du MVP) -------------------------------------------------------
+
+const named = [
+  { noc21_code: '13110', noc21_name: 'Administrative assistants' },
+  { noc21_code: '11102', noc21_name: 'Financial advisors' },
+  { noc21_code: '12200', noc21_name: 'Accounting technicians and bookkeepers' },
+  { noc21_code: '42201', noc21_name: 'Social and community service workers' },
+]
+const codes = rows => rows.map(o => o.noc21_code)
+
+test('filterOccupations : une partie du nom, sans tenir compte des majuscules', () => {
+  assert.deepEqual(codes(filterOccupations(named, 'ACCOUNT')), ['12200'])
+  assert.deepEqual(codes(filterOccupations(named, 'assist')), ['13110'])
+})
+
+test('filterOccupations : le début du code', () => {
+  assert.deepEqual(codes(filterOccupations(named, '111')), ['11102'])
+  assert.deepEqual(codes(filterOccupations(named, '11')), ['11102'])
+  assert.deepEqual(codes(filterOccupations(named, '102')), [])  // le code se lit depuis le début
+})
+
+test('filterOccupations : les accents et les espaces en trop ne comptent pas', () => {
+  assert.deepEqual(codes(filterOccupations(named, '  sócial  ')), ['42201'])
+  assert.deepEqual(codes(filterOccupations(named, 'community service')), ['42201'])
+})
+
+test('filterOccupations : une recherche vide renvoie tout, une recherche sans résultat rien', () => {
+  assert.equal(filterOccupations(named, '').length, 4)
+  assert.equal(filterOccupations(named, undefined).length, 4)
+  assert.equal(filterOccupations(named, '   ').length, 4)
+  assert.deepEqual(filterOccupations(named, 'astronaut'), [])
+})
+
+test('occupationsUrl : garde la recherche avec le tri, et l\'encode', () => {
+  assert.equal(occupationsUrl({ tri: 'offres', ordre: 'asc' }), '/occupations?tri=offres&ordre=asc')
+  assert.equal(occupationsUrl({ tri: 'offres', ordre: 'desc', q: 'admin & co' }),
+    '/occupations?tri=offres&ordre=desc&q=admin+%26+co')
+  assert.equal(occupationsUrl({ q: '  ' }), '/occupations')
+  assert.equal(occupationsUrl({}), '/occupations')
 })

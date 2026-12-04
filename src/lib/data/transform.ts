@@ -195,3 +195,29 @@ export function sortOccupations(
     })
   return { rows, key: sortKey, order: sortOrder }
 }
+
+/** Un texte comparable : minuscules, sans accents, espaces en trop retirés. */
+const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+
+/**
+ * La recherche de l'en-tête (?q=…) : les métiers dont le nom contient la recherche, ou dont le
+ * code commence par elle. Les majuscules, les accents et les espaces en trop ne comptent pas.
+ * Une recherche vide renvoie tous les métiers.
+ */
+export function filterOccupations<T extends { noc21_code: string; noc21_name: string }>(
+  occupations: T[], query: string | undefined,
+): T[] {
+  const q = fold(query ?? '')
+  if (q === '') return occupations
+  return occupations.filter(o => fold(o.noc21_name).includes(q) || o.noc21_code.startsWith(q))
+}
+
+/** L'adresse de la liste des métiers avec son tri et sa recherche (une recherche vide est omise). */
+export function occupationsUrl({ tri, ordre, q }: { tri?: string; ordre?: string; q?: string }): string {
+  const params = new URLSearchParams()
+  if (tri) params.set('tri', tri)
+  if (ordre) params.set('ordre', ordre)
+  if (q && q.trim() !== '') params.set('q', q.trim())
+  const query = params.toString()
+  return query === '' ? '/occupations' : `/occupations?${query}`
+}

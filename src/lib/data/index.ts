@@ -10,7 +10,7 @@ export {
 export { getOverview } from './overview'
 export { getInsightsReport } from './report'
 export type { InsightsReport } from './report-text'
-export { SORT_KEYS, sortOccupations, summarizeRobustness, type SortKey, type SortOrder } from './transform'
+export { SORT_KEYS, filterOccupations, occupationsUrl, sortOccupations, summarizeRobustness, type SortKey, type SortOrder } from './transform'
 export type * from './types-occupations'
 import type {
   CollectionOpportunity, CollectionReport, CollectionRun, CollectionStatus,

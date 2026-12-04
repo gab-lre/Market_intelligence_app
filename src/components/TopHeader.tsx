@@ -3,13 +3,15 @@
 import { useState } from 'react'
 import { Search, Bell, ChevronDown } from 'lucide-react'
 import HistoryArrows from './HistoryArrows'
-import ReadingGuide from './ReadingGuide'
+import MvpHeader from './MvpHeader'
 import type { GuideFacts } from '@/lib/data'
 import { isMvpMode } from '@/lib/flags'
 
-/** Nom et rôle de l'utilisateur, lus dans le profil par le layout ; chiffres de la grille de lecture (mode MVP). */
+/** Nom et rôle de l'utilisateur, lus dans le profil par le layout ; chiffres de la grille de lecture (mode MVP).
+ *  En mode MVP, l'en-tête est MvpHeader ; celui-ci est l'en-tête de l'app SaaS (tag Git saas-v1). */
 export default function TopHeader({ name, role, guide }: { name: string; role: string; guide: GuideFacts | null }) {
   const [query, setQuery] = useState('')
+  if (isMvpMode) return <MvpHeader guide={guide} />
 
   return (
     <header className="flex justify-between items-center mb-2 shrink-0 z-30 h-12 print:hidden">
@@ -66,9 +68,6 @@ export default function TopHeader({ name, role, guide }: { name: string; role: s
            </div>
 
            <div className="w-[1px] h-6 bg-[#E0E0E0] mx-4 shrink-0"></div>
-
-           {/* Grille de lecture : le bouton « ? » et sa fenêtre (mode MVP) */}
-           {isMvpMode && <div className="mr-1 shrink-0"><ReadingGuide facts={guide} /></div>}
 
            <div className="relative flex items-center shrink-0">
               <button className="w-8 h-8 rounded-full flex items-center justify-center text-[#1A1C1E] hover:bg-[#F4F6F8] transition-colors">
