@@ -156,7 +156,7 @@ export function suggestSolution(tasks: Pick<PickedTask, 'type'>[]): Solution | n
   for (const t of tasks) counts.set(t.type, (counts.get(t.type) ?? 0) + 1)
   const best = Math.max(...counts.values())
   const rule = TASK_RULES.find(r => r.type === tasks.find(t => counts.get(t.type) === best)!.type)!
-  return { type: rule.type, label: rule.label, text: `Piste à explorer${NBSP}: ${rule.solution}.` }
+  return { type: rule.type, label: rule.label, text: `Piste à explorer${NBSP}: ${rule.solution.replace(/ :/g, `${NBSP}:`)}.` }
 }
 
 export interface SignalInput {
@@ -173,8 +173,9 @@ export interface SignalInput {
 type Band = 'high' | 'mid' | 'low'
 // Un score est un rang centile parmi les métiers notés : à partir de 67, le métier dépasse
 // les 2 tiers des autres (« plus que la plupart ») ; jusqu'à 33, il est dépassé par 2 tiers.
+export const HIGH_SCORE = 67
 const band = (score: number | null): Band | null =>
-  score === null ? null : score >= 67 ? 'high' : score <= 33 ? 'low' : 'mid'
+  score === null ? null : score >= HIGH_SCORE ? 'high' : score <= 33 ? 'low' : 'mid'
 const MOST = ' plus que pour la plupart des métiers'
 
 /** « Pourquoi ce signal ? » : les 4 sous-scores en une phrase, sans chiffre et sans cause. */
