@@ -45,6 +45,8 @@ L'ancienne app mélangeait le frontend et un backend désordonné (Supabase, Ope
 
 **MVP Guichet-Emplois, étape 11d (PR 2)** : la page `/rapport` (entrée « Rapport » du menu, mode MVP) : l'essentiel en 5 lignes, 5 insights, les repères par famille et ce que les données ne disent pas, rédigés par `buildReport` à partir de l'édition ; chaque titre est vérifié par `checkClaims`, et la page s'imprime en PDF (A4, 4 pages, sans menu). Revu par Gabriel : titre « La part des offres de bureau automatisables recule depuis fin 2025 », plus de « s'accélère », moins de chiffres, groupes définis dans le rapport, sigles des intitulés en majuscules. **C'est le dernier ajout avant la mise en ligne.**
 
+**MVP Guichet-Emplois, étape 11e** : l'en-tête et le menu du MVP perdent ce qui venait du SaaS (Today/Week/Month, Admin User, cloche, Compte, Déconnexion), rangé dans le tag Git `saas-v1` et toujours visible sans le flag. À la place : la recherche d'un métier (`/occupations?q=…`), le badge « MVP · version de démonstration », le bouton « Guide ? » et l'auteur avec ses liens en bas du menu (`src/lib/author.ts`).
+
 **MVP Guichet-Emplois, étape 7** : CI GitHub Actions (`.github/workflows/ci.yml`) : lint sans avertissement, build et pytest à chaque PR vers `main`, en 2 jobs parallèles, sans aucun secret.
 
 **MVP Guichet-Emplois, étape 11c** : la grille de lecture (`src/components/ReadingGuide.tsx`), ouverte d'elle-même à la première visite (clé `mi-guide-vu` dans `localStorage`) et rouvrable avec le bouton « ? » de l'en-tête, en mode MVP seulement. Elle décrit les données, les pages, la lecture d'un score et les limites ; ses seuls chiffres (offres, période, métiers de la vitrine) viennent de `getGuideFacts()`, qui renvoie null si Supabase ne répond pas.

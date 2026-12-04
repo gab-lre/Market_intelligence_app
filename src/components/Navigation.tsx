@@ -18,6 +18,7 @@ import {
   FileText,
 } from 'lucide-react';
 import { isMvpMode } from '@/lib/flags';
+import { AUTHOR } from '@/lib/author';
 
 // hiddenInMvp : entrée masquée en mode MVP ; onlyInMvp : entrée visible seulement en mode MVP
 // (voir src/lib/flags.ts).
@@ -55,6 +56,13 @@ const NAV_ITEMS: {
   },
 ];
 
+// Les liens visibles de chaque rubrique ; une rubrique sans lien visible n'est pas affichée
+// (en mode MVP, « Compte » n'a plus aucun lien).
+const visible = (links: (typeof NAV_ITEMS)[number]['links']) =>
+  links.filter(link => (isMvpMode ? !link.hiddenInMvp : !link.onlyInMvp));
+const SECTIONS = NAV_ITEMS.map(section => ({ ...section, links: visible(section.links) }))
+  .filter(section => section.links.length > 0);
+
 export default function Navigation() {
   const pathname = usePathname();
 
@@ -75,13 +83,13 @@ export default function Navigation() {
 
       {/* Nav sections */}
       <div className="flex flex-col gap-6 flex-1 overflow-y-auto plugin-noscrollbar">
-        {NAV_ITEMS.map((section) => (
+        {SECTIONS.map((section) => (
           <div key={section.section}>
             <h4 className="text-[9px] font-black tracking-widest uppercase text-[#B0B4B8] mb-2 pl-2">
               {section.section}
             </h4>
             <nav className="flex flex-col gap-0.5">
-              {section.links.filter(link => (isMvpMode ? !link.hiddenInMvp : !link.onlyInMvp)).map(({ href, label, icon: Icon, match }) => {
+              {section.links.map(({ href, label, icon: Icon, match }) => {
                 const active = match(pathname);
                 return (
                   <Link
@@ -109,12 +117,27 @@ export default function Navigation() {
         ))}
       </div>
 
-      {/* Footer — Logout */}
+      {/* Pied du menu : l'auteur et ses liens en mode MVP ; la déconnexion dans l'app SaaS */}
       <div className="mt-4 pt-4 border-t border-[#F4F6F8]">
-        <button className="flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-[#707478] hover:text-rose-500 hover:bg-rose-50 transition-all text-sm">
-          <LogOut strokeWidth={1.8} className="w-[18px] h-[18px] shrink-0" />
-          <span>Déconnexion</span>
-        </button>
+        {isMvpMode ? (
+          <div className="px-2">
+            <p className="text-[11px] text-[#A0A4A8]">Réalisé par</p>
+            <p className="text-[13px] font-bold text-[#1A1C1E] mt-0.5">{AUTHOR.name}</p>
+            <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2">
+              {AUTHOR.links.filter(link => link.href !== null).map(link => (
+                <a key={link.label} href={link.href as string} target="_blank" rel="noopener noreferrer"
+                  className="text-[12px] font-bold text-[#257b57] hover:underline">
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <button className="flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-[#707478] hover:text-rose-500 hover:bg-rose-50 transition-all text-sm">
+            <LogOut strokeWidth={1.8} className="w-[18px] h-[18px] shrink-0" />
+            <span>Déconnexion</span>
+          </button>
+        )}
       </div>
     </aside>
   );
