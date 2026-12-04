@@ -57,12 +57,6 @@ test('checkClaims : un effet significatif hors catégorie 1 fait tomber dose_mod
   assert.deepEqual(checkClaims(weak), ['dose_modest'])
 })
 
-test("checkClaims : une baisse annuelle qui ralentit fait tomber accelerating", () => {
-  const e = copy(); const y = e.trend.yearly
-  y[y.length - 1].automatable_share = y[y.length - 2].automatable_share * 0.99
-  assert.deepEqual(checkClaims(e), ['accelerating'])
-})
-
 // --- Le texte (buildReport) -----------------------------------------------------------------
 
 const allText = r => [r.title, r.subtitle, ...r.essentials,
@@ -83,7 +77,7 @@ test('buildReport : 5 lignes essentielles et 5 insights, chacun avec un chiffre 
 })
 
 test('buildReport : le titre, la date et la période viennent de l’édition', () => {
-  assert.equal(report.title, 'Les employeurs canadiens recrutent moins pour les tâches de bureau automatisables')
+  assert.equal(report.title, 'La part des offres de bureau automatisables recule depuis fin 2025')
   assert.equal(plain(report.subtitle),
     'Édition de décembre 2026 · offres du Guichet-Emplois, de janvier 2023 à octobre 2026 · 2 538 709 offres uniques')
 })
@@ -106,26 +100,26 @@ test("buildReport : l'insight 4 nomme le seul métier de gros volume en hausse",
 })
 
 test('buildReport : un cas documenté porte un astérisque partout où il apparaît', () => {
-  const text = allText(report)
-  const names = ['Financial advisors', 'Pharmacy technicians']
-  for (const name of names) {
-    const all = text.split(name).length - 1
-    const starred = text.split(`${name}*`).length - 1
-    assert.ok(all > 0 && all === starred, name)
-  }
-  assert.ok(report.footnotes.some(f => f.startsWith('* ')))
+  // Financial advisors (11102, cas documenté) devient une hausse de gros volume
+  const e = copy(); const fa = e.showcase.occupations.find(o => o.noc21_code === '11102')
+  fa.change_pct = 5; fa.n_postings_12m = 5000
+  e.showcase.n_rising += 1; e.showcase.n_falling -= 1
+  const r = buildReport(e)
+  const text = allText(r)
+  const all = text.split('Financial advisors').length - 1
+  const starred = text.split('Financial advisors*').length - 1
+  assert.ok(all > 0 && all === starred)
+  assert.ok(r.footnotes.some(f => f.startsWith('* ')))
 })
 
 test('buildReport : sans cas documenté cité, pas de note « * »', () => {
-  const e = copy()
-  e.showcase.occupations = e.showcase.occupations.filter(o => !['11102', '32124'].includes(o.noc21_code))
-  e.showcase.n_falling -= 2
-  assert.ok(!buildReport(e).footnotes.some(f => f.startsWith('* ')))
+  assert.ok(!report.footnotes.some(f => f.startsWith('* ')))
 })
 
 test('buildReport : un intitulé documenté porte une croix et sa note', () => {
   const finance = report.reperes.find(r => r.label === 'Professionnels de la finance et des affaires')
-  assert.match(finance.titles, /^Testing, adjusting and balancing .*†/)
+  assert.equal(finance.titles, 'Testing, adjusting and balancing (TAB) technician for heating, ventilating ' +
+    'and air conditioning (HVAC)† · Accountant · Financial analyst')
   assert.ok(report.footnotes.some(f => f.startsWith('† ')))
 })
 
@@ -135,7 +129,7 @@ test('buildReport : les repères, formatés, et un salaire null affiché « — 
   assert.equal(plain(first.postings), '15 743')
   assert.equal(plain(first.change), '−22 %')
   assert.equal(plain(first.provinces), 'Ontario 30 %, Québec 24 %, British Columbia 18 %')
-  assert.equal(first.titles, 'Receptionist, Dental receptionist, Medical office assistant')
+  assert.equal(first.titles, 'Receptionist · Dental receptionist · Medical office assistant')
   assert.equal(plain(first.wage), '22,87 $/h')
   const e = copy(); e.families[0].wage_median = null
   assert.equal(buildReport(e).reperes[0].wage, '—')
@@ -163,7 +157,7 @@ test('buildReport : le mois écarté commence sa phrase par une majuscule', () =
 
 test("buildReport : les périodes de début et de fin viennent de l'édition", () => {
   const text = plain(report.insights[1].concretely)
-  assert.match(text, /18 les visaient de janvier à mars 2025, 13 de juillet à septembre 2026/)
+  assert.match(text, /Offres publiées directement par les employeurs : 12,0 % de janvier à mars 2025, 8,1 % de juillet à septembre 2026\. Offres des sites partenaires : 20,2 %, puis 16,4 %\./)
 })
 
 test("buildReport : l'effet de dose se lit en mots simples", () => {
@@ -206,6 +200,43 @@ test("buildReport : le titre de l'insight 1 nomme le groupe de comparaison", () 
     'La part des métiers de bureau automatisables recule, celle des métiers de comparaison monte')
 })
 
-test("buildReport : l'accélération est chiffrée par les 2 dernières évolutions annuelles", () => {
-  assert.match(plain(report.insights[1].concretely), /de 2024 à 2025, −2 %, puis de 2025 à 2026, −17 %/)
+// --- Avis de Gabriel sur le rapport -------------------------------------------------------------
+
+test('buildReport : le titre du rapport situe le recul dans le temps, sans parler de volume', () => {
+  const e = copy(); e.trend.since_month = '2026-06'
+  assert.equal(buildReport(e).title, 'La part des offres de bureau automatisables recule depuis juin 2026')
+  e.trend.since_month = '2026-02'
+  assert.equal(buildReport(e).title, 'La part des offres de bureau automatisables recule depuis début 2026')
+})
+
+test("buildReport : aucun « s'accélère », l'insight 2 dit ce qui est vérifié", () => {
+  assert.doesNotMatch(allText(report), /accél/i)
+  assert.equal(report.insights[1].title, "La part recule chaque mois, dans les 2 sources d'offres")
+  const e = copy(); e.trend.declining_months = e.trend.compared_months - 1
+  assert.equal(buildReport(e).insights[1].title, "La part recule presque chaque mois, dans les 2 sources d'offres")
+})
+
+test("buildReport : l'insight 2 ne répète pas l'insight 1", () => {
+  const text = plain(report.insights[1].concretely)
+  assert.doesNotMatch(text, /D'une année à l'autre|Sur 100 offres/)
+})
+
+test('buildReport : moins de chiffres dans les insights 3 et 4', () => {
+  assert.doesNotMatch(report.insights[2].concretely, /Les plus fortes baisses/)
+  assert.match(plain(report.insights[3].concretely), /dont Other financial officers, Supervisors, motor transport and other ground transit operators, Water and waste treatment plant operators\.$/)
+})
+
+test('buildReport : les 2 groupes comparés sont définis dans le rapport', () => {
+  assert.match(report.essentials[0], /métiers de comparaison, peu automatisables,/)
+  assert.match(report.insights[0].concretely, /quart le plus automatisable.*moitié la moins automatisable/)
+  assert.equal(report.footnotes.at(-1), 'Les métiers de bureau automatisables et les métiers de comparaison ' +
+    'sont définis dans l’insight 1 ; les métiers suivis et les métiers notés, sur la page Méthode.')
+})
+
+test('buildReport : « % » insécable aussi dans les notes', () => {
+  for (const f of report.footnotes) assert.doesNotMatch(f, / %/, f)
+})
+
+test("buildReport : le titre de l'insight 3 dit « la grande majorité », pas « presque tous »", () => {
+  assert.equal(report.insights[2].title, 'Le recul touche la grande majorité des métiers suivis')
 })

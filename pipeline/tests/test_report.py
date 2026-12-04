@@ -182,8 +182,9 @@ def test_top_provinces_are_3_largest_shares(con_places):
 
 
 def test_titles_are_grouped_case_insensitively(con_places):
-    # job 21232 : 240 ; census enumerator : 100 + 80 = 180 ; job 14111 : 120
-    assert only_family(con_places)["top_titles"] == ["job 21232", "census enumerator", "job 14111"]
+    # job 21232 : 240 ; census enumerator : 100 + 80 = 180 ; job 14111 : 120.
+    # L'intitulé s'affiche sous son orthographe la plus fréquente (100 « Census Enumerator »).
+    assert only_family(con_places)["top_titles"] == ["job 21232", "Census Enumerator", "job 14111"]
 
 
 def test_wage_median_of_family(con_places):

@@ -93,7 +93,7 @@ WHERE version = 'unique';
 -- 9. Les repères par famille : les offres uniques des 12 derniers mois des métiers de la
 --    vitrine, chacune avec la famille de son métier (étape 11a).
 CREATE OR REPLACE TEMP TABLE report_family_postings AS
-SELECT f.family_code, u.province, lower(trim(u.job_title)) AS job_title,
+SELECT f.family_code, u.province, trim(u.job_title) AS job_title,
        hourly_wage(u.salary_min, u.salary_max, u.salary_per) AS wage
 FROM unique_postings AS u
 JOIN score_periods AS p
@@ -117,17 +117,23 @@ ranked AS (
 )
 SELECT family_code, province, share, rank FROM ranked WHERE rank <= 3;
 
--- Les 3 intitulés les plus fréquents, en minuscules : « Census Enumerator » et
--- « census enumerator » sont le même intitulé.
+-- Les 3 intitulés les plus fréquents. Les majuscules ne comptent pas pour regrouper
+-- (« Census Enumerator » et « census enumerator » sont le même intitulé), mais l'intitulé
+-- s'affiche sous son orthographe la plus fréquente (à égalité, la 1re par ordre alphabétique).
 CREATE OR REPLACE TEMP TABLE report_family_titles AS
-WITH counted AS (
-    SELECT family_code, job_title, count(*) AS n
+WITH spelled AS (
+    SELECT family_code, lower(job_title) AS title_key, job_title, count(*) AS n
     FROM report_family_postings
     WHERE job_title IS NOT NULL AND job_title <> ''
     GROUP BY ALL
+), counted AS (
+    SELECT family_code, title_key, sum(n) AS n,
+           first(job_title ORDER BY n DESC, job_title) AS job_title
+    FROM spelled
+    GROUP BY ALL
 )
 SELECT family_code, job_title,
-       row_number() OVER (PARTITION BY family_code ORDER BY n DESC, job_title) AS rank
+       row_number() OVER (PARTITION BY family_code ORDER BY n DESC, title_key) AS rank
 FROM counted
 QUALIFY rank <= 3;
 
