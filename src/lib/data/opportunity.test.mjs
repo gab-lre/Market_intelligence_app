@@ -71,6 +71,7 @@ test('suggestSolution : le type le plus fréquent ; à égalité, celui qui vien
   const tie = suggestSolution([{ type: 'demandes' }, { type: 'saisie' }, { type: 'saisie' }, { type: 'demandes' }])
   assert.equal(tie.type, 'demandes')
   assert.equal(suggestSolution([]), null)
+  for (const r of TASK_RULES) assert.doesNotMatch(suggestSolution([r]).text, / [:%]/, r.type)  // espaces insécables
 })
 
 test('explainSignal : une phrase, sans chiffre, qui suit le sens des mesures', () => {
