@@ -149,6 +149,9 @@ export function pickTasks(duties: string[], max = MAX_TASKS): PickedTask[] {
 
 export interface Solution { type: TaskType; label: string; text: string }
 
+/** La piste d'une règle, prête à afficher : une espace insécable avant « : ». */
+export const ruleSolution = (rule: Pick<TaskRule, 'solution'>) => rule.solution.replace(/ :/g, `${NBSP}:`)
+
 /** La piste du type le plus fréquent parmi les tâches retenues ; à égalité, le 1er dans la liste. */
 export function suggestSolution(tasks: Pick<PickedTask, 'type'>[]): Solution | null {
   if (tasks.length === 0) return null
@@ -156,7 +159,7 @@ export function suggestSolution(tasks: Pick<PickedTask, 'type'>[]): Solution | n
   for (const t of tasks) counts.set(t.type, (counts.get(t.type) ?? 0) + 1)
   const best = Math.max(...counts.values())
   const rule = TASK_RULES.find(r => r.type === tasks.find(t => counts.get(t.type) === best)!.type)!
-  return { type: rule.type, label: rule.label, text: `Piste à explorer${NBSP}: ${rule.solution.replace(/ :/g, `${NBSP}:`)}.` }
+  return { type: rule.type, label: rule.label, text: `Piste à explorer${NBSP}: ${ruleSolution(rule)}.` }
 }
 
 export interface SignalInput {

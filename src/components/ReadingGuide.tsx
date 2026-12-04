@@ -2,25 +2,29 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, ChevronRight, CircleHelp, X } from 'lucide-react'
+import { ArrowRight, CircleHelp, X } from 'lucide-react'
 import type { GuideFacts } from '@/lib/data'
 import { formatMillions, formatMonth } from '@/components/occupations/display'
 
-// Grille de lecture (mode MVP) : ouverte d'elle-même à la première visite (mémorisée dans le
-// navigateur), puis rouvrable avec le bouton « Guide ? » de l'en-tête. Le texte décrit des règles ;
-// les seuls chiffres (offres, période, métiers) viennent de Supabase, et la grille reste
-// utilisable sans eux.
+// Grille de lecture (mode MVP), « Du signal à l'action en 3 étapes » (V2) : ouverte d'elle-même à
+// la première visite (mémorisée dans le navigateur), puis rouvrable avec le bouton « Guide ? » de
+// l'en-tête. Elle ne répète pas la page Méthode. Les seuls chiffres (offres, période, métiers)
+// viennent de Supabase, et la grille reste utilisable sans eux.
 
 const SEEN_KEY = 'mi-guide-vu'
-const LABEL = 'text-[10px] font-black uppercase tracking-widest text-[#A0A4A8] mb-1.5'
 const TEXT = 'text-[13px] text-[#1A1C1E] leading-relaxed'
 
-function Part({ title, children }: { title: string; children: React.ReactNode }) {
+function Step({ number, title, children }: { number: number; title: string; children: React.ReactNode }) {
   return (
-    <section>
-      <h3 className={LABEL}>{title}</h3>
-      {children}
-    </section>
+    <li className="flex gap-3">
+      <span className="shrink-0 w-6 h-6 rounded-full bg-[#E6F4EA] text-[#257b57] text-[12px] font-black flex items-center justify-center">
+        {number}
+      </span>
+      <div className="flex flex-col gap-1">
+        <h3 className="text-[14px] font-black text-[#1A1C1E]">{title}</h3>
+        <p className={TEXT}>{children}</p>
+      </div>
+    </li>
   )
 }
 
@@ -45,7 +49,6 @@ export default function ReadingGuide({ facts }: { facts: GuideFacts | null }) {
   }, [open])
 
   const close = () => setOpen(false)
-  const occupations = facts ? `${facts.nShowcase} métiers` : 'les métiers'
 
   return (
     <>
@@ -67,58 +70,36 @@ export default function ReadingGuide({ facts }: { facts: GuideFacts | null }) {
 
             {/* Le contenu défile ; le pied (les 2 liens) reste visible */}
             <div className="overflow-y-auto p-6 pb-5 flex flex-col gap-5">
-            <h2 id="guide-title" className="text-[22px] font-black text-[#1A1C1E] tracking-tight pr-10">Grille de lecture</h2>
+            <h2 id="guide-title" className="text-[22px] font-black text-[#1A1C1E] tracking-tight pr-10">Du signal à l&apos;action en 3 étapes</h2>
 
-            <Part title="Les données">
-              <p className={TEXT}>
-                L&apos;app analyse{' '}
-                {facts
-                  ? <>{formatMillions(facts.nPostings)} offres d&apos;emploi publiées sur le Guichet-Emplois, le site d&apos;emploi du gouvernement du Canada, de {formatMonth(facts.firstMonth)} à {formatMonth(facts.lastMonth)}.</>
-                  : <>les offres d&apos;emploi publiées sur le Guichet-Emplois, le site d&apos;emploi du gouvernement du Canada.</>}
-                {' '}Une offre est une intention d&apos;embaucher, pas un emploi pourvu. Chaque métier reçoit une note
-                d&apos;automatisabilité, tirée de la description officielle de ses tâches (OaSIS). L&apos;app retient{' '}
-                {occupations}{' '}de bureau aux tâches répétitives et mesure pour chacun la part des offres qui le visent, son
-                évolution et celle des salaires proposés.
-              </p>
-            </Part>
+            <p className={TEXT}>
+              {facts
+                ? <>L&apos;app analyse{' '}{formatMillions(facts.nPostings)}{' '}offres d&apos;emploi du Guichet-Emplois, le site d&apos;emploi du
+                  gouvernement du Canada, de{' '}{formatMonth(facts.firstMonth)}{' '}à{' '}{formatMonth(facts.lastMonth)}, et suit{' '}
+                  {facts.nShowcase}{' '}métiers de bureau aux tâches répétitives.</>
+                : <>L&apos;app analyse les offres d&apos;emploi du Guichet-Emplois, le site d&apos;emploi du gouvernement du Canada, et
+                  suit des métiers de bureau aux tâches répétitives.</>}
+            </p>
 
-            <Part title="Les pages">
-              <ul className={`${TEXT} space-y-1`}>
-                <li><b>Tableau de bord</b>{' '}: la tendance d&apos;ensemble.</li>
-                <li><b>Métiers</b>{' '}: {facts ? `les ${occupations}` : occupations} classés, avec une fiche pour chacun.</li>
-                <li><b>Familles</b>{' '}: les grands types de tâches concernées.</li>
-                <li><b>Méthode et Sources</b>{' '}: d&apos;où viennent les chiffres et comment ils sont calculés.</li>
-              </ul>
-            </Part>
+            <ol className="flex flex-col gap-4">
+              <Step number={1} title="Repérer un métier">
+                Partez du top 10 du tableau de bord ou de la liste des métiers. Un score compare un métier aux autres&nbsp;: 80
+                veut dire «&nbsp;plus marqué que 80&nbsp;% des métiers notés&nbsp;», pas «&nbsp;automatisable à 80&nbsp;%&nbsp;».
+              </Step>
+              <Step number={2} title="Vérifier ses tâches">
+                Sur sa fiche, lisez les tâches répétitives tirées de sa description officielle (OaSIS), puis où il recrute. Le
+                secteur est souvent inconnu&nbsp;: seules les offres publiées directement par les employeurs le donnent.
+              </Step>
+              <Step number={3} title="Imaginer la solution">
+                La piste proposée est un point de départ, pas une recommandation&nbsp;: volumes, coûts, outils déjà en place et
+                faisabilité restent à vérifier avec l&apos;employeur.
+              </Step>
+            </ol>
 
-            <Part title="Lire un score">
-              <p className={TEXT}>
-                Un score compare un métier aux autres : 80 signifie « plus marqué que 80 % des métiers notés », pas
-                « automatisable à 80 % ». Un score élevé est une piste à explorer, pas une recommandation. Un métier avec
-                moins de 200 offres sur 12 mois n&apos;est pas noté.
-              </p>
-            </Part>
-
-            <Part title="Les limites">
-              <p className={TEXT}>
-                L&apos;app ne prédit pas quels emplois vont disparaître et ne tient compte ni des coûts ni de la faisabilité
-                technique. Une évolution est un constat, pas la preuve que l&apos;automatisation en est la cause. Le
-                Guichet-Emplois ne couvre pas tout le marché et ses volumes varient d&apos;une année à l&apos;autre : l&apos;app
-                compare donc des proportions, pas des totaux.
-              </p>
-            </Part>
-
-            <details className="group rounded-2xl bg-[#FAFBFC] border border-[#F0F2F4] px-4 py-3">
-              <summary className="flex items-center gap-1.5 cursor-pointer list-none text-[12px] font-bold text-[#1A1C1E] [&::-webkit-details-marker]:hidden">
-                <ChevronRight className="w-3.5 h-3.5 text-[#A0A4A8] transition-transform group-open:rotate-90" />
-                Pour aller plus loin
-              </summary>
-              <ul className={`${TEXT} list-disc pl-5 space-y-1 mt-2 text-[#707478]`}>
-                <li>Ce métier recrute-t-il parce qu&apos;il grandit, ou parce que les gens le quittent ?</li>
-                <li>Ses tâches demandent-elles surtout de la répétition, ou du jugement ?</li>
-                <li>Qui gagnerait à les automatiser : l&apos;employeur, l&apos;employé, ou les deux ?</li>
-              </ul>
-            </details>
+            <p className={`${TEXT} rounded-2xl bg-[#FAFBFC] border border-[#F0F2F4] px-4 py-3`}>
+              <b>Un signal n&apos;est pas une cause.</b>{' '}Une part d&apos;offres qui recule ne prouve pas que l&apos;automatisation
+              remplace un métier.
+            </p>
 
             </div>
 

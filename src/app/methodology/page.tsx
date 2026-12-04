@@ -1,8 +1,8 @@
-import { getMethodology, getPublication, summarizeRobustness } from '@/lib/data'
+import { MAX_PER_TYPE, MAX_TASKS, getMethodology, getPublication, summarizeRobustness } from '@/lib/data'
 import CardTitle from '@/components/CardTitle'
 import PageHeader from '@/components/PageHeader'
 import { GroupComparisonChart } from '@/components/methodology/GroupComparisonChart'
-import { RobustnessTable, WeightsTable } from '@/components/methodology/ResultTables'
+import { RobustnessTable, TaskRulesTable, WeightsTable } from '@/components/methodology/ResultTables'
 import { formatChange, formatDecimal, formatInt, formatMonth, formatShare } from '@/components/occupations/display'
 
 // Page Méthode (étape 10) : comment les métiers sont classés, et ce qu'on peut en conclure.
@@ -163,7 +163,23 @@ export default async function MethodologyPage() {
         </p>
       </Section>
 
-      <Section title="6. Limites">
+      <Section title="6. De la tâche à la piste">
+        <p className={TEXT}>
+          La fiche de chaque métier classé propose une piste d&apos;automatisation, tirée d&apos;une règle écrite à la main
+          (sans IA). Chaque tâche de la description officielle du métier (OaSIS, «&nbsp;Fonctions principales&nbsp;») reçoit un type
+          selon les mots qu&apos;elle contient ; la première règle qui correspond l&apos;emporte. Une tâche qui commence par
+          un verbe de jugement (superviser, conseiller, analyser, négocier…) n&apos;a pas de type&nbsp;: elle n&apos;est pas retenue.
+          La fiche garde jusqu&apos;à{' '}{MAX_TASKS}{' '}tâches répétitives, au plus{' '}{MAX_PER_TYPE}{' '}du même type, et
+          propose la piste du type le plus fréquent.
+        </p>
+        <TaskRulesTable />
+        <p className={`${TEXT} pt-2`}>
+          Une piste est un point de départ, pas une recommandation&nbsp;: elle ne tient compte ni des volumes, ni des coûts,
+          ni des outils déjà en place, ni de la faisabilité.
+        </p>
+      </Section>
+
+      <Section title="7. Limites">
         <ul className={`${TEXT} list-disc pl-5 space-y-1`}>
           <li>Aucune période avant ChatGPT : les données commencent en janvier 2023.</li>
           <li>Un biais lié aux travailleurs étrangers temporaires, dont les règles ont changé en 2024.</li>
