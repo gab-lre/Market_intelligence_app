@@ -1438,6 +1438,11 @@
     "compared_months": 10,
     "control_change_pct": 7.2,
     "declining_months": 10,
+    "end_months": [
+      "2026-07",
+      "2026-08",
+      "2026-09"
+    ],
     "flows": [
       {
         "end_share": 0.0807,
@@ -1456,6 +1461,11 @@
       }
     ],
     "since_month": "2025-11",
+    "start_months": [
+      "2025-01",
+      "2025-02",
+      "2025-03"
+    ],
     "yearly": [
       {
         "automatable_share": 0.161,

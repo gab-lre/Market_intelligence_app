@@ -29,6 +29,8 @@ export interface ReportEdition {
     yearly: { year: number; automatable_share: number; control_share: number }[]
     automatable_change_pct: number; control_change_pct: number
     since_month: string; compared_months: number; declining_months: number
+    /** Les 3 mois du début et de la fin de la période où l'on compare les 2 flux. */
+    start_months: string[]; end_months: string[]
     flows: { flow: Flow; start_share: number; end_share: number }[]
   }
   showcase: { n_occupations: number; occupations: EditionOccupation[] }
@@ -48,6 +50,13 @@ const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet'
 export function monthLabel(month: string): string {
   const [year, m] = month.split('-')
   return `${MONTHS[Number(m) - 1]} ${year}`
+}
+
+/** (« 2026-07 », « 2026-08 », « 2026-09 ») → « de juillet à septembre 2026 ». */
+function period(months: string[]): string {
+  const [first, last] = [monthLabel(months[0]), monthLabel(months[months.length - 1])]
+  const sameYear = months[0].slice(0, 4) === months[months.length - 1].slice(0, 4)
+  return `de ${sameYear ? first.split(' ')[0] : first} à ${last}`
 }
 
 /** Les affirmations du rapport, une par vérification. */
@@ -192,8 +201,9 @@ export function buildOpportunitiesReport(e: ReportEdition, duties: Record<string
   const types = frequentTypes(top.map(o => o.noc21_code), duties)
   const typeList = types.map((type, i) => `« ${type.label} » (${i === 0 ? `chez ${type.n} d'entre eux` : type.n})`)
   const essentials = [
-    `${families.reduce((sum, f) => sum + f.n, 0)} des ${top.length} premières opportunités (le top 10 du tableau ` +
-      `de bord) se trouvent dans ${families.length} famille${families.length > 1 ? 's' : ''} : ` +
+    `${families.reduce((sum, f) => sum + f.n, 0)} des ${top.length} premières opportunités de cette édition (au ` +
+      'score général, hors code à vérifier) se trouvent dans ' +
+      `${families.length} famille${families.length > 1 ? 's' : ''} : ` +
       `${joinFr(families.map(f => `${f.label} (${f.n})`))}.`,
     types.length === 0 ? 'La règle ne repère aucune tâche répétitive chez ces métiers.'
       : `Chez ces ${top.length} métiers, les tâches répétitives qui reviennent le plus sont du type ${joinFr(typeList)}.`,
@@ -201,7 +211,7 @@ export function buildOpportunitiesReport(e: ReportEdition, duties: Record<string
       'métiers suivis, celles que les employeurs publient directement : les cas sont donc rangés par famille ' +
       'de métiers, et chaque fiche donne le secteur quand il est connu.',
     'Contexte : la part des offres qui visent les métiers de bureau les plus automatisables recule depuis ' +
-      `${monthLabel(t.since_month)}, dans les 2 sources d'offres ; un recul n'est pas une preuve d'automatisation.`,
+      `${monthLabel(t.since_month)} ; un recul n'est pas une preuve d'automatisation.`,
   ]
 
   // Le contexte
@@ -212,8 +222,9 @@ export function buildOpportunitiesReport(e: ReportEdition, duties: Record<string
     `de chaque année), la part des offres qui visent ces métiers de bureau a baissé de ` +
     `${signed(t.automatable_change_pct).slice(1)}, quand celle de métiers peu automatisables, de mêmes niveaux ` +
     `de formation et d'expérience, a augmenté de ${signed(t.control_change_pct).slice(1)}. Depuis ` +
-    `${monthLabel(t.since_month)}, elle recule ${every}, dans les 2 sources d'offres : celles que publient les ` +
-    "employeurs et celles des sites partenaires. Ce recul n'est pas une preuve d'automatisation : aucune " +
+    `${monthLabel(t.since_month)}, elle recule ${every}. Elle est aussi plus basse ${period(t.end_months)} ` +
+    `que ${period(t.start_months)} dans les 2 sources d'offres : celles que publient les employeurs et celles ` +
+    "des sites partenaires. Ce recul n'est pas une preuve d'automatisation : aucune " +
     "période d'avant ChatGPT ne permet de comparer, et d'autres causes restent possibles, comme un " +
     'ralentissement propre à ces secteurs.'
 

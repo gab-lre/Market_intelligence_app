@@ -83,8 +83,9 @@ export default function ReadingGuide({ facts }: { facts: GuideFacts | null }) {
 
             <ol className="flex flex-col gap-4">
               <Step number={1} title="Repérer un métier">
-                Partez du top 10 du tableau de bord ou de la liste des métiers. Un score compare un métier aux autres&nbsp;: 80
-                veut dire «&nbsp;plus marqué que 80&nbsp;% des métiers notés&nbsp;», pas «&nbsp;automatisable à 80&nbsp;%&nbsp;».
+                Partez du top 10 du tableau de bord ou de la liste des métiers. Les scores comparent un métier aux
+                autres&nbsp;: un sous-score de 80 veut dire «&nbsp;plus marqué que 80&nbsp;% des métiers notés&nbsp;», et le score
+                général combine les 4. Aucun n&apos;est un pourcentage d&apos;automatisation.
               </Step>
               <Step number={2} title="Vérifier ses tâches">
                 Sur sa fiche, lisez les tâches répétitives tirées de sa description officielle (OaSIS), puis où il recrute. Le

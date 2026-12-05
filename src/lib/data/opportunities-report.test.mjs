@@ -30,7 +30,8 @@ test('buildOpportunitiesReport : tout est vrai en décembre 2026 ; une affirmati
 test('L\'essentiel : 4 lignes ; les familles citées regroupent la majorité du top 10', () => {
   assert.equal(report.essentials.length, 4)
   assert.equal(plain(report.essentials[0]),
-    '7 des 10 premières opportunités (le top 10 du tableau de bord) se trouvent dans 3 familles : ' +
+    '7 des 10 premières opportunités de cette édition (au score général, hors code à vérifier) se trouvent ' +
+    'dans 3 familles : ' +
     'Administration et finance spécialisées (3), Professionnels de la finance et des affaires (2) ' +
     'et Soutien administratif et logistique (2).')
   const spread = copy()
@@ -51,9 +52,11 @@ test('Le contexte : le recul et sa limite ; L\'essentiel ne répète pas ses chi
   const context = plain(report.context)
   assert.match(context, /a baissé de 12 %, quand celle de métiers peu automatisables/)
   assert.match(context, /a augmenté de 7 %/)
-  assert.match(context, /recule chaque mois, dans les 2 sources d'offres/)
+  // « chaque mois » est vérifié sur le total ; les 2 sources, en comparant le début et la fin de la période
+  assert.match(context, /Depuis novembre 2025, elle recule chaque mois\. /)
+  assert.match(context, /plus basse de juillet à septembre 2026 que de janvier à mars 2025 dans les 2 sources d'offres/)
   assert.match(context, /n'est pas une preuve d'automatisation/)
-  assert.doesNotMatch(report.essentials[3], /%/)
+  assert.doesNotMatch(report.essentials[3], /%|2 sources/)
   assert.match(plain(report.essentials[3]), /n'est pas une preuve d'automatisation/)
 })
 
