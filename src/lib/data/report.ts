@@ -3,7 +3,8 @@
 // Aucune requête : le rapport ne change qu'avec une nouvelle édition.
 import edition from './report-edition.json'
 import oasisDuties from './oasis-duties.json'
-import { buildOpportunitiesReport, type OpportunitiesReport, type ReportEdition } from './opportunities-report'
+import { buildOpportunitiesReport, type OpportunitiesReport } from './opportunities-report'
+import type { ReportEdition } from './report-context'
 
 /** Le rapport rédigé ; lève une erreur si une affirmation n'est plus vraie dans l'édition. */
 export function getOpportunitiesReport(): OpportunitiesReport {
