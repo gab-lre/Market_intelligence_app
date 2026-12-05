@@ -1,22 +1,22 @@
 import Link from 'next/link'
-import { getOpportunitiesReport } from '@/lib/data'
+import { getTasksReport } from '@/lib/data'
 import CardTitle from '@/components/CardTitle'
 import PageHeader from '@/components/PageHeader'
-import ReportCase from '@/components/report/ReportCase'
 import ReportPrintButton from '@/components/report/ReportPrintButton'
+import ReportTask from '@/components/report/ReportTask'
+import ReportTaskTable from '@/components/report/ReportTaskTable'
 
-// Le rapport « Où sont les opportunités d'automatisation » (V2) : une édition datée et figée,
-// rédigée dans src/lib/data/opportunities-report.ts. La page n'affiche que ce qu'elle reçoit.
-// À l'impression : sans ombre, avec un filet, et une carte n'est jamais coupée entre 2 pages
-// (sauf CARD_SPLITTABLE, la carte des cas, qui se coupe entre 2 cas ; un titre de famille
-// reste avec ses cas).
+// Le rapport « Tâches automatisables encore demandées » (refonte « Tâches ») : une édition datée et
+// figée, qui résume la page Tâches, rédigée dans src/lib/data/tasks-report.ts. La page n'affiche que
+// ce qu'elle reçoit. À l'impression : sans ombre, avec un filet, et une carte n'est jamais coupée
+// entre 2 pages (sauf CARD_SPLITTABLE, la carte des 5 tâches, qui se coupe entre 2 tâches).
 const CARD_SPLITTABLE = 'bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)] print:shadow-none print:border print:border-[#E5E7EB]'
 const CARD = `${CARD_SPLITTABLE} print:break-inside-avoid`
 const TEXT = 'text-[13px] text-[#1A1C1E] leading-relaxed'
 const LINK = 'inline-block mt-3 text-[12px] font-bold text-[#257b57] hover:underline print:hidden'
 
 export default function ReportPage() {
-  const report = getOpportunitiesReport()
+  const report = getTasksReport()
   return (
     <div className="w-full flex-1 flex flex-col gap-2">
       <PageHeader title={report.title} subtitle={report.subtitle} actions={<ReportPrintButton />} />
@@ -33,18 +33,17 @@ export default function ReportPage() {
         </ol>
       </section>
 
+      <section className={CARD}>
+        <CardTitle title="Le classement des 10 tâches" subtitle="Classées par la demande. Le signal et la tendance sont définis dans les notes, en bas du rapport." />
+        <ReportTaskTable rows={report.table} />
+      </section>
+
       <section className={CARD_SPLITTABLE}>
-        <CardTitle title="Les cas, famille par famille" subtitle={report.casesIntro} className="mb-5" />
+        <CardTitle title="Les 5 tâches les plus demandées" subtitle={report.topTasksIntro} className="mb-5" />
         <div className="flex flex-col gap-6">
-          {report.families.map(family => (
-            <div key={family.label}>
-              <h3 className="text-[11px] font-black tracking-widest uppercase text-[#B0B4B8] mb-2 print:break-after-avoid">{family.label}</h3>
-              <div className="grid grid-cols-2 gap-3">
-                {family.cases.map(c => <ReportCase key={c.code} item={c} />)}
-              </div>
-            </div>
-          ))}
+          {report.topTasks.map(t => <ReportTask key={t.type} task={t} />)}
         </div>
+        <Link href="/taches" className={LINK}>Voir les 10 tâches et tous leurs métiers →</Link>
       </section>
 
       {report.excluded.map(x => (

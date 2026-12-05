@@ -26,7 +26,7 @@ export default function ProposalBlock({ occupation: o }: { occupation: TaskOccup
       <ul className="flex flex-col gap-1">
         {o.duties.map(duty => (
           <li key={duty} title={formatDuty(duty)} className="text-[12px] text-[#4A4E52] leading-snug line-clamp-2">
-            « {formatDuty(duty)} »
+            «&nbsp;{formatDuty(duty)}&nbsp;»
           </li>
         ))}
       </ul>
