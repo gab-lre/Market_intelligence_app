@@ -6,8 +6,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
-  SIGNAL_MEDIUM, SIGNAL_STRONG, buildTaskRanking, editionTaskOccupations, proposalKey, selectForProposal,
-  taskSignal, taskTrend, trendDirection,
+  SIGNAL_MEDIUM, SIGNAL_STRONG, buildTaskRanking, describeTrends, editionTaskOccupations, proposalKey,
+  selectForProposal, taskSignal, taskTrend, toTaskOccupation, trendDirection,
 } from './tasks.ts'
 
 const read = name => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf-8'))
@@ -121,4 +121,29 @@ test('buildTaskRanking : chaque métier retenu reçoit sa proposition, s\'il en 
   assert.deepEqual(saisie.occupations.find(o => o.code === '14101').proposal, proposal)
   assert.ok(saisie.occupations.filter(o => o.code !== '14101').every(o => o.proposal === null))
   assert.equal(proposalKey('saisie', '14101'), 'saisie:14101')
+})
+
+test('toTaskOccupation : un métier lu dans Supabase, avec sa famille et ses secteurs', () => {
+  const summary = {
+    noc21_code: '14111', noc21_name: 'Data entry clerks', dynamic_change_pct: -12.5,
+    scores: { n_postings_12m: 290, n_postings_prev_3m: 80, overall_score: 47 },
+  }
+  const sectors = [{ sector: 'Finance', n_postings: 30 }, { sector: 'Health care', n_postings: 10 }]
+  assert.deepEqual(toTaskOccupation(summary, 'Soutien administratif et logistique', sectors), {
+    code: '14111', name: 'Data entry clerks', family: 'Soutien administratif et logistique',
+    n12m: 290, nPrev3m: 80, changePct: -12.5, ranked: true, nDirect: 40,
+    sectors: [{ label: 'Finance', n: 30 }, { label: 'Health care', n: 10 }],
+  })
+  const unranked = toTaskOccupation({ ...summary, scores: { ...summary.scores, overall_score: null, n_postings_12m: null } }, null, [])
+  assert.equal(unranked.ranked, false)
+  assert.equal(unranked.n12m, 0)
+})
+
+test('describeTrends : une phrase sur les tendances, sans dire plus que les chiffres', () => {
+  const plain = text => text.replace(/\u00a0/g, ' ')
+  assert.equal(plain(describeTrends(ranking.tasks)),
+    'Toutes les tâches reculent sur un an. Celle qui recule le moins : Programmation et tests (−6 %).')
+  const mixed = [{ label: 'A', trendPct: 8 }, { label: 'B', trendPct: -2 }, { label: 'C', trendPct: -30 },
+    { label: 'D', trendPct: null }]
+  assert.equal(plain(describeTrends(mixed)), 'Sur un an : 1 tâche en hausse, 1 stable et 1 en recul.')
 })
