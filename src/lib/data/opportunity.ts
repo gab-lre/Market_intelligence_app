@@ -5,7 +5,6 @@
 // Tout est écrit à la main et testé (opportunity.test.mjs) : pas d'IA générative, pas d'API.
 // Un signal n'est pas une cause, et une piste n'est pas une recommandation.
 
-import type { BreakdownItem, OccupationScores } from './types-occupations.ts'
 
 export type TaskType = 'saisie' | 'facturation' | 'verification' | 'planification' | 'demandes' |
   'documents' | 'classement' | 'commandes' | 'donnees' | 'programmation'
@@ -272,25 +271,4 @@ export function buildOpportunity(input: OpportunityInput, maxTasks = MAX_TASKS):
           'OaSIS décrit surtout des tâches de jugement pour ce métier.'
         : null
   return { why: explainSignal(input), ...describeWhere(input), tasks, tasksNote, solution: suggestSolution(tasks) }
-}
-
-/** Ce que la fiche d'un métier fournit pour sa fiche opportunité. */
-export interface OccupationForOpportunity {
-  is_showcase: boolean
-  dynamic_change_pct: number | null
-  sectors: BreakdownItem[]
-  n_direct_postings: number
-  scores: Pick<OccupationScores, 'overall_score' | 'demand_score' | 'dynamic_score' | 'tension_score' |
-    'automation_score' | 'wage_change' | 'n_postings_12m'>
-}
-
-/** La fiche opportunité d'une fiche métier ; null si le métier n'est pas classé dans la vitrine. */
-export function occupationOpportunity(
-  o: OccupationForOpportunity, familyLabel: string | null, duties: string[] | null,
-): Opportunity | null {
-  if (!o.is_showcase || o.scores.overall_score === null) return null
-  return buildOpportunity({
-    ...o.scores, dynamic_change_pct: o.dynamic_change_pct, wage_change_pct: o.scores.wage_change,
-    familyLabel, sectors: o.sectors, nDirect: o.n_direct_postings, n12m: o.scores.n_postings_12m ?? 0, duties,
-  })
 }

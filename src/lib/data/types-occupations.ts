@@ -2,7 +2,8 @@
 // Les noms de champs sont ceux des colonnes (voir supabase/migrations/).
 // bigint et double precision arrivent en number ; les mois sont du texte 'AAAA-MM'.
 
-import type { Opportunity } from './opportunity'
+import type { FicheOpportunity } from './fiche-opportunity'
+import type { TaskHeadline } from './tasks'
 
 export type OccupationVersion = 'unique' | 'all'
 
@@ -104,8 +105,8 @@ export interface OccupationDetail extends OccupationSummary {
   note: string | null
   /** La famille de tâches du métier (vitrine seulement), ou null. */
   family_label: string | null
-  /** La fiche opportunité (V2) : null pour un métier non classé ou hors de la vitrine. */
-  opportunity: Opportunity | null
+  /** La carte Opportunité (4 questions) : null pour un métier non classé ou hors de la vitrine. */
+  opportunity: FicheOpportunity | null
 }
 
 /** La famille d'un métier, avec son libellé : mi_occupation_families jointe à mi_task_families. */
@@ -186,8 +187,8 @@ export interface Overview {
   }
   families: OverviewFamily[]
   movers: { rising: Mover[]; falling: Mover[] }
-  /** Le top 10 des opportunités (V2), le nombre de métiers classés et les métiers écartés. */
-  opportunities: { top: TopOpportunity[]; n_ranked: number; excluded: { noc21_code: string; name: string }[] }
+  /** Les 5 tâches les plus demandées (la page Tâches) et le nombre de tâches classées. */
+  tasks: { top: TaskHeadline[]; n_tasks: number }
   /** Part des offres des 2 groupes, base 100 la première année (janvier à octobre). */
   indexSeries: { year: number; automatable: number | null; control: number | null }[]
   /** Le constat : évolution de la part des 2 groupes de la première à la dernière année, en %. */
