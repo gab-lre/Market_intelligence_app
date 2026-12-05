@@ -87,6 +87,7 @@ def trend_block(con):
 
     compared, declining = con.execute(
         "SELECT compared_months, declining_months FROM report_trend").fetchone()
+    periods = rows(con, "SELECT period, month FROM report_period_months ORDER BY month")
     return {
         "yearly": yearly,
         "automatable_change_pct": change("automatable_share"),
@@ -94,6 +95,9 @@ def trend_block(con):
         "since_month": TREND_START,
         "compared_months": compared,
         "declining_months": declining,
+        # les mois comparés dans chaque flux (« plus basse de … que de … dans les 2 sources »)
+        "start_months": [p["month"] for p in periods if p["period"] == "start"],
+        "end_months": [p["month"] for p in periods if p["period"] == "end"],
         "flows": [{"flow": r["flow"], "start_share": share(r["start_share"]),
                    "end_share": share(r["end_share"])}
                   for r in rows(con, "SELECT * FROM report_flows ORDER BY flow")],
