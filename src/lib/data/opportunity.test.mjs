@@ -61,6 +61,19 @@ test('classifyDuty : les faux positifs relevés à la relecture n\'ont plus de t
   assert.equal(classifyDuty('enregistrer les données dans le système'), 'saisie')
 })
 
+test('classifyDuty : l\'audit (« de vérification ») et la conception (« modèles de données ») ne sont pas répétitifs', () => {
+  const duty = (code, start) => duties[code].find(d => d.startsWith(start))
+  // Repérés en rédigeant les propositions de la page Tâches (refonte « Tâches »)
+  assert.equal(classifyDuty(duty('11100', 'effectuer des missions de vérification')), null)
+  assert.equal(classifyDuty(duty('11100', 'rédiger un rapport de vérification')), 'documents')
+  assert.equal(classifyDuty(duty('22212', 'Concevoir des modèles de données du bâtiment')), null)
+  // Les vraies vérifications et les vrais échanges de données gardent leur type
+  assert.equal(classifyDuty(duty('92101', 'effectuer des vérifications de sécurité')), 'verification')
+  assert.equal(classifyDuty(duty('14100', 'trier, vérifier et traiter')), 'verification')
+  assert.equal(classifyDuty(duty('14111', 'échanger des données d\'un logiciel')), 'donnees')
+  assert.equal(classifyDuty(duty('21234', 'développer, écrire, modifier')), 'programmation')
+})
+
 test('classifyDuty : la 1re règle qui correspond l\'emporte (saisie avant facturation)', () => {
   assert.equal(classifyDuty('recevoir et enregistrer des factures pour la saisie de données'), 'saisie')
   assert.equal(classifyDuty('préparer et émettre des factures'), 'facturation')

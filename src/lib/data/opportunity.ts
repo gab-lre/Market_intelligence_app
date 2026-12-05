@@ -41,7 +41,8 @@ export const TASK_RULES: TaskRule[] = [
   },
   {
     type: 'verification', label: 'Vérification et contrôle',
-    keywords: ['vérifi', 'rapproch', 'concord', 'relire', 'exactitude'],
+    // « missions de vérification », « rapport de vérification » : un audit, pas un contrôle répétitif
+    keywords: ['(?<!de )vérifi', 'rapproch', 'concord', 'relire', 'exactitude'],
     examples: 'vérifier, rapprocher, faire concorder, relire',
     solution: 'des contrôles automatiques, qui comparent les données entre documents ou logiciels et ' +
       'signalent les écarts',
@@ -83,14 +84,16 @@ export const TASK_RULES: TaskRule[] = [
   },
   {
     type: 'donnees', label: 'Données et calculs',
-    keywords: ['compiler', 'données', 'statistiques', 'tableurs', 'calcul', 'estimations? des coûts',
+    // « modèles de données du bâtiment » : de la conception, pas des données à compiler
+    keywords: ['compiler', '(?<!modèles de )données', 'statistiques', 'tableurs', 'calcul', 'estimations? des coûts',
       'évaluations de coûts'],
     examples: 'compiler, données, statistiques, calculs',
     solution: 'des flux de données automatisés : collecte, calculs et mise à jour des tableaux sans copier-coller',
   },
   {
     type: 'programmation', label: 'Programmation et tests',
-    keywords: ['(le|les) codes?(?!\\p{L})', 'programmer', 'logiciels?(?!\\p{L})'],
+    // « à l'aide d'un logiciel » : un outil utilisé, pas un logiciel à programmer
+    keywords: ['(le|les) codes?(?!\\p{L})', 'programmer', "(?<!aide d['’]un )logiciels?(?!\\p{L})"],
     examples: 'code, programmer, logiciels',
     solution: "des tests automatisés et des outils d'aide à la programmation",
   },
