@@ -56,8 +56,9 @@ function period(months: string[]): string {
 export const joinFr = (items: string[]) =>
   items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} et ${items[items.length - 1]}`
 
-/** En français, « % » et « : » ne se séparent pas de ce qui précède : une espace insécable. */
-export const keep = (text: string) => text.replace(/ ([%:])/g, `${NBSP}$1`)
+/** En français, « % », « : » et « » » ne se séparent pas de ce qui précède, ni « « » de ce qui suit :
+ *  une espace insécable. */
+export const keep = (text: string) => text.replace(/ ([%:»])/g, `${NBSP}$1`).replace(/« /g, `«${NBSP}`)
 
 /** La part des offres de ces métiers dont le secteur est connu : les offres directes. */
 export const knownSectorShare = (occupations: Pick<EditionOccupation, 'n_direct_postings' | 'n_postings_12m'>[]) =>

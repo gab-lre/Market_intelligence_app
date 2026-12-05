@@ -23,7 +23,7 @@ export default function TaskDetail({ task }: { task: TaskSummary }) {
           <h3 className={BLOCK_TITLE}>Ce que ça recouvre</h3>
           {quotes.map(q => (
             <p key={q.code} className={TEXT}>
-              « {q.duty} » <span className="text-[#707478]">({q.name})</span>
+              «&nbsp;{q.duty}&nbsp;» <span className="text-[#707478]">({q.name})</span>
             </p>
           ))}
           <p className={NOTE}>Tâches citées telles quelles de la description officielle (OaSIS 2025).</p>

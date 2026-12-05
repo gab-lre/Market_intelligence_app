@@ -132,7 +132,7 @@ export function buildTasksReport(
       `vérifier), ${ranking.nWithTasks} ont au moins une tâche répétitive dans leur description officielle ` +
       `(OaSIS) ; ils ont publié ${int(ranking.demandWithTasks)} offres sur les 12 derniers mois.`,
     `Les 3 tâches les plus demandées sont ${joinFr(tasks.slice(0, 3).map(t => quoted(t.label)))} : les métiers ` +
-      'qui font chacune d’elles publient plus d’1 offre sur 3 de celles des métiers classés. ' +
+      "qui font chacune d'elles publient plus d'1 offre sur 3 de celles des métiers classés. " +
       `${strong} des ${n} tâches ont un signal fort : ${SIGNAL_TEXT.fort}.`,
     `Pour les ${n} tâches, la part des offres des métiers qui les font baisse sur un an : encore demandées ne ` +
       `veut pas dire en hausse. ${quoted(least.label)} recule le moins.`,

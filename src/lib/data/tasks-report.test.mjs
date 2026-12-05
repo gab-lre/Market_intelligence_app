@@ -109,7 +109,7 @@ test("L'encadré : 11201, la tâche où ses offres auraient compté, et une note
   const box = report.excluded[0]
   assert.equal(box.code, '11201')
   assert.match(plain(box.text), /^Professional occupations in business management consulting \(11201\)\. 1 912 de ses 3 241 offres/)
-  assert.match(box.text, /ses offres compteraient dans « Vérification et contrôle »/)
+  assert.match(plain(box.text), /ses offres compteraient dans « Vérification et contrôle »/)
   assert.match(box.text, /ses scores ne changent pas/)
   const moved = withOccupation(copy(), '11201', { n_postings_12m: 3000 })
   assert.ok(checkTaskClaims(moved, duties, proposals).includes('excluded_note_current'))
@@ -133,10 +133,10 @@ test('Le contexte et « Ce que ces données ne disent pas » : le recul, sa limi
   assert.ok(report.footnotes.some(f => /estimation de l’IA/.test(f)))
 })
 
-test("Le texte écrit par l'app : ni consigne ni cause, et une espace insécable avant « : » et « % »", () => {
+test("Le texte écrit par l'app : ni consigne ni cause, et une espace insécable avant « : », « % », « » » et après « « »", () => {
   const written = [report.title, report.subtitle, ...report.essentials, report.topTasksIntro, report.context,
     ...shown.map(o => o.name), ...report.excluded.map(x => x.text),  // les tâches OaSIS sont citées telles quelles
     ...report.notSaid, ...report.footnotes].join('\n')
   assert.doesNotMatch(written, /recommand|il faut|devrait|à cause|parce que|grâce à/i)
-  assert.doesNotMatch(written, / [:%]/)
+  assert.doesNotMatch(written, / [:%»]|« /)
 })

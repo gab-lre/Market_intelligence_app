@@ -1,4 +1,7 @@
-import { MAX_PER_TYPE, MAX_TASKS, getMethodology, getPublication, summarizeRobustness } from '@/lib/data'
+import {
+  MAX_PER_TYPE, MAX_TASKS, RISING_PCT, SIGNAL_TEXT, STABLE_PCT, TOP_PER_TASK, getMethodology, getPublication,
+  summarizeRobustness,
+} from '@/lib/data'
 import CardTitle from '@/components/CardTitle'
 import PageHeader from '@/components/PageHeader'
 import { GroupComparisonChart } from '@/components/methodology/GroupComparisonChart'
@@ -163,19 +166,37 @@ export default async function MethodologyPage() {
         </p>
       </Section>
 
-      <Section title="6. De la tâche à la piste">
+      <Section title="6. Des tâches aux propositions">
         <p className={TEXT}>
-          La fiche de chaque métier classé propose une piste d&apos;automatisation, tirée d&apos;une règle écrite à la main
-          (sans IA). Chaque tâche de la description officielle du métier (OaSIS, «&nbsp;Fonctions principales&nbsp;») reçoit un type
-          selon les mots qu&apos;elle contient ; la première règle qui correspond l&apos;emporte. Une tâche qui commence par
-          un verbe de jugement (superviser, conseiller, analyser, négocier…) n&apos;a pas de type&nbsp;: elle n&apos;est pas retenue.
-          La fiche garde jusqu&apos;à{' '}{MAX_TASKS}{' '}tâches répétitives, au plus{' '}{MAX_PER_TYPE}{' '}du même type, et
-          propose la piste du type le plus fréquent.
+          <b>Le type d&apos;une tâche</b>{' '}: chaque tâche de la description officielle du métier (OaSIS, «&nbsp;Fonctions
+          principales&nbsp;») reçoit un des 10 types selon les mots qu&apos;elle contient, par une règle écrite à la main
+          (sans IA)&nbsp;; la première règle qui correspond l&apos;emporte. Une tâche qui commence par un verbe de jugement
+          (superviser, conseiller, analyser, négocier…) n&apos;a pas de type&nbsp;: elle n&apos;est pas retenue. La fiche
+          d&apos;un métier en montre jusqu&apos;à{' '}{MAX_TASKS}, au plus{' '}{MAX_PER_TYPE}{' '}du même type.
         </p>
         <TaskRulesTable />
         <p className={`${TEXT} pt-2`}>
-          Une piste est un point de départ, pas une recommandation&nbsp;: elle ne tient compte ni des volumes, ni des coûts,
-          ni des outils déjà en place, ni de la faisabilité.
+          <b>La demande d&apos;une tâche</b>{' '}: les offres des 12 derniers mois des métiers classés qui la font. Les offres ne
+          décrivent pas les tâches&nbsp;: un métier compte dans chacune de ses tâches. <b>Le signal</b>{' '}est fort quand la
+          tâche pèse{' '}{SIGNAL_TEXT.fort}, moyen{' '}{SIGNAL_TEXT.moyen}, faible en dessous ({SIGNAL_TEXT.faible}).
+          {' '}<b>La tendance</b>{' '}est l&apos;évolution sur un an de la part des offres de ces métiers&nbsp;: la moyenne de
+          leur Dynamique, pondérée par leurs offres un an plus tôt, ce qui revient exactement à l&apos;évolution de la part de
+          leur somme. Entre −{STABLE_PCT}&nbsp;% et +{STABLE_PCT}&nbsp;%, elle est stable.
+        </p>
+        <p className={TEXT}>
+          <b>Les propositions</b>{' '}: dans chaque tâche, les{' '}{TOP_PER_TASK}{' '}métiers qui pèsent le plus, et ceux dont
+          la part des offres monte d&apos;au moins{' '}{RISING_PCT}&nbsp;% sur un an, reçoivent une proposition rédigée par
+          IA (Claude, dans Claude Code) avec une consigne versionnée&nbsp;: l&apos;approche (un outil existant,
+          l&apos;automatisation d&apos;un processus ou un assistant IA), l&apos;application visée (une catégorie d&apos;outil,
+          jamais une marque), ce qu&apos;on propose, une estimation de la part automatisable (en grande partie ou en partie)
+          et ce qui reste humain. Un script vérifie leur forme (longueurs, mots interdits, marques) et liste, à chaque
+          publication, les métiers qui ressortent sans proposition ou dont les tâches ont changé. Une proposition
+          n&apos;est jamais retouchée à la main&nbsp;: on la supprime, puis l&apos;IA la rédige à nouveau.
+        </p>
+        <p className={TEXT}>
+          Une proposition est un point de départ, pas une recommandation&nbsp;: elle ne tient compte ni des volumes, ni des
+          coûts, ni des outils déjà en place, ni de la faisabilité, et sa part automatisable est une estimation de l&apos;IA,
+          pas une mesure.
         </p>
       </Section>
 
@@ -189,7 +210,8 @@ export default async function MethodologyPage() {
         </ul>
         <p className={`${TEXT} pt-2`}>
           <b>Aide de l&apos;IA</b>{' '}: le code de ce projet a été écrit avec l&apos;aide d&apos;un agent IA (Claude Code). Les choix de
-          méthode (indice, seuils, poids, groupe témoin) et la vérification des résultats sont de l&apos;auteur.
+          méthode (indice, seuils, poids, groupe témoin) et la vérification des résultats sont de l&apos;auteur. Les
+          propositions de la page Tâches sont rédigées par IA (section 6).
         </p>
       </Section>
     </div>

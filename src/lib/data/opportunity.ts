@@ -1,10 +1,8 @@
-// La fiche opportunité d'un métier classé (V2 « du signal à l'action ») : 4 réponses.
-// 1. Pourquoi ce signal ? Les 4 sous-scores en une phrase.  2. Où ? La famille et les secteurs.
-// 3. Quelles tâches ? Les tâches répétitives de la description officielle (OaSIS).
-// 4. Qu'en faire ? Une piste de solution, tirée du type de tâche le plus fréquent.
-// Tout est écrit à la main et testé (opportunity.test.mjs) : pas d'IA générative, pas d'API.
-// Un signal n'est pas une cause, et une piste n'est pas une recommandation.
-
+// Les tâches répétitives d'un métier et les phrases de sa carte Opportunité (refonte « Tâches »).
+// TASK_RULES donne un des 10 types à une tâche OaSIS par mots-clés ; pickTasks retient les tâches
+// répétitives ; explainSignal et describeWhere rédigent le « signal » et le « où ». Tout est écrit à
+// la main et testé (opportunity.test.mjs). Les propositions, elles, sont rédigées par IA
+// (task-proposals.json) : voir tasks.ts et fiche-opportunity.ts. Un signal n'est pas une cause.
 
 export type TaskType = 'saisie' | 'facturation' | 'verification' | 'planification' | 'demandes' |
   'documents' | 'classement' | 'commandes' | 'donnees' | 'programmation'
@@ -16,8 +14,6 @@ export interface TaskRule {
   keywords: string[]
   /** Les mots-clés en clair, pour la page Méthode. */
   examples: string
-  /** La piste, à la suite de « Piste à explorer : ». */
-  solution: string
 }
 
 // L'ordre compte : une tâche prend le type de la 1re règle qui lui correspond.
@@ -28,37 +24,30 @@ export const TASK_RULES: TaskRule[] = [
     keywords: ['saisi', "(?<!d['’])enregistr(?!ée?s(?!\\p{L}))", 'consign', 'transcri', 'codifi',
       'entrer (des|les) (données|renseignements)', 'introduire des données'],
     examples: 'saisir, enregistrer, consigner, transcrire',
-    solution: 'la saisie automatique, qui lit les documents (factures, formulaires) ou les relevés et ' +
-      'entre les données directement dans le logiciel',
   },
   {
     type: 'facturation', label: 'Facturation, paie et paiements',
     keywords: ['factur', 'paye(?!\\p{L})', 'paie(?!\\p{L})', 'paiements', 'chèques', 'encaiss', 'recouvrement',
       'écritures', 'balance de', 'comptes (fournisseurs|clients|débiteurs|créditeurs)'],
     examples: 'factures, paye, paiements, chèques, comptes fournisseurs',
-    solution: "l'automatisation des factures, de la paie et des paiements dans le logiciel comptable",
   },
   {
     type: 'verification', label: 'Vérification et contrôle',
     // « missions de vérification », « rapport de vérification » : un audit, pas un contrôle répétitif
     keywords: ['(?<!de )vérifi', 'rapproch', 'concord', 'relire', 'exactitude'],
     examples: 'vérifier, rapprocher, faire concorder, relire',
-    solution: 'des contrôles automatiques, qui comparent les données entre documents ou logiciels et ' +
-      'signalent les écarts',
   },
   {
     type: 'planification', label: 'Rendez-vous et horaires',
     keywords: ['rendez-vous', 'horaires', 'calendrier', 'ordre du jour', 'réservations', 'réunions',
       'fixer une date'],
     examples: 'rendez-vous, horaires, calendrier, réservations, réunions',
-    solution: "un outil d'agenda automatisé : prise de rendez-vous en ligne, confirmations et rappels",
   },
   {
     type: 'demandes', label: 'Demandes et courrier',
     keywords: ['répondre aux (demandes|appels|questions|courriels|plaintes)', 'demandes de renseignements',
       "demandes d'information", 'appels téléphoniques', 'courrier', 'messages'],
     examples: 'répondre aux demandes, appels téléphoniques, courrier, messages',
-    solution: 'des réponses types et un tri automatique des demandes (courriels, appels, formulaires en ligne)',
   },
   {
     type: 'documents', label: 'Documents et rapports',
@@ -66,20 +55,16 @@ export const TASK_RULES: TaskRule[] = [
     keywords: ['rédiger', '(?<!par )rapports?(?!\\p{L})', 'relevés', 'formulaires', 'procès-verbaux',
       'correspondance', 'états financiers', 'rapporter les résultats', 'soumissions'],
     examples: 'rédiger, rapports, relevés, formulaires, correspondance',
-    solution: 'des documents et des rapports produits automatiquement à partir de modèles et des données ' +
-      'déjà saisies',
   },
   {
     type: 'classement', label: 'Classement et dossiers',
     keywords: ['classement', 'classer', 'dossiers', 'archiv', 'fichiers', 'registres'],
     examples: 'classement, dossiers, archives, registres',
-    solution: 'une gestion électronique des documents : classement, indexation et recherche automatiques',
   },
   {
     type: 'commandes', label: 'Commandes et stocks',
     keywords: ['commander (des|les|du)', 'bons de commande', 'inventaire', 'stocks?(?!\\p{L})', 'fournitures'],
     examples: 'commander, inventaire, stocks, fournitures',
-    solution: 'un réapprovisionnement automatique : suivi des stocks et commandes déclenchées par des seuils',
   },
   {
     type: 'donnees', label: 'Données et calculs',
@@ -87,14 +72,12 @@ export const TASK_RULES: TaskRule[] = [
     keywords: ['compiler', '(?<!modèles de )données', 'statistiques', 'tableurs', 'calcul', 'estimations? des coûts',
       'évaluations de coûts'],
     examples: 'compiler, données, statistiques, calculs',
-    solution: 'des flux de données automatisés : collecte, calculs et mise à jour des tableaux sans copier-coller',
   },
   {
     type: 'programmation', label: 'Programmation et tests',
     // « à l'aide d'un logiciel » : un outil utilisé, pas un logiciel à programmer
     keywords: ['(le|les) codes?(?!\\p{L})', 'programmer', "(?<!aide d['’]un )logiciels?(?!\\p{L})"],
     examples: 'code, programmer, logiciels',
-    solution: "des tests automatisés et des outils d'aide à la programmation",
   },
 ]
 
@@ -119,10 +102,6 @@ export const MAX_TASKS = 5
 export const MAX_PER_TYPE = 2
 // Une espace insécable avant « : » et « % » : la ligne ne commence jamais par la ponctuation.
 const NBSP = '\u00a0'
-export const NO_SOLUTION = `Pas de piste${NBSP}: la règle ne repère aucune tâche répétitive pour ce métier.`
-export const SOLUTION_CAVEAT = `Une piste, pas une recommandation${NBSP}: volumes, coûts et outils déjà en place ` +
-  "restent à vérifier avec l'employeur."
-
 /** Le type d'une tâche OaSIS, ou null pour une tâche de jugement (ou un intertitre). */
 export function classifyDuty(duty: string): TaskType | null {
   const text = duty.trim()
@@ -150,21 +129,6 @@ export function pickTasks(duties: string[], max = MAX_TASKS): PickedTask[] {
     if (picked.length >= max) break
   }
   return picked
-}
-
-export interface Solution { type: TaskType; label: string; text: string }
-
-/** La piste d'une règle, prête à afficher : une espace insécable avant « : ». */
-export const ruleSolution = (rule: Pick<TaskRule, 'solution'>) => rule.solution.replace(/ :/g, `${NBSP}:`)
-
-/** La piste du type le plus fréquent parmi les tâches retenues ; à égalité, le 1er dans la liste. */
-export function suggestSolution(tasks: Pick<PickedTask, 'type'>[]): Solution | null {
-  if (tasks.length === 0) return null
-  const counts = new Map<TaskType, number>()
-  for (const t of tasks) counts.set(t.type, (counts.get(t.type) ?? 0) + 1)
-  const best = Math.max(...counts.values())
-  const rule = TASK_RULES.find(r => r.type === tasks.find(t => counts.get(t.type) === best)!.type)!
-  return { type: rule.type, label: rule.label, text: `Piste à explorer${NBSP}: ${ruleSolution(rule)}.` }
 }
 
 export interface SignalInput {
@@ -256,7 +220,6 @@ export interface Opportunity {
   tasks: PickedTask[]
   /** Une phrase quand il y a moins de 3 tâches répétitives, sinon null. */
   tasksNote: string | null
-  solution: Solution | null
 }
 
 /** La fiche opportunité d'un métier : les 4 réponses, prêtes à afficher. */
@@ -270,5 +233,5 @@ export function buildOpportunity(input: OpportunityInput, maxTasks = MAX_TASKS):
         ? `Seulement ${tasks.length === 1 ? '1 tâche répétitive repérée' : `${tasks.length} tâches répétitives repérées`}${NBSP}: ` +
           'OaSIS décrit surtout des tâches de jugement pour ce métier.'
         : null
-  return { why: explainSignal(input), ...describeWhere(input), tasks, tasksNote, solution: suggestSolution(tasks) }
+  return { why: explainSignal(input), ...describeWhere(input), tasks, tasksNote }
 }
