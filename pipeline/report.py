@@ -116,6 +116,8 @@ def showcase_block(con):
         "occupations": [{
             "noc21_code": o["noc21_code"], "name": o["name"],
             "n_postings_12m": o["n_postings_12m"], "change_pct": pct(o["change_pct"]),
+            # la page Tâches pondère l'évolution de ses métiers par ces offres
+            "n_postings_prev_3m": o["n_postings_prev_3m"],
             # V2 : de quoi rédiger la fiche opportunité (pourquoi ce signal, où)
             "family_code": o["family_code"],
             "overall_score": pct(o["overall_score"]),
