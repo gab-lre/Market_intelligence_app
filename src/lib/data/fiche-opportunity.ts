@@ -1,7 +1,7 @@
 // La carte Opportunité de la fiche métier (refonte « Tâches ») : 4 questions. Quelles tâches ?
 // Le signal est-il fort ? Où ? Pour quelle application ? Les 3 premières réponses viennent de
-// opportunity.ts ; la 4e, des propositions rédigées par IA (task-proposals.json), les mêmes que
-// sur la page Tâches. Fonctions pures, testées dans fiche-opportunity.test.mjs.
+// opportunity.ts ; la 4e, des propositions rédigées par IA (task-proposals.json, le fichier que lit
+// aussi la page Tâches), pour tous les types de tâches du métier. Fonctions pures, testées dans fiche-opportunity.test.mjs.
 
 import { EXCLUDED_OPPORTUNITIES } from './notes.ts'
 import { TASK_RULES, buildOpportunity, classifyDuty, type PickedTask, type TaskType } from './opportunity.ts'

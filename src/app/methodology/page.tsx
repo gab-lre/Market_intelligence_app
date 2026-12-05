@@ -168,15 +168,16 @@ export default async function MethodologyPage() {
 
       <Section title="6. Des tâches aux propositions">
         <p className={TEXT}>
-          <b>Le type d&apos;une tâche</b>{' '}: chaque tâche de la description officielle du métier (OaSIS, «&nbsp;Fonctions
+          <b>Le type d&apos;une tâche</b>&nbsp;: chaque tâche de la description officielle du métier (OaSIS, «&nbsp;Fonctions
           principales&nbsp;») reçoit un des 10 types selon les mots qu&apos;elle contient, par une règle écrite à la main
           (sans IA)&nbsp;; la première règle qui correspond l&apos;emporte. Une tâche qui commence par un verbe de jugement
           (superviser, conseiller, analyser, négocier…) n&apos;a pas de type&nbsp;: elle n&apos;est pas retenue. La fiche
-          d&apos;un métier en montre jusqu&apos;à{' '}{MAX_TASKS}, au plus{' '}{MAX_PER_TYPE}{' '}du même type.
+          d&apos;un métier en montre une de chacun de ses types, puis d&apos;autres jusqu&apos;à{' '}{MAX_TASKS}{' '}en tout, au
+          plus{' '}{MAX_PER_TYPE}{' '}du même type.
         </p>
         <TaskRulesTable />
         <p className={`${TEXT} pt-2`}>
-          <b>La demande d&apos;une tâche</b>{' '}: les offres des 12 derniers mois des métiers classés qui la font. Les offres ne
+          <b>La demande d&apos;une tâche</b>&nbsp;: les offres des 12 derniers mois des métiers classés qui la font. Les offres ne
           décrivent pas les tâches&nbsp;: un métier compte dans chacune de ses tâches. <b>Le signal</b>{' '}est fort quand la
           tâche pèse{' '}{SIGNAL_TEXT.fort}, moyen{' '}{SIGNAL_TEXT.moyen}, faible en dessous ({SIGNAL_TEXT.faible}).
           {' '}<b>La tendance</b>{' '}est l&apos;évolution sur un an de la part des offres de ces métiers&nbsp;: la moyenne de
@@ -184,7 +185,7 @@ export default async function MethodologyPage() {
           leur somme. Entre −{STABLE_PCT}&nbsp;% et +{STABLE_PCT}&nbsp;%, elle est stable.
         </p>
         <p className={TEXT}>
-          <b>Les propositions</b>{' '}: dans chaque tâche, les{' '}{TOP_PER_TASK}{' '}métiers qui pèsent le plus, et ceux dont
+          <b>Les propositions</b>&nbsp;: dans chaque tâche, les{' '}{TOP_PER_TASK}{' '}métiers qui pèsent le plus, et ceux dont
           la part des offres monte d&apos;au moins{' '}{RISING_PCT}&nbsp;% sur un an, reçoivent une proposition rédigée par
           IA (Claude, dans Claude Code) avec une consigne versionnée&nbsp;: l&apos;approche (un outil existant,
           l&apos;automatisation d&apos;un processus ou un assistant IA), l&apos;application visée (une catégorie d&apos;outil,

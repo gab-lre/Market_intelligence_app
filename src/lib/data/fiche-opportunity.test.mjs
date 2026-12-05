@@ -1,5 +1,5 @@
 // Tests de la carte Opportunité de la fiche métier (refonte « Tâches ») : les tâches regroupées
-// par type, les propositions IA du métier (les mêmes que sur la page Tâches) et la phrase quand
+// par type, les propositions IA du métier (le fichier que lit aussi la page Tâches) et la phrase quand
 // il n'en a pas. Sur les vraies tâches OaSIS et les vraies propositions.
 
 import assert from 'node:assert/strict'
@@ -32,6 +32,15 @@ test("occupationProposals : les propositions du métier, dans l'ordre où ses ty
   assert.ok(found.every(p => p.label.length > 0))
   assert.deepEqual(occupationProposals('21232', duties['21232'], proposals).map(p => p.type).sort(),
     ['documents', 'programmation'])
+})
+
+test('La 1re question nomme chaque type de tâche qui a une proposition dans la 4e (tous les métiers)', () => {
+  for (const code of Object.keys(duties)) {
+    const named = groupTasks(pickTasks(duties[code])).map(g => g.type)
+    for (const p of occupationProposals(code, duties[code], proposals)) {
+      assert.ok(named.includes(p.type), `${code} : « ${p.label} » a une proposition mais n'est pas nommé`)
+    }
+  }
 })
 
 test("occupationProposals : rien pour une tâche que le métier ne fait plus, ni sans tâches", () => {

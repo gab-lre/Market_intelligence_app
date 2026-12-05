@@ -65,7 +65,7 @@ export async function getOccupation(code: string): Promise<OccupationDetail | nu
     note: OCCUPATION_NOTES[code] ?? null,
   }
   // La carte Opportunité : les tâches viennent d'OaSIS (oasis-duties.json, pipeline/duties.py), les
-  // propositions de task-proposals.json (rédigées par IA, les mêmes que sur la page Tâches)
+  // propositions de task-proposals.json (rédigées par IA, le fichier que lit aussi la page Tâches)
   const family_label = families[0]?.mi_task_families?.family_label ?? null
   const duties = (oasisDuties.duties as Record<string, string[]>)[code] ?? null
   return { ...occupation, family_label, opportunity: occupationOpportunity(
