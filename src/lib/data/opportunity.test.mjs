@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
   MAX_PER_TYPE, NO_SOLUTION, TASK_RULES, buildOpportunity, classifyDuty, describeWhere,
-  explainSignal, occupationOpportunity, pickTasks, ruleSolution, suggestSolution,
+  explainSignal, pickTasks, ruleSolution, suggestSolution,
 } from './opportunity.ts'
 import { EXCLUDED_OPPORTUNITIES, OCCUPATION_NOTES } from './notes.ts'
 
@@ -185,21 +185,4 @@ test('TASK_RULES : chaque type est unique et a un libellé, des exemples et une 
 test('EXCLUDED_OPPORTUNITIES : chaque métier écarté a sa note de lecture', () => {
   assert.ok('11201' in EXCLUDED_OPPORTUNITIES)
   for (const code of Object.keys(EXCLUDED_OPPORTUNITIES)) assert.ok(OCCUPATION_NOTES[code], code)
-})
-
-test('occupationOpportunity : une fiche opportunité seulement pour un métier classé de la vitrine', () => {
-  const o = {
-    is_showcase: true, dynamic_change_pct: -10, n_direct_postings: 40,
-    sectors: [{ label: 'Finance and insurance', n_postings: 20, share: 0.5 }],
-    scores: { overall_score: 47.4, demand_score: 50, dynamic_score: 30, tension_score: 40,
-      automation_score: 99, wage_change: 2, n_postings_12m: 290 },
-  }
-  const opp = occupationOpportunity(o, 'Soutien administratif et logistique', duties['14111'])
-  assert.equal(opp.family, 'Soutien administratif et logistique')
-  assert.equal(opp.tasks.length, 4)
-  assert.match(plain(opp.sectors), /^Finance and insurance \(50 %\)/)
-  assert.match(opp.why, /recule sur un an plus que pour la plupart des métiers/)
-  const unranked = { ...o, scores: { ...o.scores, overall_score: null } }
-  assert.equal(occupationOpportunity(unranked, null, duties['14111']), null)
-  assert.equal(occupationOpportunity({ ...o, is_showcase: false }, null, duties['14111']), null)
 })

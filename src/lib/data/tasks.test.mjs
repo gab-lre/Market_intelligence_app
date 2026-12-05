@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
   SIGNAL_MEDIUM, SIGNAL_STRONG, buildTaskRanking, describeTrends, editionTaskOccupations, proposalKey,
-  selectForProposal, taskSignal, taskTrend, toTaskOccupation, trendDirection,
+  selectForProposal, taskSignal, taskTrend, toTaskOccupation, topTasks, trendDirection,
 } from './tasks.ts'
 
 const read = name => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf-8'))
@@ -146,4 +146,12 @@ test('describeTrends : une phrase sur les tendances, sans dire plus que les chif
   const mixed = [{ label: 'A', trendPct: 8 }, { label: 'B', trendPct: -2 }, { label: 'C', trendPct: -30 },
     { label: 'D', trendPct: null }]
   assert.equal(plain(describeTrends(mixed)), 'Sur un an : 1 tâche en hausse, 1 stable et 1 en recul.')
+})
+
+test('topTasks : les 5 premières tâches, sans le détail par métier (le tableau de bord)', () => {
+  const top = topTasks(ranking.tasks)
+  assert.deepEqual(top.map(t => t.type), ['documents', 'planification', 'demandes', 'saisie', 'facturation'])
+  assert.deepEqual(top[0], { type: 'documents', label: task('documents').label, rank: 1, demand: 29186,
+    nOccupations: 26, signal: 'fort' })
+  assert.equal(topTasks(ranking.tasks, 3).length, 3)
 })

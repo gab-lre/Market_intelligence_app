@@ -21,10 +21,10 @@ export const OCCUPATION_NOTES: Record<string, string> = {
     'balancing (TAB) technician for heating, ventilating and air conditioning (HVAC) », publiées ' +
     'chaque mois par des sites partenaires : un métier technique du bâtiment, très probablement ' +
     'mal classé à la source. Elles gonflent sa Demande, donc son score général. Il est écarté du ' +
-    'top 10 des opportunités et des cas du rapport.',
+    'classement des tâches et des cas du rapport.',
 }
 
-// Les métiers écartés du top 10 des opportunités et des cas du rapport (V2, décision de Gabriel
+// Les métiers écartés du classement des tâches et des cas du rapport (V2, décision de Gabriel
 // du 4 décembre 2026) : une règle d'affichage, leurs scores ne changent pas. Chacun a sa note.
 export const EXCLUDED_OPPORTUNITIES: Record<string, string> = {
   '11201': 'code à vérifier : 59 % de ses offres visent des techniciens en ventilation (HVAC)',
