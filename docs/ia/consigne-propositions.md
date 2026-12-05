@@ -10,9 +10,9 @@ Les propositions sont rédigées dans une session Claude Code, sans API. Personn
 
 ## Comment la lancer
 
-1. `npm run propositions -- a-faire` liste les couples tâche × métier retenus qui n'ont pas de proposition, ou dont les tâches OaSIS ont changé. Pour chacun, il imprime un bloc d'entrée.
+1. Après chaque publication (`python pipeline/publish.py --dry-run`, puis `python pipeline/publish.py`), `npm run propositions -- a-faire` classe les tâches d'après la publication (`data/publish`, comme la page Tâches d'après Supabase) et liste les couples tâche × métier retenus qui n'ont pas de proposition, ou dont les tâches OaSIS ont changé. Pour chacun, il imprime un bloc d'entrée.
 2. On donne à Claude cette consigne et les blocs. Il rend un fichier JSON : `{ "type:code": { approach, application, proposal, automatable, human } }`.
-3. `npm run propositions -- ajouter <fichier.json>` ajoute ces propositions, avec l'empreinte des tâches, la version de la consigne et la date, puis les contrôle.
+3. `npm run propositions -- ajouter <fichier.json>` contrôle ces propositions et, si tout passe, les ajoute avec l'empreinte des tâches, la version de la consigne et la date ; sinon, le fichier ne change pas.
 4. `npm run propositions -- verifier` doit finir sans erreur, et `npm test` doit passer.
 
 ## La consigne (à donner telle quelle)

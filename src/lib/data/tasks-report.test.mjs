@@ -37,14 +37,18 @@ test("L'essentiel : 4 lignes ; les métiers classés sont définis dès la 1re",
     'les 12 derniers mois.')
 })
 
-test("L'essentiel : les 3 tâches les plus demandées pèsent chacune plus d'1 offre sur 3", () => {
+test("L'essentiel : il nomme toutes les tâches dont les métiers publient plus d'1 offre sur 3, et seulement elles", () => {
   const line = plain(report.essentials[1])
-  assert.match(line, /^Les 3 tâches les plus demandées sont « Documents et rapports », « Rendez-vous et horaires » et « Demandes et courrier »/)
+  // Demandes et courrier (3e) et Saisie (4e) ont presque la même demande : les 2 sont nommées
+  assert.match(line, new RegExp('^Les 4 tâches les plus demandées sont « Documents et rapports », « Rendez-vous ' +
+    "et horaires », « Demandes et courrier » et « Saisie et enregistrement » : pour chacune, les métiers qui la " +
+    "font publient plus d'1 offre sur 3 de celles des métiers classés\\. "))
+  assert.ok(!line.includes('Facturation'))  // la 5e reste sous 1 offre sur 3
   assert.match(line, /7 des 10 tâches ont un signal fort : au moins 1 offre sur 4 des métiers classés\.$/)
   const bigger = copy()  // un métier classé sans tâche répétitive, qui double le total
   bigger.showcase.occupations.push({ ...bigger.showcase.occupations.find(o => o.noc21_code === '21232'),
     noc21_code: '99999', n_postings_12m: 60000 })
-  assert.ok(checkTaskClaims(bigger, duties, proposals).includes('top3_over_third'))
+  assert.ok(checkTaskClaims(bigger, duties, proposals).includes('several_over_third'))
 })
 
 test("L'essentiel : toutes les tâches reculent, et le texte nomme celle qui recule le moins", () => {
@@ -98,7 +102,8 @@ test('Les 5 tâches les plus demandées : 2 métiers chacune, de préférence pa
 
 test("Les 5 tâches : l'introduction dit la règle et compte les approches des propositions", () => {
   const intro = plain(report.topTasksIntro)
-  assert.match(intro, /les 2 métiers les plus demandés qui ne sont pas déjà cités plus haut/)
+  // La règle dite est celle du code : seuls les métiers retenus pour une proposition sont candidats
+  assert.match(intro, /Ce sont, parmi les métiers retenus pour une proposition \(les 5 qui pèsent le plus dans la tâche et ceux dont la part des offres monte d'au moins 5 % sur un an\), les 2 plus demandés qui ne sont pas déjà cités plus haut \(à défaut, les plus demandés de ceux déjà cités\)/)
   const counts = intro.match(/(\d+) s'appuient sur un outil existant, (\d+) sur un assistant IA et (\d+) sur l'automatisation d'un processus/)
   assert.ok(counts, intro)
   assert.equal(counts.slice(1).reduce((sum, n) => sum + Number(n), 0), 55)

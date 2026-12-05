@@ -77,7 +77,7 @@ export default function OpportunityCard({ opportunity: o }: { opportunity: Oppor
             {o.proposals.length > 0 ? (
               <>
                 <p className={NOTE}>
-                  Propositions rédigées par IA (Claude) à partir des tâches OaSIS, les mêmes que sur la page Tâches&nbsp;:
+                  Propositions rédigées par IA (Claude) à partir des tâches OaSIS de ce métier&nbsp;:
                   des pistes à valider avec l&apos;employeur (volumes, coûts, outils en place), pas des recommandations.
                 </p>
                 <div className="grid grid-cols-3 gap-2 mt-1">

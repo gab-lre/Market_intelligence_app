@@ -12,6 +12,8 @@ import TaskRow, { ROW_GRID } from '@/components/tasks/TaskRow'
 
 const CARD = 'bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]'
 const HEAD = 'text-[10px] font-black uppercase tracking-wide text-[#A0A4A8]'
+// Une espace insécable avant « : » : la ligne ne commence jamais par la ponctuation.
+const NBSP = '\u00a0'
 
 function Fact({ value, label }: { value: string; label: string }) {
   return (
@@ -29,7 +31,7 @@ export default async function TasksPage() {
       <OpenFromHash />
       <PageHeader
         title="Tâches automatisables encore demandées"
-        subtitle={`Les tâches répétitives de la description officielle (OaSIS) des ${ranking.nRanked} métiers classés, du plus au moins demandé. Une tâche est demandée par les offres des métiers qui la font.`}
+        subtitle={`Les tâches répétitives de la description officielle (OaSIS) des ${ranking.nRanked} métiers classés (les métiers suivis qui ont un score général, hors code à vérifier), du plus au moins demandé. Une tâche est demandée par les offres des métiers qui la font.`}
       />
 
       <section className={`${CARD} flex gap-2`}>
@@ -43,7 +45,7 @@ export default async function TasksPage() {
       <section className={CARD}>
         <CardTitle
           title="Le classement"
-          subtitle={`Signal fort : la tâche pèse ${SIGNAL_TEXT.fort} ; moyen : ${SIGNAL_TEXT.moyen} ; faible : ${SIGNAL_TEXT.faible}. Tendance : l'évolution sur un an de la part des offres de ces métiers. Un clic déplie la tâche.`}
+          subtitle={`Signal fort${NBSP}: la tâche pèse ${SIGNAL_TEXT.fort} ; moyen${NBSP}: ${SIGNAL_TEXT.moyen} ; faible${NBSP}: ${SIGNAL_TEXT.faible}. Tendance${NBSP}: l'évolution sur un an de la part des offres de ces métiers. Un clic déplie la tâche.`}
         />
         <div className={`${ROW_GRID} px-4 pb-2`}>
           <span className={`${HEAD} text-right`}>#</span>

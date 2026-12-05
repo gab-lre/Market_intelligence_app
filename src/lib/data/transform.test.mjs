@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  buildRestUrl, isValidNocCode, latestLoadPerMonth, toBreakdown, toGroupComparison,
+  buildRestUrl, chunk, isValidNocCode, latestLoadPerMonth, toBreakdown, toGroupComparison,
   filterOccupations, occupationsUrl, sortOccupations, summarizeRobustness, toIndexSeries, toOccupationSummary, toTaskFamilies, topMovers,
 } from './transform.ts'
 
@@ -224,4 +224,13 @@ test('occupationsUrl : garde la recherche avec le tri, et l\'encode', () => {
     '/occupations?tri=offres&ordre=desc&q=admin+%26+co')
   assert.equal(occupationsUrl({ q: '  ' }), '/occupations')
   assert.equal(occupationsUrl({}), '/occupations')
+})
+
+test('chunk : des paquets de taille fixe, le dernier plus court, sans rien perdre', () => {
+  const codes = Array.from({ length: 50 }, (_, i) => String(i))
+  const parts = chunk(codes, 20)
+  assert.deepEqual(parts.map(p => p.length), [20, 20, 10])
+  assert.deepEqual(parts.flat(), codes)
+  assert.deepEqual(chunk([], 20), [])
+  assert.throws(() => chunk(codes, 0), /taille/)
 })

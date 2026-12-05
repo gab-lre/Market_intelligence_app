@@ -221,3 +221,11 @@ export function occupationsUrl({ tri, ordre, q }: { tri?: string; ordre?: string
   const query = params.toString()
   return query === '' ? '/occupations' : `/occupations?${query}`
 }
+
+/** Une liste découpée en paquets de `size` (le dernier peut être plus court), dans l'ordre. */
+export function chunk<T>(items: T[], size: number): T[][] {
+  if (size < 1) throw new Error(`chunk : taille invalide (${size})`)
+  const parts: T[][] = []
+  for (let i = 0; i < items.length; i += size) parts.push(items.slice(i, i + size))
+  return parts
+}

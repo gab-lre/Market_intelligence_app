@@ -34,7 +34,7 @@ export default function ProposalBlock({ occupation: o }: { occupation: TaskOccup
       {p ? (
         <ProposalBox proposal={p} />
       ) : (
-        <p className={NOTE}>Proposition à venir&nbsp;: ce métier vient de ressortir dans cette tâche.</p>
+        <p className={NOTE}>Proposition pas encore rédigée pour ce métier.</p>
       )}
     </article>
   )

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
-  MAX_PER_TYPE, TASK_RULES, buildOpportunity, classifyDuty, describeWhere, explainSignal, pickTasks,
+  MAX_PER_TYPE, MAX_TASKS, TASK_RULES, buildOpportunity, classifyDuty, describeWhere, explainSignal, pickTasks,
 } from './opportunity.ts'
 import { EXCLUDED_OPPORTUNITIES, OCCUPATION_NOTES } from './notes.ts'
 
@@ -78,14 +78,22 @@ test('classifyDuty : la 1re règle qui correspond l\'emporte (saisie avant factu
   assert.equal(classifyDuty('préparer et émettre des factures'), 'facturation')
 })
 
-test('pickTasks : au plus 5 tâches, au plus 2 du même type, dans l\'ordre d\'OaSIS', () => {
-  const tasks = pickTasks(duties['14100'])  // General office support workers : 12 tâches répétitives
-  assert.equal(tasks.length, 5)
-  const counts = {}
-  for (const t of tasks) counts[t.type] = (counts[t.type] ?? 0) + 1
-  assert.ok(Object.values(counts).every(n => n <= MAX_PER_TYPE))
-  const positions = tasks.map(t => duties['14100'].findIndex(d => d.slice(1, 25) === t.text.slice(1, 25)))
+test("pickTasks : chaque type du métier au moins une fois, puis jusqu'à 5 tâches, au plus 2 du même type, dans l'ordre d'OaSIS", () => {
+  const typesOf = code => [...new Set(duties[code].map(classifyDuty).filter(Boolean))]
+  const countsOf = tasks => tasks.reduce((c, t) => ({ ...c, [t.type]: (c[t.type] ?? 0) + 1 }), {})
+  // General office support workers : 12 tâches répétitives de 7 types, plus que MAX_TASKS
+  const many = pickTasks(duties['14100'])
+  assert.deepEqual(many.map(t => t.type).filter((t, i, all) => all.indexOf(t) === i).sort(), typesOf('14100').sort())
+  assert.equal(many.length, 7)
+  assert.ok(Object.values(countsOf(many)).every(n => n === 1))
+  const positions = many.map(t => duties['14100'].findIndex(d => d.slice(1, 25) === t.text.slice(1, 25)))
   assert.deepEqual(positions, [...positions].sort((a, b) => a - b))
+  // Accounting and related clerks : 6 types, 7 tâches répétitives : une par type, rien à compléter
+  assert.equal(pickTasks(duties['14200']).length, 6)
+  // Data entry clerks : 3 types, 4 tâches répétitives : on complète, au plus 2 du même type
+  const few = pickTasks(duties['14111'])
+  assert.deepEqual(few.map(t => t.type), ['saisie', 'saisie', 'donnees', 'verification'])
+  assert.ok(few.length <= MAX_TASKS && Object.values(countsOf(few)).every(n => n <= MAX_PER_TYPE))
 })
 
 test('pickTasks : le texte d\'OaSIS est mis en forme (majuscule, sans point final), pas réécrit', () => {
