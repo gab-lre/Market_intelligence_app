@@ -16,6 +16,7 @@ import {
   BookOpen,
   Layers,
   FileText,
+  ListChecks,
 } from 'lucide-react';
 import { isMvpMode } from '@/lib/flags';
 import { AUTHOR } from '@/lib/author';
@@ -33,6 +34,8 @@ const NAV_ITEMS: {
     section: 'Menu',
     links: [
       { href: '/',              label: 'Dashboard',     icon: LayoutDashboard, match: (p: string) => p === '/' },
+      // Refonte « Tâches » de la V2 : les tâches automatisables encore demandées, et les propositions IA.
+      { href: '/taches',        label: 'Tâches',        icon: ListChecks,      match: (p: string) => p.startsWith('/taches'), onlyInMvp: true },
       { href: '/opportunities', label: 'Opportunités',  icon: Lightbulb,       match: (p: string) => p.startsWith('/opportunities'), hiddenInMvp: true },
       // En mode MVP, les métiers du Guichet-Emplois remplacent les opportunités (étape 9).
       { href: '/occupations',   label: 'Métiers',       icon: Briefcase,       match: (p: string) => p.startsWith('/occupations'), onlyInMvp: true },

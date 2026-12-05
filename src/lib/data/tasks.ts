@@ -5,8 +5,12 @@
 // (un score général), sans ceux de EXCLUDED_OPPORTUNITIES. Fonctions pures, testées dans
 // tasks.test.mjs ; les propositions viennent de task-proposals.json (rédigées par IA).
 
+import { signed } from './families-text.ts'
 import { EXCLUDED_OPPORTUNITIES } from './notes.ts'
 import { TASK_RULES, classifyDuty, type TaskType } from './opportunity.ts'
+import type { OccupationScores, OccupationSector, OccupationSummary } from './types-occupations.ts'
+
+const NBSP = '\u00a0'
 
 /** Signal fort : la tâche pèse au moins 1 offre sur 4 des métiers classés ; moyen : 1 sur 10. */
 export const SIGNAL_STRONG = 0.25
@@ -17,6 +21,12 @@ export const STABLE_PCT = 5
 export const TOP_PER_TASK = 5
 /** … et ceux dont la part des offres monte d'au moins 5 % sur un an. */
 export const RISING_PCT = 5
+/** Les seuils du signal, en clair (la page Tâches et la page Méthode). */
+export const SIGNAL_TEXT: Record<'fort' | 'moyen' | 'faible', string> = {
+  fort: "au moins 1 offre sur 4 des métiers classés",
+  moyen: "de 1 offre sur 10 à 1 sur 4",
+  faible: "moins d'1 offre sur 10",
+}
 
 /** Un métier de la vitrine, tel que le classement le lit (Supabase en direct, ou l'édition). */
 export interface TaskOccupationInput {
@@ -189,6 +199,37 @@ export function buildTaskRanking(
     tasks, nRanked: ranked.length, totalDemand,
     nWithTasks: withTasks.size,
     demandWithTasks: ranked.filter(o => withTasks.has(o.code)).reduce((sum, o) => sum + o.n12m, 0),
+  }
+}
+
+/** Une phrase sur les tendances des tâches, qui ne dit que ce que les chiffres montrent. */
+export function describeTrends(tasks: Pick<TaskSummary, 'label' | 'trendPct'>[]): string {
+  const known = tasks.filter((t): t is typeof t & { trendPct: number } => t.trendPct !== null)
+  if (known.length > 0 && known.every(t => trendDirection(t.trendPct) === 'recul')) {
+    const least = known.reduce((best, t) => (t.trendPct > best.trendPct ? t : best))
+    return `Toutes les tâches reculent sur un an. Celle qui recule le moins${NBSP}: ${least.label} ` +
+      `(${signed(least.trendPct)}).`
+  }
+  const count = (d: string) => known.filter(t => trendDirection(t.trendPct) === d).length
+  const parts = ([['hausse', 'en hausse', 'en hausse'], ['stable', 'stable', 'stables'], ['recul', 'en recul', 'en recul']] as const)
+    .map(([d, one, many]) => [count(d), one, many] as const).filter(([n]) => n > 0)
+    .map(([n, one, many], i) => `${n}${i === 0 ? ` tâche${n > 1 ? 's' : ''}` : ''} ${n > 1 ? many : one}`)
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} et ${parts[parts.length - 1]}` : parts[0] ?? ''
+  return `Sur un an${NBSP}: ${list}.`
+}
+
+/** Un métier lu dans Supabase (getOccupations), avec le libellé de sa famille et ses secteurs. */
+export function toTaskOccupation(
+  o: Pick<OccupationSummary, 'noc21_code' | 'noc21_name' | 'dynamic_change_pct'> &
+    { scores: Pick<OccupationScores, 'n_postings_12m' | 'n_postings_prev_3m' | 'overall_score'> },
+  family: string | null, sectors: OccupationSector[],
+): TaskOccupationInput {
+  return {
+    code: o.noc21_code, name: o.noc21_name, family,
+    n12m: o.scores.n_postings_12m ?? 0, nPrev3m: o.scores.n_postings_prev_3m, changePct: o.dynamic_change_pct,
+    ranked: o.scores.overall_score !== null,
+    nDirect: sectors.reduce((sum, s) => sum + s.n_postings, 0),
+    sectors: sectors.map(s => ({ label: s.sector, n: s.n_postings })),
   }
 }
 
