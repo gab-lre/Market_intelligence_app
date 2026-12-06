@@ -1,4 +1,4 @@
-"""Le fichier d'édition du rapport « insights » (étape 11d).
+"""Le fichier d'édition du rapport « Où sont les opportunités d'automatisation » (V2).
 
 Usage : python pipeline/report.py --edition 2026-12
 (après python pipeline/scores.py et python pipeline/families.py)
@@ -6,7 +6,8 @@ Usage : python pipeline/report.py --edition 2026-12
 Le rapport est une édition datée et figée : ce script relit les résultats déjà calculés dans
 data/market.duckdb (pipeline/sql/report_edition.sql) et les écrit dans
 src/lib/data/report-edition.json, commité. L'app rédige ensuite les phrases à partir de ce
-fichier (src/lib/data/report-text.ts) : chaque chiffre du rapport vient donc d'une requête SQL.
+fichier (src/lib/data/opportunities-report.ts) : chaque chiffre du rapport vient donc d'une
+requête SQL. Le fichier ne garde que ce que le rapport lit.
 """
 
 import argparse
@@ -22,8 +23,6 @@ TREND_START = "2025-11"
 # Les mois anormaux, exclus des comparaisons de niveau : octobre 2026, environ 2 970 offres
 # « inside sales representative » publiées par un même site partenaire (docs/projet.md).
 ANOMALY_MONTHS = ["2026-10"]
-# En dessous de 30 salaires, une médiane n'est pas fiable (même seuil que la Tension).
-MIN_WAGES = 30
 EDITION_PATH = ROOT / "src" / "lib" / "data" / "report-edition.json"
 
 MONTH_NAMES = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
@@ -88,44 +87,28 @@ def trend_block(con):
 
     compared, declining = con.execute(
         "SELECT compared_months, declining_months FROM report_trend").fetchone()
-    periods = rows(con, "SELECT period, month FROM report_period_months ORDER BY month")
-    partner = {r["period"]: r["partner_share"] for r in rows(con, "SELECT * FROM report_partner_postings")}
     return {
         "yearly": yearly,
         "automatable_change_pct": change("automatable_share"),
         "control_change_pct": change("control_share"),
-        "monthly": [{"month": r["month"], "flow": r["flow"], "n_postings": r["n_postings"],
-                     "automatable_share": share(r["automatable_share"])}
-                    for r in rows(con, "SELECT * FROM report_monthly ORDER BY month, flow")],
         "since_month": TREND_START,
         "compared_months": compared,
         "declining_months": declining,
-        "anomaly_months": list(ANOMALY_MONTHS),
-        "start_months": [p["month"] for p in periods if p["period"] == "start"],
-        "end_months": [p["month"] for p in periods if p["period"] == "end"],
         "flows": [{"flow": r["flow"], "start_share": share(r["start_share"]),
                    "end_share": share(r["end_share"])}
                   for r in rows(con, "SELECT * FROM report_flows ORDER BY flow")],
-        "partner_postings_start": share(partner.get("start")),
-        "partner_postings_end": share(partner.get("end")),
     }
 
 
 def showcase_block(con):
     occupations = rows(con, "SELECT * FROM report_showcase "
                             "ORDER BY change_pct DESC NULLS LAST, noc21_code")
-    ranked = [o for o in occupations if o["is_ranked"]]
-    wage_median = con.execute("SELECT median(wage_change) FROM report_showcase").fetchone()[0]
     direct = dict(con.execute("SELECT noc21_code, n_direct_postings FROM report_direct_counts").fetchall())
     sectors = {}
     for r in rows(con, "SELECT * FROM report_occupation_sectors ORDER BY noc21_code, rank"):
         sectors.setdefault(r["noc21_code"], []).append({"sector": r["sector"], "share": share(r["share"])})
     return {
         "n_occupations": len(occupations),
-        "n_ranked": len(ranked),
-        "n_rising": sum(1 for o in ranked if o["change_pct"] is not None and o["change_pct"] > 0),
-        "n_falling": sum(1 for o in ranked if o["change_pct"] is not None and o["change_pct"] < 0),
-        "wage_change_median_pct": pct(wage_median),
         "occupations": [{
             "noc21_code": o["noc21_code"], "name": o["name"],
             "n_postings_12m": o["n_postings_12m"], "change_pct": pct(o["change_pct"]),
@@ -143,32 +126,9 @@ def showcase_block(con):
     }
 
 
-def dose_block(con):
-    return [{"sample": r["sample"], "n_occupations": r["n_occupations"],
-             "change_per_10_points": pct(r["change_per_10_points"]), "t_stat": clean(r["t_stat"], 2)}
-            for r in rows(con, "SELECT * FROM report_dose ORDER BY sample")]
-
-
 def families_block(con):
-    """Les repères des familles : la plus grosse d'abord, « Autres métiers » en dernier."""
-    provinces, titles = {}, {}
-    for r in rows(con, "SELECT * FROM report_family_provinces ORDER BY family_code, rank"):
-        provinces.setdefault(r["family_code"], []).append(
-            {"province": r["province"], "share": share(r["share"])})
-    for r in rows(con, "SELECT * FROM report_family_titles ORDER BY family_code, rank"):
-        titles.setdefault(r["family_code"], []).append(r["job_title"])
-    families = rows(con, "SELECT * FROM report_families "
-                         "ORDER BY family_code = 'autres', n_postings_12m DESC, family_code")
-    return [{
-        "family_code": f["family_code"], "label": f["label"], "n_occupations": f["n_occupations"],
-        "n_postings_12m": f["n_postings_12m"], "showcase_share": share(f["showcase_share"]),
-        "change_pct": pct(f["change_pct"]), "n_rising": f["n_rising"], "n_falling": f["n_falling"],
-        "top_provinces": provinces.get(f["family_code"], []),
-        "top_titles": titles.get(f["family_code"], []),
-        # une médiane sur moins de MIN_WAGES salaires n'est pas fiable : pas de chiffre
-        "wage_median": clean(f["wage_median"], 2) if f["n_wages"] >= MIN_WAGES else None,
-        "n_wages": f["n_wages"],
-    } for f in families]
+    """Le libellé de chaque famille (étape 11a), pour nommer celles du rapport."""
+    return rows(con, "SELECT family_code, label FROM report_families ORDER BY family_code")
 
 
 def build_edition(con, edition_month):
@@ -179,7 +139,6 @@ def build_edition(con, edition_month):
         "trend": trend_block(con),
         "showcase": showcase_block(con),
         "families": families_block(con),
-        "dose": dose_block(con),
     }
 
 
@@ -207,13 +166,9 @@ def print_summary(e):
     print(f"Depuis {t['since_month']} : {t['declining_months']} baisses sur "
           f"{t['compared_months']} mois. Flux (début → fin) : " + " ; ".join(
               f"{f['flow']} {f['start_share']} → {f['end_share']}" for f in t["flows"]))
-    print(f"Vitrine : {s['n_ranked']} classés, {s['n_rising']} en hausse, {s['n_falling']} en baisse ; "
-          f"salaires : médiane de la variation {s['wage_change_median_pct']} %.")
-    for f in e["families"]:
-        print(f"  {f['label']} : {f['n_postings_12m']:,} offres, {f['change_pct']} %, "
-              f"salaire médian {f['wage_median']} $/h")
-    for d in e["dose"]:
-        print(f"Effet de dose ({d['sample']}) : {d['change_per_10_points']} % (t = {d['t_stat']})")
+    ranked = [o for o in s["occupations"] if o["overall_score"] is not None]
+    print(f"Vitrine : {s['n_occupations']} métiers, dont {len(ranked)} classés ; "
+          f"{len(e['families'])} familles.")
 
 
 def main(argv=None):

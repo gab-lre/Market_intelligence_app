@@ -1,9 +1,11 @@
-// Le rapport « insights » (étape 11d) : une édition figée, lue dans le fichier écrit par
-// pipeline/report.py. Aucune requête : le rapport ne change qu'avec une nouvelle édition.
+// Le rapport « Où sont les opportunités d'automatisation » (V2) : une édition figée, lue dans le
+// fichier écrit par pipeline/report.py, et les tâches OaSIS écrites par pipeline/duties.py.
+// Aucune requête : le rapport ne change qu'avec une nouvelle édition.
 import edition from './report-edition.json'
-import { buildReport, type Edition, type InsightsReport } from './report-text'
+import oasisDuties from './oasis-duties.json'
+import { buildOpportunitiesReport, type OpportunitiesReport, type ReportEdition } from './opportunities-report'
 
 /** Le rapport rédigé ; lève une erreur si une affirmation n'est plus vraie dans l'édition. */
-export function getInsightsReport(): InsightsReport {
-  return buildReport(edition as Edition)
+export function getOpportunitiesReport(): OpportunitiesReport {
+  return buildOpportunitiesReport(edition as ReportEdition, oasisDuties.duties)
 }
