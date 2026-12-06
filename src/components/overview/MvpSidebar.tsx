@@ -1,17 +1,11 @@
 import Link from 'next/link'
-import { BookOpen, Briefcase, ChevronRight, Database, Layers } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import type { Overview } from '@/lib/data'
 import { CARD_TITLE_CLASS } from '@/components/CardTitle'
-import { changeColor, formatChange, formatMonth } from '@/components/occupations/display'
+import { changeColor, formatChange, formatMonth, formatScore } from '@/components/occupations/display'
 
-// Colonne de droite du tableau de bord MVP : le constat en 2 chiffres, les liens pour
-// explorer (à la place des boutons factices de l'ancienne app) et la fraîcheur des données.
-const LINKS = [
-  { href: '/occupations', label: 'Voir les métiers', sub: 'Classés par score général', icon: Briefcase, dark: true },
-  { href: '/families', label: 'Familles de tâches', sub: 'Détail et métiers en hausse', icon: Layers, dark: false },
-  { href: '/methodology', label: 'Méthode', sub: 'Scores, groupe témoin, limites', icon: BookOpen, dark: false },
-  { href: '/sources', label: 'Sources', sub: 'Licence et chargements', icon: Database, dark: false },
-]
+// Colonne de droite du tableau de bord MVP : le constat en 2 chiffres, le top 10 des opportunités
+// (V2 : à la place des 4 liens, qui répétaient le menu) et la fraîcheur des données.
 
 function Figure({ value, label }: { value: number | null; label: string }) {
   return (
@@ -22,7 +16,46 @@ function Figure({ value, label }: { value: number | null; label: string }) {
   )
 }
 
-export default function MvpSidebar({ finding, lastMonth }: { finding: Overview['finding']; lastMonth: string | null }) {
+// Le top 10 : un clic ouvre la fiche du métier, et sa carte « Opportunité ».
+function TopOpportunities({ data }: { data: Overview['opportunities'] }) {
+  return (
+    <div className="flex flex-col min-h-0">
+      <h3 className={CARD_TITLE_CLASS}>Top 10 des opportunités</h3>
+      <p className="text-[11px] text-[#707478] font-medium mt-1 mb-2 leading-snug">
+        Les métiers au score général le plus haut. Un clic ouvre la fiche : tâches et piste.
+      </p>
+      <ol className="flex flex-col">
+        {data.top.map((o, i) => (
+          <li key={o.noc21_code}>
+            <Link href={`/occupations/${o.noc21_code}`} title={o.name}
+              className="-mx-2 px-2 py-1 rounded-lg flex items-center gap-2.5 hover:bg-[#F4F6F8] transition-colors">
+              <span className="w-4 shrink-0 text-right text-[11px] font-black text-[#A0A4A8]">{i + 1}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[12px] font-bold text-[#1A1C1E] leading-tight">{o.name}</span>
+                <span className="block truncate text-[10px] text-[#707478] leading-tight">{o.family_label ?? '—'}</span>
+              </span>
+              <span className="shrink-0 text-[12px] font-black text-[#257b57]">{formatScore(o.overall_score)}</span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+      <Link href="/occupations" className="mt-2 text-[11px] font-bold text-[#257b57] hover:underline inline-flex items-center gap-1">
+        Voir les {data.n_ranked} métiers classés <ArrowRight className="w-3 h-3" />
+      </Link>
+      {data.excluded.map(o => (
+        <p key={o.noc21_code} className="mt-1.5 text-[10px] text-[#707478] leading-snug">
+          Hors{' '}
+          <Link href={`/occupations/${o.noc21_code}`} className="font-bold hover:underline">{o.name}</Link>
+          &nbsp;: code à vérifier.
+        </p>
+      ))}
+    </div>
+  )
+}
+
+export default function MvpSidebar({ finding, lastMonth, opportunities }: {
+  finding: Overview['finding']; lastMonth: string | null; opportunities: Overview['opportunities']
+}) {
   return (
     <aside className="w-[320px] h-full bg-[#f4f6f8] flex flex-col shrink-0 z-10 relative">
       <div className="w-full h-full bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex flex-col p-6 gap-6">
@@ -41,25 +74,7 @@ export default function MvpSidebar({ finding, lastMonth }: { finding: Overview['
           </p>
         </div>
 
-        <div className="flex flex-col gap-3">
-          {LINKS.map(({ href, label, sub, icon: Icon, dark }) => (
-            <Link key={href} href={href}
-              className={`w-full rounded-[20px] p-4 flex items-center justify-between transition-all ${
-                dark ? 'bg-[#1A1C1E] text-white hover:bg-black shadow-lg shadow-black/10'
-                     : 'bg-white border-2 border-slate-100 hover:border-[#1A1C1E]'}`}>
-              <div className="flex items-center gap-3">
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${dark ? 'bg-white/10' : 'bg-slate-100'}`}>
-                  <Icon strokeWidth={2.5} className={`w-5 h-5 ${dark ? 'text-white' : 'text-[#1A1C1E]'}`} />
-                </div>
-                <div className="text-left">
-                  <p className={`font-bold text-sm ${dark ? '' : 'text-[#1A1C1E]'}`}>{label}</p>
-                  <p className={`text-[10px] font-medium ${dark ? 'text-white/50' : 'text-[#707478]'}`}>{sub}</p>
-                </div>
-              </div>
-              <ChevronRight strokeWidth={2.5} className="w-4 h-4" />
-            </Link>
-          ))}
-        </div>
+        <TopOpportunities data={opportunities} />
 
         <p className="mt-auto text-[11px] text-[#707478] font-medium">
           Données à jour : <span className="font-bold text-[#1A1C1E]">{lastMonth ? formatMonth(lastMonth) : '—'}</span>

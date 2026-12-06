@@ -163,6 +163,14 @@ export interface Mover {
   has_note: boolean
 }
 
+/** Un métier du top des opportunités (V2), sur le tableau de bord. */
+export interface TopOpportunity {
+  noc21_code: string
+  name: string
+  family_label: string | null
+  overall_score: number
+}
+
 /** Les données du tableau de bord du MVP : getOverview(). */
 export interface Overview {
   publication: Publication | null
@@ -177,6 +185,8 @@ export interface Overview {
   }
   families: OverviewFamily[]
   movers: { rising: Mover[]; falling: Mover[] }
+  /** Le top 10 des opportunités (V2), le nombre de métiers classés et les métiers écartés. */
+  opportunities: { top: TopOpportunity[]; n_ranked: number; excluded: { noc21_code: string; name: string }[] }
   /** Part des offres des 2 groupes, base 100 la première année (janvier à octobre). */
   indexSeries: { year: number; automatable: number | null; control: number | null }[]
   /** Le constat : évolution de la part des 2 groupes de la première à la dernière année, en %. */

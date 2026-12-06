@@ -2,10 +2,10 @@
 // métiers qui montent et reculent le plus, et le constat (groupe automatisable contre témoin).
 
 import { describeFamily } from './families-text'
-import { OCCUPATION_NOTES } from './notes'
+import { EXCLUDED_OPPORTUNITIES, OCCUPATION_NOTES } from './notes'
 import { getOccupations, getPublication } from './occupations'
 import { selectRows } from './supabase'
-import { toGroupComparison, toIndexSeries, toTaskFamilies, topMovers } from './transform'
+import { toGroupComparison, toIndexSeries, toTaskFamilies, topMovers, topOpportunities } from './transform'
 import type { GroupShareYearly, OccupationFamilyRow, Overview, TaskFamilyRow } from './types-occupations'
 
 export async function getOverview(): Promise<Overview> {
@@ -34,6 +34,12 @@ export async function getOverview(): Promise<Overview> {
     return { ...f, showcase_share, sentences }
   })
 
+  // Le top 10 des opportunités (V2) : chaque métier avec le libellé de sa famille
+  const labelByFamily = new Map(familyRows.map(f => [f.family_code, f.family_label]))
+  const familyByCode = Object.fromEntries(
+    members.map(m => [m.noc21_code, labelByFamily.get(m.family_code) ?? '']).filter(([, label]) => label))
+  const excludedCodes = Object.keys(EXCLUDED_OPPORTUNITIES)
+
   const withDynamic = showcase.filter(o => o.dynamic_change_pct !== null)
   const series = comparison.series
   return {
@@ -47,6 +53,12 @@ export async function getOverview(): Promise<Overview> {
     },
     families,
     movers: topMovers(showcase, Object.keys(OCCUPATION_NOTES), 5),
+    opportunities: {
+      top: topOpportunities(showcase, familyByCode, excludedCodes, 10),
+      n_ranked: showcase.filter(o => o.scores.overall_score !== null).length,
+      excluded: showcase.filter(o => excludedCodes.includes(o.noc21_code))
+        .map(o => ({ noc21_code: o.noc21_code, name: o.noc21_name })),
+    },
     indexSeries: toIndexSeries(series),
     finding: {
       automatable_change_pct: comparison.automatableChangePct,
