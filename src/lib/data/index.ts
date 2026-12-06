@@ -9,7 +9,7 @@ export {
 } from './occupations'
 export { getOverview } from './overview'
 export { getOpportunitiesReport } from './report'
-export { NO_SOLUTION, SOLUTION_CAVEAT, TASK_RULES } from './opportunity'
+export { MAX_PER_TYPE, MAX_TASKS, NO_SOLUTION, SOLUTION_CAVEAT, TASK_RULES, ruleSolution } from './opportunity'
 export type { OpportunitiesReport, ReportCase } from './opportunities-report'
 export { SORT_KEYS, filterOccupations, occupationsUrl, sortOccupations, summarizeRobustness, type SortKey, type SortOrder } from './transform'
 export type * from './types-occupations'

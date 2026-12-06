@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
   MAX_PER_TYPE, NO_SOLUTION, TASK_RULES, buildOpportunity, classifyDuty, describeWhere,
-  explainSignal, occupationOpportunity, pickTasks, suggestSolution,
+  explainSignal, occupationOpportunity, pickTasks, ruleSolution, suggestSolution,
 } from './opportunity.ts'
 import { EXCLUDED_OPPORTUNITIES, OCCUPATION_NOTES } from './notes.ts'
 
@@ -72,6 +72,14 @@ test('suggestSolution : le type le plus fréquent ; à égalité, celui qui vien
   assert.equal(tie.type, 'demandes')
   assert.equal(suggestSolution([]), null)
   for (const r of TASK_RULES) assert.doesNotMatch(suggestSolution([r]).text, / [:%]/, r.type)  // espaces insécables
+})
+
+test('ruleSolution : la piste d\'une règle telle qu\'écrite, avec une espace insécable avant « : »', () => {
+  for (const r of TASK_RULES) {
+    assert.doesNotMatch(ruleSolution(r), / :/, r.type)
+    assert.equal(plain(ruleSolution(r)), r.solution)
+  }
+  assert.equal(suggestSolution([TASK_RULES[0]]).text, `Piste à explorer\u00a0: ${ruleSolution(TASK_RULES[0])}.`)
 })
 
 test('explainSignal : une phrase, sans chiffre, qui suit le sens des mesures', () => {
