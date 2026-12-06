@@ -89,7 +89,8 @@ def test_edition_keeps_only_what_the_report_reads(edition):
     """Le rapport V2 (src/lib/data/opportunities-report.ts) ne lit que ces champs."""
     assert set(edition) == {"edition", "trend", "showcase", "families"}
     assert set(edition["trend"]) == {"yearly", "automatable_change_pct", "control_change_pct",
-                                     "since_month", "compared_months", "declining_months", "flows"}
+                                     "since_month", "compared_months", "declining_months", "flows",
+                                     "start_months", "end_months"}
     assert set(edition["showcase"]) == {"n_occupations", "occupations"}
 
 
@@ -100,8 +101,8 @@ def period_months(con, period):
 
 
 def test_anomaly_month_never_in_end_months(con, edition):
-    assert period_months(con, "start") == ["2025-01", "2025-02", "2025-03"]
-    assert period_months(con, "end") == ["2026-07", "2026-08", "2026-09"]
+    assert period_months(con, "start") == edition["trend"]["start_months"] == ["2025-01", "2025-02", "2025-03"]
+    assert period_months(con, "end") == edition["trend"]["end_months"] == ["2026-07", "2026-08", "2026-09"]
 
 
 def test_anomaly_excluded_even_when_not_last(con, monkeypatch):

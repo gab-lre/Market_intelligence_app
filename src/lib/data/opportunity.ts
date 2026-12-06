@@ -25,7 +25,8 @@ export interface TaskRule {
 export const TASK_RULES: TaskRule[] = [
   {
     type: 'saisie', label: 'Saisie et enregistrement',
-    keywords: ['saisi', 'enregistr', 'consign', 'transcri', 'codifi',
+    // « appareils d'enregistrement », « déclencheurs enregistrés » : des objets, pas une saisie
+    keywords: ['saisi', "(?<!d['’])enregistr(?!ée?s(?!\\p{L}))", 'consign', 'transcri', 'codifi',
       'entrer (des|les) (données|renseignements)', 'introduire des données'],
     examples: 'saisir, enregistrer, consigner, transcrire',
     solution: 'la saisie automatique, qui lit les documents (factures, formulaires) ou les relevés et ' +
@@ -61,8 +62,9 @@ export const TASK_RULES: TaskRule[] = [
   },
   {
     type: 'documents', label: 'Documents et rapports',
-    keywords: ['rédiger', 'rapports?(?!\\p{L})', 'relevés', 'formulaires', 'procès-verbaux', 'correspondance',
-      'états financiers', 'rapporter les résultats', 'soumissions'],
+    // « par rapport à » n'est pas un rapport
+    keywords: ['rédiger', '(?<!par )rapports?(?!\\p{L})', 'relevés', 'formulaires', 'procès-verbaux',
+      'correspondance', 'états financiers', 'rapporter les résultats', 'soumissions'],
     examples: 'rédiger, rapports, relevés, formulaires, correspondance',
     solution: 'des documents et des rapports produits automatiquement à partir de modèles et des données ' +
       'déjà saisies',
@@ -100,7 +102,8 @@ const JUDGMENT = new RegExp(
   "^((peu(t|vent)|doivent)( aussi| également)? |au besoin, |s'il y a lieu, )?(supervis|dirig|gérer|gèrent|" +
   'coordonn|conseill|négoci|recrut|embauch|élabor|évalu|analys|form(er|ent) |représent|enseign|rencontr|' +
   'aid(er|ent)|présider|célébrer|entendre|assermenter|signifier|agir |donner des conseils|fournir des ' +
-  'conseils|participer|identifier|tirer parti|établir et (entretenir|coordonner)|déterminer|planifier|' +
+  'conseils|participer|identifier|tirer parti|établir et (entretenir|coordonner)|détermin|planifi|' +
+  'examiner et analyser|étudi|noter|' +
   'effectuer des (recherches|évaluations)|mener|consulter|(peut )?être responsable)', 'iu')
 // Un intertitre d'OaSIS (« Les agents aux achats ») : pas une tâche.
 const HEADING = /^Les [^,;]{0,60}$/u

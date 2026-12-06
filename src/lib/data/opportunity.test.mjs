@@ -43,6 +43,24 @@ test('classifyDuty : un mot-clé doit commencer un mot (recommander ≠ commande
   assert.equal(classifyDuty('tester et corriger les codes d\'un nouveau logiciel'), 'programmation')
 })
 
+test('classifyDuty : les faux positifs relevés à la relecture n\'ont plus de type, les vraies tâches gardent le leur', () => {
+  const duty = (code, start) => duties[code].find(d => d.startsWith(start))
+  for (const [code, start] of [
+    ['10010', 'aviser et rapporter'],  // « par rapport à » n'est pas un rapport
+    ['11101', 'examiner et analyser'], ['21223', 'étudier et documenter'], ['21234', 'étudier et évaluer'],
+    ['41201', 'noter les examens'],  // des tâches de jugement
+  ]) assert.equal(classifyDuty(duty(code, start)), null, `${code} ${start}`)
+  assert.equal(classifyDuty('planifient les activités du service'), null)
+  // « appareils d'enregistrement », « déclencheurs enregistrés » : des objets, pas une saisie
+  assert.notEqual(classifyDuty(duty('92101', 'faire la lecture des débitmètres')), 'saisie')
+  assert.notEqual(classifyDuty(duty('21223', 'rédiger des scripts')), 'saisie')
+  // (« … et rédiger des rapports » : Documents, qui passe avant Classement)
+  assert.equal(classifyDuty(duty('14102', 'tenir et mettre à jour les systèmes de classement')), 'documents')
+  // Examiner pour vérifier reste une vérification ; enregistrer des données reste une saisie
+  assert.equal(classifyDuty(duty('14403', 'examiner les demandes')), 'verification')
+  assert.equal(classifyDuty('enregistrer les données dans le système'), 'saisie')
+})
+
 test('classifyDuty : la 1re règle qui correspond l\'emporte (saisie avant facturation)', () => {
   assert.equal(classifyDuty('recevoir et enregistrer des factures pour la saisie de données'), 'saisie')
   assert.equal(classifyDuty('préparer et émettre des factures'), 'facturation')
