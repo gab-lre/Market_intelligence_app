@@ -125,10 +125,45 @@ def test_showcase_counts_and_order(edition):
     assert s["n_occupations"] == 2  # 14111 et 21232 : centile ≥ 75, travail d'information
     # 14111 monte (ratio de 2) ; 21232 est stable (ratio de 1) : ni en hausse ni en baisse
     assert (s["n_ranked"], s["n_rising"], s["n_falling"]) == (2, 1, 0)
-    assert s["occupations"][0] == {"noc21_code": "14111", "name": "Name 14111",
-                                   "n_postings_12m": 300, "change_pct": 100.0}
+    first = s["occupations"][0]
+    assert {k: first[k] for k in ("noc21_code", "name", "n_postings_12m", "change_pct")} == {
+        "noc21_code": "14111", "name": "Name 14111", "n_postings_12m": 300, "change_pct": 100.0}
     changes = [o["change_pct"] for o in s["occupations"] if o["change_pct"] is not None]
     assert changes == sorted(changes, reverse=True)
+
+
+def test_showcase_occupation_has_its_scores_and_family(con, edition):
+    # V2 : la fiche opportunité du rapport a besoin du score général, des 4 sous-scores et de la famille
+    scores = con.execute("""SELECT overall_score, demand_score, dynamic_score, tension_score,
+        automation_score, wage_change FROM occupation_scores
+        WHERE version = 'unique' AND noc21_code = '14111'""").fetchone()
+    o = next(o for o in edition["showcase"]["occupations"] if o["noc21_code"] == "14111")
+    assert o["family_code"] == "autres"  # seul de sa catégorie dans la mini-base
+    assert [o[k] for k in ("overall_score", "demand_score", "dynamic_score", "tension_score",
+                           "automation_score", "wage_change_pct")] == [round(v, 1) for v in scores]
+
+
+@pytest.fixture
+def con_sectors(con):
+    """Les 300 offres de 14111 sur 12 mois : 100 directes en finance (nov. à mars), 80 directes
+    en santé (avril à juillet), 120 des sites partenaires (août à octobre), sans secteur.
+    21232 : 240 offres directes, toutes sans secteur."""
+    con.execute("""UPDATE postings SET
+        naics = CASE WHEN month BETWEEN '2025-11' AND '2026-03' THEN 'Finance and insurance'
+                     WHEN month BETWEEN '2026-04' AND '2026-07' THEN 'Health care' END,
+        is_external = month >= '2026-08'
+        WHERE noc21_code = '14111'""")
+    return con
+
+
+def test_sectors_are_shares_of_direct_postings(con_sectors):
+    occupations = report.build_edition(con_sectors, "2026-12")["showcase"]["occupations"]
+    o = next(o for o in occupations if o["noc21_code"] == "14111")
+    assert o["n_direct_postings"] == 180
+    assert o["top_sectors"] == [{"sector": "Finance and insurance", "share": round(100 / 180, 4)},
+                                {"sector": "Health care", "share": round(80 / 180, 4)}]
+    other = next(o for o in occupations if o["noc21_code"] == "21232")
+    assert (other["n_direct_postings"], other["top_sectors"]) == (240, [])
 
 
 def test_dose_has_both_samples_in_unique_version(edition):

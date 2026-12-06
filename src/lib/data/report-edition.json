@@ -277,304 +277,1392 @@
     "n_rising": 8,
     "occupations": [
       {
+        "automation_score": 92.9,
         "change_pct": 33.3,
+        "demand_score": 34.2,
+        "dynamic_score": 88.3,
+        "family_code": "11",
+        "n_direct_postings": 36,
         "n_postings_12m": 476,
         "name": "Other financial officers",
-        "noc21_code": "11109"
+        "noc21_code": "11109",
+        "overall_score": 53.9,
+        "tension_score": 0.0,
+        "top_sectors": [
+          {
+            "sector": "Finance and insurance",
+            "share": 0.4444
+          },
+          {
+            "sector": "Accommodation and food services",
+            "share": 0.1389
+          },
+          {
+            "sector": "Information and cultural industries",
+            "share": 0.1111
+          }
+        ],
+        "wage_change_pct": -18.4
       },
       {
+        "automation_score": 75.9,
         "change_pct": 18.5,
+        "demand_score": 45.4,
+        "dynamic_score": 82.1,
+        "family_code": "autres",
+        "n_direct_postings": 567,
         "n_postings_12m": 600,
         "name": "Supervisors, motor transport and other ground transit operators",
-        "noc21_code": "72024"
+        "noc21_code": "72024",
+        "overall_score": 61.5,
+        "tension_score": 42.4,
+        "top_sectors": [
+          {
+            "sector": "Transportation and warehousing",
+            "share": 0.8607
+          },
+          {
+            "sector": "Wholesale trade",
+            "share": 0.0353
+          },
+          {
+            "sector": "Retail trade",
+            "share": 0.0176
+          }
+        ],
+        "wage_change_pct": 2.9
       },
       {
+        "automation_score": 87.8,
         "change_pct": 18.2,
+        "demand_score": 82.0,
+        "dynamic_score": 81.4,
+        "family_code": "21",
+        "n_direct_postings": 232,
         "n_postings_12m": 2000,
         "name": "Software developers and programmers",
-        "noc21_code": "21232"
+        "noc21_code": "21232",
+        "overall_score": 77.7,
+        "tension_score": 59.7,
+        "top_sectors": [
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.5474
+          },
+          {
+            "sector": "Information and cultural industries",
+            "share": 0.1509
+          },
+          {
+            "sector": "Manufacturing",
+            "share": 0.056
+          }
+        ],
+        "wage_change_pct": 4.4
       },
       {
+        "automation_score": 80.0,
         "change_pct": 9.2,
+        "demand_score": 8.5,
+        "dynamic_score": 73.2,
+        "family_code": "autres",
+        "n_direct_postings": 28,
         "n_postings_12m": 250,
         "name": "Water and waste treatment plant operators",
-        "noc21_code": "92101"
+        "noc21_code": "92101",
+        "overall_score": 56.2,
+        "tension_score": 63.1,
+        "top_sectors": [
+          {
+            "sector": "Public administration",
+            "share": 0.3929
+          },
+          {
+            "sector": "Waste management and remediation services",
+            "share": 0.3214
+          },
+          {
+            "sector": "Construction",
+            "share": 0.0714
+          }
+        ],
+        "wage_change_pct": 4.8
       },
       {
+        "automation_score": 93.2,
         "change_pct": 8.1,
+        "demand_score": 2.7,
+        "dynamic_score": 71.1,
+        "family_code": "41",
+        "n_direct_postings": 27,
         "n_postings_12m": 211,
         "name": "Post-secondary teaching and research assistants",
-        "noc21_code": "41201"
+        "noc21_code": "41201",
+        "overall_score": 52.4,
+        "tension_score": 42.7,
+        "top_sectors": [
+          {
+            "sector": "Educational services",
+            "share": 0.7778
+          },
+          {
+            "sector": "Public administration",
+            "share": 0.1481
+          },
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.037
+          }
+        ],
+        "wage_change_pct": 2.9
       },
       {
+        "automation_score": 86.4,
         "change_pct": 4.7,
+        "demand_score": 38.0,
+        "dynamic_score": 66.3,
+        "family_code": "41",
+        "n_direct_postings": 133,
         "n_postings_12m": 506,
         "name": "Career development practitioners and career counsellors (except education)",
-        "noc21_code": "41321"
+        "noc21_code": "41321",
+        "overall_score": 49.3,
+        "tension_score": 6.4,
+        "top_sectors": [
+          {
+            "sector": "Employment services",
+            "share": 0.3835
+          },
+          {
+            "sector": "Health care and social assistance",
+            "share": 0.2632
+          },
+          {
+            "sector": "Educational services",
+            "share": 0.188
+          }
+        ],
+        "wage_change_pct": -2.9
       },
       {
+        "automation_score": 99.0,
         "change_pct": 4.4,
+        "demand_score": 42.7,
+        "dynamic_score": 66.0,
+        "family_code": "13",
+        "n_direct_postings": 226,
         "n_postings_12m": 568,
         "name": "Medical administrative assistants",
-        "noc21_code": "13112"
+        "noc21_code": "13112",
+        "overall_score": 55.1,
+        "tension_score": 12.5,
+        "top_sectors": [
+          {
+            "sector": "Health care and social assistance",
+            "share": 0.9425
+          },
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.0398
+          },
+          {
+            "sector": "Employment services",
+            "share": 0.0088
+          }
+        ],
+        "wage_change_pct": -0.5
       },
       {
+        "automation_score": 77.6,
         "change_pct": 3.6,
+        "demand_score": 33.6,
+        "dynamic_score": 64.3,
+        "family_code": "22",
+        "n_direct_postings": 171,
         "n_postings_12m": 467,
         "name": "Chemical technologists and technicians",
-        "noc21_code": "22100"
+        "noc21_code": "22100",
+        "overall_score": 60.6,
+        "tension_score": 67.1,
+        "top_sectors": [
+          {
+            "sector": "Manufacturing",
+            "share": 0.5556
+          },
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.2047
+          },
+          {
+            "sector": "Agriculture, forestry, fishing and hunting",
+            "share": 0.0702
+          }
+        ],
+        "wage_change_pct": 5.0
       },
       {
+        "automation_score": 97.3,
         "change_pct": -0.7,
+        "demand_score": 43.4,
+        "dynamic_score": 60.5,
+        "family_code": "14",
+        "n_direct_postings": 235,
         "n_postings_12m": 570,
         "name": "Dispatchers",
-        "noc21_code": "14404"
+        "noc21_code": "14404",
+        "overall_score": 51.6,
+        "tension_score": 5.1,
+        "top_sectors": [
+          {
+            "sector": "Transportation and warehousing",
+            "share": 0.7404
+          },
+          {
+            "sector": "Employment services",
+            "share": 0.0638
+          },
+          {
+            "sector": "Health care and social assistance",
+            "share": 0.0298
+          }
+        ],
+        "wage_change_pct": -3.2
       },
       {
+        "automation_score": 90.2,
         "change_pct": -9.8,
+        "demand_score": 30.2,
+        "dynamic_score": 51.2,
+        "family_code": "21",
+        "n_direct_postings": 135,
         "n_postings_12m": 429,
         "name": "Database analysts and data administrators",
-        "noc21_code": "21223"
+        "noc21_code": "21223",
+        "overall_score": 44.7,
+        "tension_score": 7.1,
+        "top_sectors": [
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.3333
+          },
+          {
+            "sector": "Retail trade",
+            "share": 0.0741
+          },
+          {
+            "sector": "Wholesale trade",
+            "share": 0.0741
+          }
+        ],
+        "wage_change_pct": -2.6
       },
       {
+        "automation_score": 75.6,
         "change_pct": -12.2,
+        "demand_score": 16.6,
+        "dynamic_score": 46.0,
+        "family_code": "autres",
+        "n_direct_postings": 37,
         "n_postings_12m": 295,
         "name": "Medical laboratory technologists",
-        "noc21_code": "32120"
+        "noc21_code": "32120",
+        "overall_score": 47.0,
+        "tension_score": 49.8,
+        "top_sectors": [
+          {
+            "sector": "Health care and social assistance",
+            "share": 0.9189
+          },
+          {
+            "sector": "Educational services",
+            "share": 0.027
+          },
+          {
+            "sector": "Employment services",
+            "share": 0.027
+          }
+        ],
+        "wage_change_pct": 3.6
       },
       {
+        "automation_score": 78.3,
         "change_pct": -13.3,
+        "demand_score": 41.4,
+        "dynamic_score": 44.3,
+        "family_code": "12",
+        "n_direct_postings": 231,
         "n_postings_12m": 539,
         "name": "Supervisors, general office and administrative support workers",
-        "noc21_code": "12010"
+        "noc21_code": "12010",
+        "overall_score": 62.9,
+        "tension_score": 87.8,
+        "top_sectors": [
+          {
+            "sector": "Transportation and warehousing",
+            "share": 0.1255
+          },
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.1169
+          },
+          {
+            "sector": "Health care and social assistance",
+            "share": 0.0952
+          }
+        ],
+        "wage_change_pct": 9.6
       },
       {
+        "automation_score": 79.0,
         "change_pct": -13.9,
+        "demand_score": 89.5,
+        "dynamic_score": 43.3,
+        "family_code": "11",
+        "n_direct_postings": 284,
         "n_postings_12m": 3241,
         "name": "Professional occupations in business management consulting",
-        "noc21_code": "11201"
+        "noc21_code": "11201",
+        "overall_score": 73.8,
+        "tension_score": 83.4,
+        "top_sectors": [
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.2852
+          },
+          {
+            "sector": "Manufacturing",
+            "share": 0.1127
+          },
+          {
+            "sector": "Transportation and warehousing",
+            "share": 0.1127
+          }
+        ],
+        "wage_change_pct": 8.3
       },
       {
+        "automation_score": 98.3,
         "change_pct": -16.8,
+        "demand_score": 98.0,
+        "dynamic_score": 40.2,
+        "family_code": "14",
+        "n_direct_postings": 786,
         "n_postings_12m": 7364,
         "name": "Receptionists",
-        "noc21_code": "14101"
+        "noc21_code": "14101",
+        "overall_score": 69.0,
+        "tension_score": 39.7,
+        "top_sectors": [
+          {
+            "sector": "Health care and social assistance",
+            "share": 0.4936
+          },
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.1132
+          },
+          {
+            "sector": "Retail trade",
+            "share": 0.0687
+          }
+        ],
+        "wage_change_pct": 2.7
       },
       {
+        "automation_score": 86.8,
         "change_pct": -17.7,
+        "demand_score": 52.2,
+        "dynamic_score": 39.5,
+        "family_code": "autres",
+        "n_direct_postings": 112,
         "n_postings_12m": 735,
         "name": "Paralegals and related occupations",
-        "noc21_code": "42200"
+        "noc21_code": "42200",
+        "overall_score": 66.2,
+        "tension_score": 86.1,
+        "top_sectors": [
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.5625
+          },
+          {
+            "sector": "Employment services",
+            "share": 0.1429
+          },
+          {
+            "sector": "Health care and social assistance",
+            "share": 0.1429
+          }
+        ],
+        "wage_change_pct": 8.7
       },
       {
+        "automation_score": 84.4,
         "change_pct": -18.1,
+        "demand_score": 30.5,
+        "dynamic_score": 38.5,
+        "family_code": "41",
+        "n_direct_postings": 119,
         "n_postings_12m": 430,
         "name": "Social policy researchers, consultants and program officers",
-        "noc21_code": "41403"
+        "noc21_code": "41403",
+        "overall_score": 58.6,
+        "tension_score": 81.0,
+        "top_sectors": [
+          {
+            "sector": "Public administration",
+            "share": 0.2185
+          },
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.1765
+          },
+          {
+            "sector": "Health care and social assistance",
+            "share": 0.1513
+          }
+        ],
+        "wage_change_pct": 7.5
       },
       {
+        "automation_score": 98.6,
         "change_pct": -18.2,
+        "demand_score": 88.8,
+        "dynamic_score": 38.1,
+        "family_code": "14",
+        "n_direct_postings": 492,
         "n_postings_12m": 2854,
         "name": "Accounting and related clerks",
-        "noc21_code": "14200"
+        "noc21_code": "14200",
+        "overall_score": 63.9,
+        "tension_score": 29.8,
+        "top_sectors": [
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.1646
+          },
+          {
+            "sector": "Manufacturing",
+            "share": 0.1199
+          },
+          {
+            "sector": "Finance and insurance",
+            "share": 0.1098
+          }
+        ],
+        "wage_change_pct": 2.1
       },
       {
+        "automation_score": 82.0,
         "change_pct": -19.2,
+        "demand_score": 47.1,
+        "dynamic_score": 35.7,
+        "family_code": "13",
+        "n_direct_postings": 246,
         "n_postings_12m": 638,
         "name": "Property administrators",
-        "noc21_code": "13101"
+        "noc21_code": "13101",
+        "overall_score": 51.5,
+        "tension_score": 41.0,
+        "top_sectors": [
+          {
+            "sector": "Real estate and rental and leasing",
+            "share": 0.7398
+          },
+          {
+            "sector": "Health care and social assistance",
+            "share": 0.0528
+          },
+          {
+            "sector": "Management of Companies and Enterprises",
+            "share": 0.0528
+          }
+        ],
+        "wage_change_pct": 2.8
       },
       {
+        "automation_score": 98.0,
         "change_pct": -20.4,
+        "demand_score": 36.9,
+        "dynamic_score": 34.0,
+        "family_code": "13",
+        "n_direct_postings": 122,
         "n_postings_12m": 502,
         "name": "Payroll administrators",
-        "noc21_code": "13102"
+        "noc21_code": "13102",
+        "overall_score": 55.5,
+        "tension_score": 52.9,
+        "top_sectors": [
+          {
+            "sector": "Retail trade",
+            "share": 0.1721
+          },
+          {
+            "sector": "Construction",
+            "share": 0.1393
+          },
+          {
+            "sector": "Health care and social assistance",
+            "share": 0.0902
+          }
+        ],
+        "wage_change_pct": 3.7
       },
       {
+        "automation_score": 90.8,
         "change_pct": -22.0,
+        "demand_score": 8.8,
+        "dynamic_score": 32.3,
+        "family_code": "autres",
+        "n_direct_postings": 37,
         "n_postings_12m": 255,
         "name": "Medical laboratory assistants and related technical occupations",
-        "noc21_code": "33101"
+        "noc21_code": "33101",
+        "overall_score": 36.8,
+        "tension_score": 15.3,
+        "top_sectors": [
+          {
+            "sector": "Health care and social assistance",
+            "share": 0.8919
+          },
+          {
+            "sector": "Manufacturing",
+            "share": 0.0541
+          },
+          {
+            "sector": "Educational services",
+            "share": 0.027
+          }
+        ],
+        "wage_change_pct": -0.1
       },
       {
+        "automation_score": 99.3,
         "change_pct": -23.1,
+        "demand_score": 66.1,
+        "dynamic_score": 31.3,
+        "family_code": "13",
+        "n_direct_postings": 258,
         "n_postings_12m": 1066,
         "name": "Legal administrative assistants",
-        "noc21_code": "13111"
+        "noc21_code": "13111",
+        "overall_score": 54.1,
+        "tension_score": 19.7,
+        "top_sectors": [
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.6783
+          },
+          {
+            "sector": "Administrative and support services",
+            "share": 0.1434
+          },
+          {
+            "sector": "Employment services",
+            "share": 0.062
+          }
+        ],
+        "wage_change_pct": 0.3
       },
       {
+        "automation_score": 85.4,
         "change_pct": -23.6,
+        "demand_score": 73.6,
+        "dynamic_score": 30.2,
+        "family_code": "12",
+        "n_direct_postings": 386,
         "n_postings_12m": 1383,
         "name": "Procurement and purchasing agents and officers",
-        "noc21_code": "12102"
+        "noc21_code": "12102",
+        "overall_score": 67.4,
+        "tension_score": 80.3,
+        "top_sectors": [
+          {
+            "sector": "Manufacturing",
+            "share": 0.2202
+          },
+          {
+            "sector": "Wholesale trade",
+            "share": 0.1269
+          },
+          {
+            "sector": "Retail trade",
+            "share": 0.1192
+          }
+        ],
+        "wage_change_pct": 7.5
       },
       {
+        "automation_score": 83.4,
         "change_pct": -25.6,
+        "demand_score": 90.5,
+        "dynamic_score": 27.5,
+        "family_code": "11",
+        "n_direct_postings": 547,
         "n_postings_12m": 3408,
         "name": "Financial auditors and accountants",
-        "noc21_code": "11100"
+        "noc21_code": "11100",
+        "overall_score": 69.1,
+        "tension_score": 74.9,
+        "top_sectors": [
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.2578
+          },
+          {
+            "sector": "Finance and insurance",
+            "share": 0.1956
+          },
+          {
+            "sector": "Construction",
+            "share": 0.0786
+          }
+        ],
+        "wage_change_pct": 6.2
       },
       {
+        "automation_score": 95.3,
         "change_pct": -25.6,
+        "demand_score": 28.5,
+        "dynamic_score": 27.1,
+        "family_code": "14",
+        "n_direct_postings": 142,
         "n_postings_12m": 394,
         "name": "Purchasing and inventory control workers",
-        "noc21_code": "14403"
+        "noc21_code": "14403",
+        "overall_score": 43.4,
+        "tension_score": 22.7,
+        "top_sectors": [
+          {
+            "sector": "Retail trade",
+            "share": 0.3099
+          },
+          {
+            "sector": "Manufacturing",
+            "share": 0.2042
+          },
+          {
+            "sector": "Wholesale trade",
+            "share": 0.1479
+          }
+        ],
+        "wage_change_pct": 1.2
       },
       {
+        "automation_score": 76.9,
         "change_pct": -27.4,
+        "demand_score": 62.0,
+        "dynamic_score": 24.4,
+        "family_code": "12",
+        "n_direct_postings": 208,
         "n_postings_12m": 950,
         "name": "Executive assistants",
-        "noc21_code": "12100"
+        "noc21_code": "12100",
+        "overall_score": 63.8,
+        "tension_score": 91.9,
+        "top_sectors": [
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.1346
+          },
+          {
+            "sector": "Health care and social assistance",
+            "share": 0.0962
+          },
+          {
+            "sector": "Accommodation and food services",
+            "share": 0.0817
+          }
+        ],
+        "wage_change_pct": 10.8
       },
       {
+        "automation_score": 76.6,
         "change_pct": -27.6,
+        "demand_score": 62.7,
+        "dynamic_score": 24.1,
+        "family_code": "autres",
+        "n_direct_postings": 467,
         "n_postings_12m": 972,
         "name": "Retail and wholesale buyers",
-        "noc21_code": "62101"
+        "noc21_code": "62101",
+        "overall_score": 48.8,
+        "tension_score": 31.9,
+        "top_sectors": [
+          {
+            "sector": "Retail trade",
+            "share": 0.7602
+          },
+          {
+            "sector": "Wholesale trade",
+            "share": 0.1563
+          },
+          {
+            "sector": "Manufacturing",
+            "share": 0.0236
+          }
+        ],
+        "wage_change_pct": 2.2
       },
       {
+        "automation_score": 85.1,
         "change_pct": -28.9,
+        "demand_score": 49.8,
+        "dynamic_score": 21.3,
+        "family_code": "12",
+        "n_direct_postings": 245,
         "n_postings_12m": 689,
         "name": "Human resources and recruitment officers",
-        "noc21_code": "12101"
+        "noc21_code": "12101",
+        "overall_score": 46.4,
+        "tension_score": 29.5,
+        "top_sectors": [
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.2082
+          },
+          {
+            "sector": "Employment services",
+            "share": 0.2041
+          },
+          {
+            "sector": "Accommodation and food services",
+            "share": 0.0857
+          }
+        ],
+        "wage_change_pct": 2.0
       },
       {
+        "automation_score": 94.9,
         "change_pct": -28.9,
+        "demand_score": 97.3,
+        "dynamic_score": 21.0,
+        "family_code": "13",
+        "n_direct_postings": 1889,
         "n_postings_12m": 6607,
         "name": "Administrative assistants",
-        "noc21_code": "13110"
+        "noc21_code": "13110",
+        "overall_score": 58.4,
+        "tension_score": 20.3,
+        "top_sectors": [
+          {
+            "sector": "Construction",
+            "share": 0.1175
+          },
+          {
+            "sector": "Transportation and warehousing",
+            "share": 0.1038
+          },
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.1011
+          }
+        ],
+        "wage_change_pct": 0.5
       },
       {
+        "automation_score": 89.5,
         "change_pct": -29.1,
+        "demand_score": 64.7,
+        "dynamic_score": 20.3,
+        "family_code": "22",
+        "n_direct_postings": 442,
         "n_postings_12m": 1034,
         "name": "Drafting technologists and technicians",
-        "noc21_code": "22212"
+        "noc21_code": "22212",
+        "overall_score": 46.3,
+        "tension_score": 10.8,
+        "top_sectors": [
+          {
+            "sector": "Manufacturing",
+            "share": 0.4118
+          },
+          {
+            "sector": "Construction",
+            "share": 0.2828
+          },
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.2036
+          }
+        ],
+        "wage_change_pct": -1.3
       },
       {
+        "automation_score": 99.7,
         "change_pct": -29.8,
+        "demand_score": 31.2,
+        "dynamic_score": 18.9,
+        "family_code": "14",
+        "n_direct_postings": 1,
         "n_postings_12m": 436,
         "name": "Court clerks and related court services occupations",
-        "noc21_code": "14103"
+        "noc21_code": "14103",
+        "overall_score": 58.1,
+        "tension_score": 82.7,
+        "top_sectors": [
+          {
+            "sector": "Public administration",
+            "share": 1.0
+          }
+        ],
+        "wage_change_pct": 8.0
       },
       {
+        "automation_score": 80.7,
         "change_pct": -30.9,
+        "demand_score": 91.5,
+        "dynamic_score": 17.9,
+        "family_code": "12",
+        "n_direct_postings": 1578,
         "n_postings_12m": 3748,
         "name": "Accounting technicians and bookkeepers",
-        "noc21_code": "12200"
+        "noc21_code": "12200",
+        "overall_score": 51.5,
+        "tension_score": 15.9,
+        "top_sectors": [
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.1565
+          },
+          {
+            "sector": "Accommodation and food services",
+            "share": 0.1198
+          },
+          {
+            "sector": "Finance and insurance",
+            "share": 0.1179
+          }
+        ],
+        "wage_change_pct": 0.0
       },
       {
+        "automation_score": 95.6,
         "change_pct": -32.1,
+        "demand_score": 83.1,
+        "dynamic_score": 16.2,
+        "family_code": "14",
+        "n_direct_postings": 513,
         "n_postings_12m": 2120,
         "name": "General office support workers",
-        "noc21_code": "14100"
+        "noc21_code": "14100",
+        "overall_score": 54.8,
+        "tension_score": 24.4,
+        "top_sectors": [
+          {
+            "sector": "Public administration",
+            "share": 0.1209
+          },
+          {
+            "sector": "Construction",
+            "share": 0.1014
+          },
+          {
+            "sector": "Health care and social assistance",
+            "share": 0.0916
+          }
+        ],
+        "wage_change_pct": 1.4
       },
       {
+        "automation_score": 77.3,
         "change_pct": -32.1,
+        "demand_score": 45.1,
+        "dynamic_score": 15.8,
+        "family_code": "21",
+        "n_direct_postings": 77,
         "n_postings_12m": 595,
         "name": "Cybersecurity specialists",
-        "noc21_code": "21220"
+        "noc21_code": "21220",
+        "overall_score": 41.5,
+        "tension_score": 27.8,
+        "top_sectors": [
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.5714
+          },
+          {
+            "sector": "Educational services",
+            "share": 0.0909
+          },
+          {
+            "sector": "Utilities",
+            "share": 0.0649
+          }
+        ],
+        "wage_change_pct": 1.8
       },
       {
+        "automation_score": 83.1,
         "change_pct": -33.5,
+        "demand_score": 42.7,
+        "dynamic_score": 14.1,
+        "family_code": "41",
+        "n_direct_postings": 64,
         "n_postings_12m": 568,
         "name": "Natural and applied science policy researchers, consultants and program officers",
-        "noc21_code": "41400"
+        "noc21_code": "41400",
+        "overall_score": 49.5,
+        "tension_score": 58.3,
+        "top_sectors": [
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.4688
+          },
+          {
+            "sector": "Public administration",
+            "share": 0.1719
+          },
+          {
+            "sector": "Utilities",
+            "share": 0.0781
+          }
+        ],
+        "wage_change_pct": 4.2
       },
       {
+        "automation_score": 78.3,
         "change_pct": -33.8,
+        "demand_score": 37.3,
+        "dynamic_score": 13.7,
+        "family_code": "autres",
+        "n_direct_postings": 136,
         "n_postings_12m": 503,
         "name": "Insurance agents and brokers",
-        "noc21_code": "63100"
+        "noc21_code": "63100",
+        "overall_score": 52.2,
+        "tension_score": 79.3,
+        "top_sectors": [
+          {
+            "sector": "Finance and insurance",
+            "share": 0.9412
+          },
+          {
+            "sector": "Administrative and support services",
+            "share": 0.0221
+          },
+          {
+            "sector": "Health care and social assistance",
+            "share": 0.0221
+          }
+        ],
+        "wage_change_pct": 7.3
       },
       {
+        "automation_score": 81.4,
         "change_pct": -33.9,
+        "demand_score": 87.1,
+        "dynamic_score": 13.4,
+        "family_code": "autres",
+        "n_direct_postings": 316,
         "n_postings_12m": 2540,
         "name": "Financial managers",
-        "noc21_code": "10010"
+        "noc21_code": "10010",
+        "overall_score": 48.3,
+        "tension_score": 11.2,
+        "top_sectors": [
+          {
+            "sector": "Manufacturing",
+            "share": 0.1044
+          },
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.1044
+          },
+          {
+            "sector": "Health care and social assistance",
+            "share": 0.1013
+          }
+        ],
+        "wage_change_pct": -1.0
       },
       {
+        "automation_score": 88.8,
         "change_pct": -34.6,
+        "demand_score": 50.8,
+        "dynamic_score": 12.0,
+        "family_code": "21",
+        "n_direct_postings": 76,
         "n_postings_12m": 720,
         "name": "Data scientists",
-        "noc21_code": "21211"
+        "noc21_code": "21211",
+        "overall_score": 52.2,
+        "tension_score": 56.9,
+        "top_sectors": [
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.5
+          },
+          {
+            "sector": "Information and cultural industries",
+            "share": 0.1447
+          },
+          {
+            "sector": "Finance and insurance",
+            "share": 0.0658
+          }
+        ],
+        "wage_change_pct": 4.0
       },
       {
+        "automation_score": 94.2,
         "change_pct": -35.3,
+        "demand_score": 73.2,
+        "dynamic_score": 11.0,
+        "family_code": "11",
+        "n_direct_postings": 141,
         "n_postings_12m": 1378,
         "name": "Financial and investment analysts",
-        "noc21_code": "11101"
+        "noc21_code": "11101",
+        "overall_score": 61.7,
+        "tension_score": 68.5,
+        "top_sectors": [
+          {
+            "sector": "Finance and insurance",
+            "share": 0.2128
+          },
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.1277
+          },
+          {
+            "sector": "Manufacturing",
+            "share": 0.1064
+          }
+        ],
+        "wage_change_pct": 5.2
       },
       {
+        "automation_score": 87.1,
         "change_pct": -35.5,
+        "demand_score": 51.5,
+        "dynamic_score": 10.7,
+        "family_code": "21",
+        "n_direct_postings": 222,
         "n_postings_12m": 726,
         "name": "Web developers and programmers",
-        "noc21_code": "21234"
+        "noc21_code": "21234",
+        "overall_score": 54.8,
+        "tension_score": 69.8,
+        "top_sectors": [
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.4324
+          },
+          {
+            "sector": "Information and cultural industries",
+            "share": 0.1036
+          },
+          {
+            "sector": "Administrative and support services",
+            "share": 0.0586
+          }
+        ],
+        "wage_change_pct": 5.5
       },
       {
+        "automation_score": 96.3,
         "change_pct": -36.6,
+        "demand_score": 59.0,
+        "dynamic_score": 10.0,
+        "family_code": "22",
+        "n_direct_postings": 463,
         "n_postings_12m": 881,
         "name": "Construction estimators",
-        "noc21_code": "22303"
+        "noc21_code": "22303",
+        "overall_score": 63.7,
+        "tension_score": 89.5,
+        "top_sectors": [
+          {
+            "sector": "Construction",
+            "share": 0.7235
+          },
+          {
+            "sector": "Manufacturing",
+            "share": 0.0864
+          },
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.0713
+          }
+        ],
+        "wage_change_pct": 10.0
       },
       {
+        "automation_score": 90.5,
         "change_pct": -36.6,
+        "demand_score": 76.3,
+        "dynamic_score": 9.6,
+        "family_code": "11",
+        "n_direct_postings": 296,
         "n_postings_12m": 1624,
         "name": "Human resources professionals",
-        "noc21_code": "11200"
+        "noc21_code": "11200",
+        "overall_score": 62.9,
+        "tension_score": 75.3,
+        "top_sectors": [
+          {
+            "sector": "Manufacturing",
+            "share": 0.1182
+          },
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.1149
+          },
+          {
+            "sector": "Construction",
+            "share": 0.1115
+          }
+        ],
+        "wage_change_pct": 6.5
       },
       {
+        "automation_score": 86.1,
         "change_pct": -37.5,
+        "demand_score": 35.9,
+        "dynamic_score": 8.9,
+        "family_code": "14",
+        "n_direct_postings": 82,
         "n_postings_12m": 499,
         "name": "Production logistics workers",
-        "noc21_code": "14402"
+        "noc21_code": "14402",
+        "overall_score": 35.2,
+        "tension_score": 9.8,
+        "top_sectors": [
+          {
+            "sector": "Manufacturing",
+            "share": 0.439
+          },
+          {
+            "sector": "Wholesale trade",
+            "share": 0.1341
+          },
+          {
+            "sector": "Retail trade",
+            "share": 0.122
+          }
+        ],
+        "wage_change_pct": -1.8
       },
       {
+        "automation_score": 100.0,
         "change_pct": -37.8,
+        "demand_score": 15.6,
+        "dynamic_score": 8.6,
+        "family_code": "14",
+        "n_direct_postings": 75,
         "n_postings_12m": 290,
         "name": "Data entry clerks",
-        "noc21_code": "14111"
+        "noc21_code": "14111",
+        "overall_score": 47.4,
+        "tension_score": 65.4,
+        "top_sectors": [
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.2133
+          },
+          {
+            "sector": "Transportation and warehousing",
+            "share": 0.16
+          },
+          {
+            "sector": "Agriculture, forestry, fishing and hunting",
+            "share": 0.12
+          }
+        ],
+        "wage_change_pct": 4.9
       },
       {
+        "automation_score": 85.8,
         "change_pct": -40.5,
+        "demand_score": 14.6,
+        "dynamic_score": 6.2,
+        "family_code": "autres",
+        "n_direct_postings": 62,
         "n_postings_12m": 285,
         "name": "Power engineers and power systems operators",
-        "noc21_code": "92100"
+        "noc21_code": "92100",
+        "overall_score": 37.9,
+        "tension_score": 45.1,
+        "top_sectors": [
+          {
+            "sector": "Manufacturing",
+            "share": 0.2581
+          },
+          {
+            "sector": "Agriculture, forestry, fishing and hunting",
+            "share": 0.1774
+          },
+          {
+            "sector": "Public administration",
+            "share": 0.1129
+          }
+        ],
+        "wage_change_pct": 3.0
       },
       {
+        "automation_score": 82.4,
         "change_pct": -41.6,
+        "demand_score": 48.5,
+        "dynamic_score": 5.2,
+        "family_code": "21",
+        "n_direct_postings": 167,
         "n_postings_12m": 657,
         "name": "Business systems specialists",
-        "noc21_code": "21221"
+        "noc21_code": "21221",
+        "overall_score": 39.4,
+        "tension_score": 21.7,
+        "top_sectors": [
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.3892
+          },
+          {
+            "sector": "Manufacturing",
+            "share": 0.0898
+          },
+          {
+            "sector": "Wholesale trade",
+            "share": 0.0659
+          }
+        ],
+        "wage_change_pct": 0.9
       },
       {
+        "automation_score": 87.5,
         "change_pct": -53.4,
+        "demand_score": 42.0,
+        "dynamic_score": 2.7,
+        "family_code": "autres",
+        "n_direct_postings": 77,
         "n_postings_12m": 552,
         "name": "Pharmacy technicians",
-        "noc21_code": "32124"
+        "noc21_code": "32124",
+        "overall_score": 46.9,
+        "tension_score": 55.3,
+        "top_sectors": [
+          {
+            "sector": "Health care and social assistance",
+            "share": 0.7792
+          },
+          {
+            "sector": "Retail trade",
+            "share": 0.1818
+          },
+          {
+            "sector": "Employment services",
+            "share": 0.026
+          }
+        ],
+        "wage_change_pct": 4.0
       },
       {
+        "automation_score": 96.9,
         "change_pct": -55.7,
+        "demand_score": 1.4,
+        "dynamic_score": 2.1,
+        "family_code": "14",
+        "n_direct_postings": 34,
         "n_postings_12m": 207,
         "name": "Personnel clerks",
-        "noc21_code": "14102"
+        "noc21_code": "14102",
+        "overall_score": 41.3,
+        "tension_score": 64.7,
+        "top_sectors": [
+          {
+            "sector": "Health care and social assistance",
+            "share": 0.3235
+          },
+          {
+            "sector": "Employment services",
+            "share": 0.1471
+          },
+          {
+            "sector": "Administrative and support services",
+            "share": 0.0882
+          }
+        ],
+        "wage_change_pct": 4.8
       },
       {
+        "automation_score": 81.7,
         "change_pct": -63.1,
+        "demand_score": 79.0,
+        "dynamic_score": 0.7,
+        "family_code": "11",
+        "n_direct_postings": 64,
         "n_postings_12m": 1798,
         "name": "Financial advisors",
-        "noc21_code": "11102"
+        "noc21_code": "11102",
+        "overall_score": 60.7,
+        "tension_score": 81.4,
+        "top_sectors": [
+          {
+            "sector": "Finance and insurance",
+            "share": 0.4844
+          },
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.0781
+          },
+          {
+            "sector": "Construction",
+            "share": 0.0625
+          }
+        ],
+        "wage_change_pct": 7.6
       },
       {
+        "automation_score": 97.6,
         "change_pct": null,
+        "demand_score": 63.7,
+        "dynamic_score": null,
+        "family_code": "14",
+        "n_direct_postings": 505,
         "n_postings_12m": 1009,
         "name": "Survey interviewers and statistical clerks",
-        "noc21_code": "14110"
+        "noc21_code": "14110",
+        "overall_score": null,
+        "tension_score": 95.9,
+        "top_sectors": [
+          {
+            "sector": "Public administration",
+            "share": 0.9743
+          },
+          {
+            "sector": "Professional, scientific and technical services",
+            "share": 0.0218
+          },
+          {
+            "sector": "Administrative and support services",
+            "share": 0.002
+          }
+        ],
+        "wage_change_pct": 15.0
       },
       {
+        "automation_score": 95.9,
         "change_pct": null,
+        "demand_score": 52.5,
+        "dynamic_score": null,
+        "family_code": "autres",
+        "n_direct_postings": 38,
         "n_postings_12m": 749,
         "name": "Customer services representatives - financial institutions",
-        "noc21_code": "64400"
+        "noc21_code": "64400",
+        "overall_score": null,
+        "tension_score": 14.9,
+        "top_sectors": [
+          {
+            "sector": "Finance and insurance",
+            "share": 0.9737
+          },
+          {
+            "sector": "Administrative and support services",
+            "share": 0.0263
+          }
+        ],
+        "wage_change_pct": -0.2
       }
     ],
     "wage_change_median_pct": 3.3
