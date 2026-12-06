@@ -78,6 +78,7 @@ export interface OccupationProvince {
 
 /** Un secteur (SCIAN) d'un métier, sur 12 mois, offres directes seulement : mi_occupation_sectors. */
 export interface OccupationSector {
+  noc21_code: string
   sector: string
   n_postings: number
 }

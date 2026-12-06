@@ -132,7 +132,7 @@ export function classifyDuty(duty: string): TaskType | null {
 }
 
 /** Le texte d'OaSIS mis en forme pour l'affichage (majuscule, sans point final), jamais réécrit. */
-function formatDuty(duty: string): string {
+export function formatDuty(duty: string): string {
   const text = duty.replace(/\s+/g, ' ').trim().replace(/\.$/, '')
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
