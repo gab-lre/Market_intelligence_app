@@ -86,7 +86,7 @@ def test_yearly_uses_main_variant_and_changes(edition):
 
 
 def test_edition_keeps_only_what_the_report_reads(edition):
-    """Le rapport V2 (src/lib/data/opportunities-report.ts) ne lit que ces champs."""
+    """Le rapport (src/lib/data/tasks-report.ts et report-context.ts) ne lit que ces champs."""
     assert set(edition) == {"edition", "trend", "showcase", "families"}
     assert set(edition["trend"]) == {"yearly", "automatable_change_pct", "control_change_pct",
                                      "since_month", "compared_months", "declining_months", "flows",

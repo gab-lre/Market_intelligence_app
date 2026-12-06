@@ -165,14 +165,6 @@ export interface Mover {
   has_note: boolean
 }
 
-/** Un métier du top des opportunités (V2), sur le tableau de bord. */
-export interface TopOpportunity {
-  noc21_code: string
-  name: string
-  family_label: string | null
-  overall_score: number
-}
-
 /** Les données du tableau de bord du MVP : getOverview(). */
 export interface Overview {
   publication: Publication | null

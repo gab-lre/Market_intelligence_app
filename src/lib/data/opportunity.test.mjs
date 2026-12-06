@@ -1,12 +1,11 @@
-// Tests de la fiche opportunité (V2) : la règle tâche → type → piste, et les phrases.
+// Tests de la règle tâche → type, des tâches retenues et des phrases de la carte Opportunité.
 // Les tâches sont les vraies (oasis-duties.json, écrit par pipeline/duties.py).
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
-  MAX_PER_TYPE, NO_SOLUTION, TASK_RULES, buildOpportunity, classifyDuty, describeWhere,
-  explainSignal, pickTasks, ruleSolution, suggestSolution,
+  MAX_PER_TYPE, TASK_RULES, buildOpportunity, classifyDuty, describeWhere, explainSignal, pickTasks,
 } from './opportunity.ts'
 import { EXCLUDED_OPPORTUNITIES, OCCUPATION_NOTES } from './notes.ts'
 
@@ -95,24 +94,6 @@ test('pickTasks : le texte d\'OaSIS est mis en forme (majuscule, sans point fina
   assert.equal(tasks[3].label, TASK_RULES.find(r => r.type === 'verification').label)
 })
 
-test('suggestSolution : le type le plus fréquent ; à égalité, celui qui vient en premier', () => {
-  const solution = suggestSolution(pickTasks(duties['14111']))  // saisie ×2, données, vérification
-  assert.equal(solution.type, 'saisie')
-  assert.match(plain(solution.text), /^Piste à explorer : /)
-  const tie = suggestSolution([{ type: 'demandes' }, { type: 'saisie' }, { type: 'saisie' }, { type: 'demandes' }])
-  assert.equal(tie.type, 'demandes')
-  assert.equal(suggestSolution([]), null)
-  for (const r of TASK_RULES) assert.doesNotMatch(suggestSolution([r]).text, / [:%]/, r.type)  // espaces insécables
-})
-
-test('ruleSolution : la piste d\'une règle telle qu\'écrite, avec une espace insécable avant « : »', () => {
-  for (const r of TASK_RULES) {
-    assert.doesNotMatch(ruleSolution(r), / :/, r.type)
-    assert.equal(plain(ruleSolution(r)), r.solution)
-  }
-  assert.equal(suggestSolution([TASK_RULES[0]]).text, `Piste à explorer\u00a0: ${ruleSolution(TASK_RULES[0])}.`)
-})
-
 test('explainSignal : une phrase, sans chiffre, qui suit le sens des mesures', () => {
   const up = plain(explainSignal(SIGNAL))
   assert.match(up, /^Ce métier est plus demandé que la plupart des métiers, /)
@@ -144,20 +125,19 @@ test('describeWhere : sous 30 offres directes, le secteur est inconnu', () => {
   assert.doesNotMatch(where.sectors, /Public administration/)
 })
 
-test('buildOpportunity : moins de 3 tâches répétitives, la fiche le dit ; aucune, pas de piste', () => {
+test('buildOpportunity : moins de 3 tâches répétitives, la fiche le dit ; aucune, elle le dit aussi', () => {
   const few = buildOpportunity({ ...SIGNAL, ...WHERE, duties: duties['12100'] })  // Executive assistants
   assert.ok(few.tasks.length > 0 && few.tasks.length < 3)
   assert.match(few.tasksNote, /tâches de jugement/)
   assert.doesNotMatch(few.tasksNote, / :/)  // espace insécable avant les deux-points
   const none = buildOpportunity({ ...SIGNAL, ...WHERE, duties: duties['11102'] })
-  assert.deepEqual([none.tasks, none.solution], [[], null])
+  assert.deepEqual(none.tasks, [])
   assert.match(none.tasksNote, /aucune tâche répétitive/)
-  assert.ok(NO_SOLUTION.length > 0)
 })
 
 test('buildOpportunity : un métier absent du fichier des tâches garde son « pourquoi » et son « où »', () => {
   const o = buildOpportunity({ ...SIGNAL, ...WHERE, duties: null })
-  assert.deepEqual([o.tasks, o.solution], [[], null])
+  assert.deepEqual(o.tasks, [])
   assert.match(o.tasksNote, /pas encore/)
   assert.ok(o.why.length > 0 && o.sectors.length > 0)
 })
@@ -172,14 +152,14 @@ test('chaque métier de la vitrine a ses tâches, et aucune fiche ne donne de co
       sectors: o.top_sectors.map(s => ({ label: s.sector, share: s.share })),
     })
     // Le texte écrit par l'app ; les tâches sont le texte officiel d'OaSIS, cité tel quel
-    const text = [opp.why, opp.sectors, opp.tasksNote ?? '', opp.solution?.text ?? ''].join(' ')
+    const text = [opp.why, opp.sectors, opp.tasksNote ?? ''].join(' ')
     assert.doesNotMatch(text, forbidden, o.noc21_code)
   }
 })
 
-test('TASK_RULES : chaque type est unique et a un libellé, des exemples et une piste', () => {
+test('TASK_RULES : chaque type est unique et a un libellé, des exemples et des mots-clés', () => {
   assert.equal(new Set(TASK_RULES.map(r => r.type)).size, TASK_RULES.length)
-  for (const r of TASK_RULES) assert.ok(r.label && r.examples && r.solution && r.keywords.length, r.type)
+  for (const r of TASK_RULES) assert.ok(r.label && r.examples && r.keywords.length, r.type)
 })
 
 test('EXCLUDED_OPPORTUNITIES : chaque métier écarté a sa note de lecture', () => {

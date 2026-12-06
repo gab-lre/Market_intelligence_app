@@ -1,4 +1,4 @@
-"""Le fichier d'édition du rapport « Où sont les opportunités d'automatisation » (V2).
+"""Le fichier d'édition du rapport « Tâches automatisables encore demandées ».
 
 Usage : python pipeline/report.py --edition 2026-12
 (après python pipeline/scores.py et python pipeline/families.py)
@@ -6,7 +6,7 @@ Usage : python pipeline/report.py --edition 2026-12
 Le rapport est une édition datée et figée : ce script relit les résultats déjà calculés dans
 data/market.duckdb (pipeline/sql/report_edition.sql) et les écrit dans
 src/lib/data/report-edition.json, commité. L'app rédige ensuite les phrases à partir de ce
-fichier (src/lib/data/opportunities-report.ts) : chaque chiffre du rapport vient donc d'une
+fichier (src/lib/data/tasks-report.ts) : chaque chiffre du rapport vient donc d'une
 requête SQL. Le fichier ne garde que ce que le rapport lit.
 """
 
