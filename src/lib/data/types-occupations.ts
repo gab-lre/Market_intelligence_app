@@ -2,6 +2,8 @@
 // Les noms de champs sont ceux des colonnes (voir supabase/migrations/).
 // bigint et double precision arrivent en number ; les mois sont du texte 'AAAA-MM'.
 
+import type { Opportunity } from './opportunity'
+
 export type OccupationVersion = 'unique' | 'all'
 
 /** Un métier (code CNP 2021) et son indice d'automatisabilité : table mi_occupations. */
@@ -99,6 +101,17 @@ export interface OccupationDetail extends OccupationSummary {
   n_direct_postings: number
   /** Note de lecture d'un cas documenté (src/lib/data/notes.ts), ou null. */
   note: string | null
+  /** La famille de tâches du métier (vitrine seulement), ou null. */
+  family_label: string | null
+  /** La fiche opportunité (V2) : null pour un métier non classé ou hors de la vitrine. */
+  opportunity: Opportunity | null
+}
+
+/** La famille d'un métier, avec son libellé : mi_occupation_families jointe à mi_task_families. */
+export interface OccupationFamilyLabelRow {
+  noc21_code: string
+  family_code: string
+  mi_task_families: Pick<TaskFamilyRow, 'family_label'>
 }
 
 // ─── Familles de tâches (étape 11) ────────────────────────────────────────────

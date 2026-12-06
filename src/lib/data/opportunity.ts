@@ -5,6 +5,8 @@
 // Tout est écrit à la main et testé (opportunity.test.mjs) : pas d'IA générative, pas d'API.
 // Un signal n'est pas une cause, et une piste n'est pas une recommandation.
 
+import type { BreakdownItem, OccupationScores } from './types-occupations.ts'
+
 export type TaskType = 'saisie' | 'facturation' | 'verification' | 'planification' | 'demandes' |
   'documents' | 'classement' | 'commandes' | 'donnees' | 'programmation'
 
@@ -110,8 +112,10 @@ const RULE_PATTERNS = TASK_RULES.map(rule => ({
 
 export const MAX_TASKS = 5
 export const MAX_PER_TYPE = 2
-export const NO_SOLUTION = 'Pas de piste : la règle ne repère aucune tâche répétitive pour ce métier.'
-export const SOLUTION_CAVEAT = 'Une piste, pas une recommandation : volumes, coûts et outils déjà en place ' +
+// Une espace insécable avant « : » et « % » : la ligne ne commence jamais par la ponctuation.
+const NBSP = '\u00a0'
+export const NO_SOLUTION = `Pas de piste${NBSP}: la règle ne repère aucune tâche répétitive pour ce métier.`
+export const SOLUTION_CAVEAT = `Une piste, pas une recommandation${NBSP}: volumes, coûts et outils déjà en place ` +
   "restent à vérifier avec l'employeur."
 
 /** Le type d'une tâche OaSIS, ou null pour une tâche de jugement (ou un intertitre). */
@@ -152,7 +156,7 @@ export function suggestSolution(tasks: Pick<PickedTask, 'type'>[]): Solution | n
   for (const t of tasks) counts.set(t.type, (counts.get(t.type) ?? 0) + 1)
   const best = Math.max(...counts.values())
   const rule = TASK_RULES.find(r => r.type === tasks.find(t => counts.get(t.type) === best)!.type)!
-  return { type: rule.type, label: rule.label, text: `Piste à explorer : ${rule.solution}.` }
+  return { type: rule.type, label: rule.label, text: `Piste à explorer${NBSP}: ${rule.solution}.` }
 }
 
 export interface SignalInput {
@@ -215,22 +219,20 @@ export interface WhereInput {
 
 // Même seuil que pour une répartition sur la fiche : sous 30 offres, pas de %.
 const MIN_DIRECT = 30
-const percent = (share: number) => `${Math.round(share * 100)} %`
+const percent = (share: number) => `${Math.round(share * 100)}${NBSP}%`
 
 /** « Où ? » : la famille, puis les 3 premiers secteurs et la part des offres dont le secteur est connu. */
 export function describeWhere(w: WhereInput): { family: string; sectors: string } {
   const family = w.familyLabel ?? 'Hors des familles de la vitrine'
   if (w.nDirect < MIN_DIRECT) {
     const offers = w.nDirect === 1 ? '1 offre directe' : `${w.nDirect} offres directes`
-    return { family, sectors: `Secteur inconnu : ${offers} sur 12 mois, et les sites partenaires ne donnent pas le secteur.` }
+    return { family, sectors: `Secteur inconnu${NBSP}: ${offers} sur 12 mois, et les sites partenaires ne donnent pas le secteur.` }
   }
   if (w.sectors.length === 0) return { family, sectors: 'Secteur non indiqué dans les offres directes.' }
   const list = w.sectors.slice(0, 3).map(s => `${s.label} (${percent(s.share)})`).join(', ')
   const known = w.n12m > 0 ? w.nDirect / w.n12m : 1
-  const coverage = known >= 0.995 ? 'Le secteur est connu pour toutes les offres de ce métier.'
-    : `Le secteur ${known < 0.5 ? "n'est connu que" : 'est connu'} pour ${percent(known)} des offres de ce ` +
-      'métier : les sites partenaires ne le donnent pas.'
-  return { family, sectors: `${list}, en part des offres directes. ${coverage}` }
+  const missing = known < 0.995 ? `${NBSP}: les sites partenaires ne donnent pas le secteur` : ''
+  return { family, sectors: `${list}, d'après les offres directes, soit ${percent(known)} des offres de ce métier${missing}.` }
 }
 
 export interface OpportunityInput extends SignalInput, WhereInput {
@@ -254,10 +256,31 @@ export function buildOpportunity(input: OpportunityInput, maxTasks = MAX_TASKS):
   const tasksNote = input.duties === null
     ? "Les tâches de ce métier ne sont pas encore dans le fichier d'OaSIS de l'app."
     : tasks.length === 0
-      ? 'La règle ne repère aucune tâche répétitive : OaSIS décrit surtout des tâches de jugement pour ce métier.'
+      ? `La règle ne repère aucune tâche répétitive${NBSP}: OaSIS décrit surtout des tâches de jugement pour ce métier.`
       : tasks.length < 3
-        ? `Seulement ${tasks.length === 1 ? '1 tâche répétitive repérée' : `${tasks.length} tâches répétitives repérées`} : ` +
+        ? `Seulement ${tasks.length === 1 ? '1 tâche répétitive repérée' : `${tasks.length} tâches répétitives repérées`}${NBSP}: ` +
           'OaSIS décrit surtout des tâches de jugement pour ce métier.'
         : null
   return { why: explainSignal(input), ...describeWhere(input), tasks, tasksNote, solution: suggestSolution(tasks) }
+}
+
+/** Ce que la fiche d'un métier fournit pour sa fiche opportunité. */
+export interface OccupationForOpportunity {
+  is_showcase: boolean
+  dynamic_change_pct: number | null
+  sectors: BreakdownItem[]
+  n_direct_postings: number
+  scores: Pick<OccupationScores, 'overall_score' | 'demand_score' | 'dynamic_score' | 'tension_score' |
+    'automation_score' | 'wage_change' | 'n_postings_12m'>
+}
+
+/** La fiche opportunité d'une fiche métier ; null si le métier n'est pas classé dans la vitrine. */
+export function occupationOpportunity(
+  o: OccupationForOpportunity, familyLabel: string | null, duties: string[] | null,
+): Opportunity | null {
+  if (!o.is_showcase || o.scores.overall_score === null) return null
+  return buildOpportunity({
+    ...o.scores, dynamic_change_pct: o.dynamic_change_pct, wage_change_pct: o.scores.wage_change,
+    familyLabel, sectors: o.sectors, nDirect: o.n_direct_postings, n12m: o.scores.n_postings_12m ?? 0, duties,
+  })
 }

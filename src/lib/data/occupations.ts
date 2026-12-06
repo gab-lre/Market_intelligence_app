@@ -3,6 +3,8 @@
 // La version principale des offres est 'unique' (sans republications) : voir docs/projet.md.
 
 import { OCCUPATION_NOTES } from './notes'
+import oasisDuties from './oasis-duties.json'
+import { occupationOpportunity } from './opportunity'
 import { selectRows } from './supabase'
 import {
   isValidNocCode, latestLoadPerMonth, toBreakdown, toGroupComparison, toOccupationSummary, toTaskFamilies,
@@ -10,7 +12,7 @@ import {
 } from './transform'
 import type {
   DoseEffect, GroupShareMonthly, GroupShareYearly, LoadRun, Methodology, OccupationDetail,
-  GuideFacts, OccupationFamilyRow, OccupationMonth, OccupationProvince, OccupationSector, OccupationSummary,
+  GuideFacts, OccupationFamilyLabelRow, OccupationFamilyRow, OccupationMonth, OccupationProvince, OccupationSector, OccupationSummary,
   OccupationTitle, Publication, PublicationInfo, TaskFamily, TaskFamilyRow,
   ScorePeriod, ScoreRobustness, ScoreWeights,
 } from './types-occupations'
@@ -40,17 +42,18 @@ export async function getOccupation(code: string): Promise<OccupationDetail | nu
   if (!isValidNocCode(code)) return null
   const byCode = { noc21_code: `eq.${code}` }
 
-  // Les 5 requêtes partent en même temps (Promise.all) : la page attend la plus lente, pas la somme.
-  const [scoreRows, monthly, titles, provinces, sectors] = await Promise.all([
+  // Les 6 requêtes partent en même temps (Promise.all) : la page attend la plus lente, pas la somme.
+  const [scoreRows, monthly, titles, provinces, sectors, families] = await Promise.all([
     selectRows<ScoreRowWithOccupation>(
       'mi_occupation_scores', { ...byCode, version: MAIN_VERSION }, 'mi_occupations'),
     selectRows<OccupationMonth>('mi_occupation_monthly', { ...byCode, order: 'month' }),
     selectRows<OccupationTitle>('mi_occupation_titles', { ...byCode, order: 'rank' }),
     selectRows<OccupationProvince>('mi_occupation_provinces', byCode),
     selectRows<OccupationSector>('mi_occupation_sectors', byCode),
+    selectRows<OccupationFamilyLabelRow>('mi_occupation_families', byCode, 'mi_task_families'),
   ])
   if (scoreRows.length === 0) return null
-  return {
+  const occupation = {
     ...toOccupationSummary(scoreRows[0]),
     monthly,
     titles,
@@ -59,6 +62,10 @@ export async function getOccupation(code: string): Promise<OccupationDetail | nu
     n_direct_postings: sectors.reduce((sum, s) => sum + s.n_postings, 0),
     note: OCCUPATION_NOTES[code] ?? null,
   }
+  // La fiche opportunité (V2) : les tâches viennent d'OaSIS (oasis-duties.json, pipeline/duties.py)
+  const family_label = families[0]?.mi_task_families?.family_label ?? null
+  const duties = (oasisDuties.duties as Record<string, string[]>)[code] ?? null
+  return { ...occupation, family_label, opportunity: occupationOpportunity(occupation, family_label, duties) }
 }
 
 /** Les familles de tâches de la vitrine et leurs métiers (étape 11), « Autres » en dernier. */
