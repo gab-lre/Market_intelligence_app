@@ -117,18 +117,27 @@ export function formatDuty(duty: string): string {
 
 export interface PickedTask { text: string; type: TaskType; label: string }
 
-/** Les tâches répétitives, dans l'ordre d'OaSIS : au plus `max`, et au plus 2 du même type. */
+/** Les tâches répétitives, dans l'ordre d'OaSIS : la 1re de chaque type (la fiche nomme ainsi tous
+ *  les types du métier, donc toutes ses propositions), puis d'autres jusqu'à `max` en tout, au plus
+ *  MAX_PER_TYPE du même type. Un métier qui a plus de `max` types en montre une par type. */
 export function pickTasks(duties: string[], max = MAX_TASKS): PickedTask[] {
-  const picked: PickedTask[] = []
-  const perType = new Map<TaskType, number>()
-  for (const duty of duties) {
+  const repetitive = duties.flatMap((duty, index) => {
     const type = classifyDuty(duty)
-    if (!type || (perType.get(type) ?? 0) >= MAX_PER_TYPE) continue
-    perType.set(type, (perType.get(type) ?? 0) + 1)
-    picked.push({ text: formatDuty(duty), type, label: TASK_RULES.find(r => r.type === type)!.label })
-    if (picked.length >= max) break
+    return type ? [{ index, duty, type }] : []
+  })
+  const kept = new Set<number>()
+  const perType = new Map<TaskType, number>()
+  const keep = (r: { index: number; type: TaskType }) => {
+    kept.add(r.index)
+    perType.set(r.type, (perType.get(r.type) ?? 0) + 1)
   }
-  return picked
+  for (const r of repetitive) if (!perType.has(r.type)) keep(r)
+  for (const r of repetitive) {
+    if (kept.size >= max) break
+    if (!kept.has(r.index) && (perType.get(r.type) ?? 0) < MAX_PER_TYPE) keep(r)
+  }
+  return repetitive.filter(r => kept.has(r.index))
+    .map(r => ({ text: formatDuty(r.duty), type: r.type, label: TASK_RULES.find(x => x.type === r.type)!.label }))
 }
 
 export interface SignalInput {

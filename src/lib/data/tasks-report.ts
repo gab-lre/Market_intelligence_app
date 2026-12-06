@@ -12,7 +12,7 @@ import {
   type ReportEdition,
 } from './report-context.ts'
 import {
-  SIGNAL_TEXT, STABLE_PCT, buildTaskRanking, editionTaskOccupations, trendDirection,
+  RISING_PCT, SIGNAL_TEXT, STABLE_PCT, TOP_PER_TASK, buildTaskRanking, editionTaskOccupations, trendDirection,
   type Approach, type TaskProposal, type TaskRanking, type TaskSignal,
 } from './tasks.ts'
 
@@ -20,7 +20,7 @@ import {
 const TOP_TASKS = 5
 const PER_TASK = 2
 
-export type TaskClaimId = 'gap_opposite' | 'declines_most_months' | 'lower_in_both_flows' | 'top3_over_third'
+export type TaskClaimId = 'gap_opposite' | 'declines_most_months' | 'lower_in_both_flows' | 'several_over_third'
   | 'all_decline' | 'sector_mostly_unknown' | 'top_tasks_have_proposals' | 'excluded_note_current'
 
 /** Une ligne du tableau des 10 tâches. */
@@ -60,9 +60,9 @@ const rankingOf = (e: ReportEdition, duties: Record<string, string[]>, proposals
 const rankedOf = (e: ReportEdition) =>
   e.showcase.occupations.filter(o => o.overall_score !== null && !(o.noc21_code in EXCLUDED_OPPORTUNITIES))
 
-/** Pour chacune des 5 premières tâches, 2 métiers qui ont une proposition : les plus demandés de ceux
- *  qui ne sont pas déjà montrés pour une tâche mieux classée, puis, à défaut, les plus demandés des
- *  autres. Ils restent dans l'ordre de la demande. */
+/** Pour chacune des 5 premières tâches, 2 métiers retenus qui ont une proposition : les plus demandés
+ *  de ceux qui ne sont pas déjà montrés pour une tâche mieux classée, puis, à défaut, les plus demandés
+ *  de ceux déjà montrés. Ils restent dans l'ordre de la demande. */
 function pickShown(ranking: TaskRanking) {
   const seen = new Set<string>()
   return ranking.tasks.slice(0, TOP_TASKS).map(task => {
@@ -83,8 +83,9 @@ export function checkTaskClaims(
   const holds: Record<TaskClaimId, boolean> = {
     // Le contexte (report-context.ts)
     ...contextClaims(e),
-    // L'essentiel : les métiers qui font chacune des 3 premières tâches publient plus d'1 offre sur 3.
-    top3_over_third: ranking.tasks.length >= 3 && ranking.tasks.slice(0, 3).every(t => t.share > 1 / 3),
+    // L'essentiel : « les N tâches les plus demandées … plus d'1 offre sur 3 » (au moins 2 ; elles sont
+    // toutes nommées, la part suivant la demande).
+    several_over_third: ranking.tasks.filter(t => t.share > 1 / 3).length >= 2,
     // L'essentiel : « pour les 10 tâches, la part des offres … baisse sur un an ».
     all_decline: ranking.tasks.every(t => trendDirection(t.trendPct) === 'recul'),
     // L'essentiel : « le secteur n'est connu que pour X % des offres » : une minorité.
@@ -123,6 +124,7 @@ export function buildTasksReport(
 
   // L'essentiel
   const strong = tasks.filter(t => t.signal === 'fort').length
+  const overThird = tasks.filter(t => t.share > 1 / 3)
   const least = tasks.reduce((best, t) => ((t.trendPct ?? -Infinity) > (best.trendPct ?? -Infinity) ? t : best))
   const lead = tasks[0]?.domains[0]?.label ?? ''
   const sameLead = tasks.findIndex(t => t.domains[0]?.label !== lead)
@@ -131,8 +133,8 @@ export function buildTasksReport(
     `Parmi les ${ranking.nRanked} métiers classés (les métiers suivis qui ont un score général, hors code à ` +
       `vérifier), ${ranking.nWithTasks} ont au moins une tâche répétitive dans leur description officielle ` +
       `(OaSIS) ; ils ont publié ${int(ranking.demandWithTasks)} offres sur les 12 derniers mois.`,
-    `Les 3 tâches les plus demandées sont ${joinFr(tasks.slice(0, 3).map(t => quoted(t.label)))} : les métiers ` +
-      "qui font chacune d'elles publient plus d'1 offre sur 3 de celles des métiers classés. " +
+    `Les ${overThird.length} tâches les plus demandées sont ${joinFr(overThird.map(t => quoted(t.label)))} : pour ` +
+      "chacune, les métiers qui la font publient plus d'1 offre sur 3 de celles des métiers classés. " +
       `${strong} des ${n} tâches ont un signal fort : ${SIGNAL_TEXT.fort}.`,
     `Pour les ${n} tâches, la part des offres des métiers qui les font baisse sur un an : encore demandées ne ` +
       `veut pas dire en hausse. ${quoted(least.label)} recule le moins.`,
@@ -158,9 +160,10 @@ export function buildTasksReport(
   const all = tasks.flatMap(t => t.occupations).filter(o => o.selected && o.proposal)
   const count = (a: Approach) => all.filter(o => o.proposal?.approach === a).length
   const topTasksIntro = `Pour chacune des ${TOP_TASKS} tâches les plus demandées : ${PER_TASK} métiers, leur ` +
-    `première tâche OaSIS de ce type et la proposition rédigée par IA pour eux. Ce sont les ${PER_TASK} métiers ` +
-    'les plus demandés qui ne sont pas déjà cités plus haut (à défaut, les plus demandés des autres) ; la ' +
-    'page Tâches les montre tous. Sur les ' +
+    'première tâche OaSIS de ce type et la proposition rédigée par IA pour eux. Ce sont, parmi les métiers ' +
+    `retenus pour une proposition (les ${TOP_PER_TASK} qui pèsent le plus dans la tâche et ceux dont la part des ` +
+    `offres monte d'au moins ${RISING_PCT} % sur un an), les ${PER_TASK} plus demandés qui ne sont pas déjà cités ` +
+    "plus haut (à défaut, les plus demandés de ceux déjà cités) ; la page Tâches les montre tous. Sur les " +
     `${all.length} propositions de l'app, ${count('outil')} s'appuient sur un outil existant, ` +
     `${count('assistant')} sur un assistant IA et ${count('processus')} sur l'automatisation d'un processus.`
 
