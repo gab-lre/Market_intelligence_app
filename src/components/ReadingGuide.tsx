@@ -6,9 +6,10 @@ import { ArrowRight, CircleHelp, X } from 'lucide-react'
 import type { GuideFacts } from '@/lib/data'
 import { formatMillions, formatMonth } from '@/components/occupations/display'
 
-// Grille de lecture (mode MVP), « Du signal à l'action en 3 étapes » (V2) : ouverte d'elle-même à
-// la première visite (mémorisée dans le navigateur), puis rouvrable avec le bouton « Guide ? » de
-// l'en-tête. Elle ne répète pas la page Méthode. Les seuls chiffres (offres, période, métiers)
+// Grille de lecture (mode MVP), « Du signal à l'action en 3 étapes », centrée sur les tâches depuis
+// la refonte « Tâches » (choisir une tâche, vérifier le signal et les métiers, lire la proposition
+// IA) : ouverte d'elle-même à la première visite (mémorisée dans le navigateur), puis rouvrable avec
+// le bouton « Guide ? » de l'en-tête. Elle ne répète pas la page Méthode. Les seuls chiffres (offres, période, métiers)
 // viennent de Supabase, et la grille reste utilisable sans eux.
 
 const SEEN_KEY = 'mi-guide-vu'
@@ -82,18 +83,21 @@ export default function ReadingGuide({ facts }: { facts: GuideFacts | null }) {
             </p>
 
             <ol className="flex flex-col gap-4">
-              <Step number={1} title="Repérer un métier">
-                Partez du top 10 du tableau de bord ou de la liste des métiers. Les scores comparent un métier aux
-                autres&nbsp;: un sous-score de 80 veut dire «&nbsp;plus marqué que 80&nbsp;% des métiers notés&nbsp;», et le score
-                général combine les 4. Aucun n&apos;est un pourcentage d&apos;automatisation.
+              <Step number={1} title="Choisir une tâche">
+                Partez de la page Tâches, ou des 5 tâches du tableau de bord&nbsp;: les tâches répétitives encore demandées,
+                classées par les offres des métiers qui les font. Les offres ne décrivent pas les tâches&nbsp;: la demande
+                d&apos;une tâche est celle de ses métiers.
               </Step>
-              <Step number={2} title="Vérifier ses tâches">
-                Sur sa fiche, lisez les tâches répétitives tirées de sa description officielle (OaSIS), puis où il recrute. Le
-                secteur est souvent inconnu&nbsp;: seules les offres publiées directement par les employeurs le donnent.
+              <Step number={2} title="Vérifier le signal et les métiers">
+                Le signal (fort, moyen, faible) dit le poids de la tâche dans les offres, et la tendance si cette part monte
+                ou recule sur un an. Dépliez la tâche&nbsp;: ses domaines, ses secteurs (connus seulement pour les offres
+                publiées directement par les employeurs) et ses métiers, chacun avec sa fiche. Les scores d&apos;un métier le
+                comparent aux autres&nbsp;: aucun n&apos;est un pourcentage d&apos;automatisation.
               </Step>
-              <Step number={3} title="Imaginer la solution">
-                La piste proposée est un point de départ, pas une recommandation&nbsp;: volumes, coûts, outils déjà en place et
-                faisabilité restent à vérifier avec l&apos;employeur.
+              <Step number={3} title="Lire la proposition IA">
+                Pour les métiers qui pèsent le plus dans la tâche, ou dont la part monte, une IA propose une approche, une
+                application et ce qui reste humain. C&apos;est un point de départ, pas une recommandation&nbsp;: volumes, coûts,
+                outils déjà en place et faisabilité restent à vérifier avec l&apos;employeur.
               </Step>
             </ol>
 
@@ -105,9 +109,9 @@ export default function ReadingGuide({ facts }: { facts: GuideFacts | null }) {
             </div>
 
             <div className="flex items-center justify-between px-6 py-4 border-t border-[#F0F2F4] shrink-0">
-              <Link href="/occupations" onClick={close}
+              <Link href="/taches" onClick={close}
                 className="flex items-center gap-2 px-5 py-2.5 bg-[#1A1C1E] text-white rounded-xl text-[12px] font-bold hover:bg-black transition-all">
-                Explorer les métiers <ArrowRight className="w-3.5 h-3.5" />
+                Explorer les tâches <ArrowRight className="w-3.5 h-3.5" />
               </Link>
               <Link href="/methodology" onClick={close}
                 className="text-[11px] font-bold text-[#257b57] hover:underline inline-flex items-center gap-1">
