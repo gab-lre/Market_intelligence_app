@@ -62,10 +62,11 @@ JOIN report_period_months AS p USING (month)
 GROUP BY m.flow
 ORDER BY m.flow;
 
--- 6. Les métiers de la vitrine (offres uniques) : volume, évolution de la part sur 1 an,
+-- 6. Les métiers de la vitrine (offres uniques) : volume, offres des mêmes 3 mois un an plus tôt
+--    (pour pondérer la tendance d'une tâche), évolution de la part sur 1 an,
 --    variation du salaire médian (Tension), famille, score général et 4 sous-scores.
 CREATE OR REPLACE TEMP TABLE report_showcase AS
-SELECT s.noc21_code, n.noc21_name AS name, s.n_postings_12m,
+SELECT s.noc21_code, n.noc21_name AS name, s.n_postings_12m, s.n_postings_prev_3m,
        100 * (s.dynamic_ratio - 1) AS change_pct,
        s.wage_change,
        f.family_code, s.overall_score, s.demand_score, s.dynamic_score, s.tension_score,

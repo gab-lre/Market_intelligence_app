@@ -145,6 +145,13 @@ def test_showcase_occupation_has_its_scores_and_family(con, edition):
                            "automation_score", "wage_change_pct")] == [round(v, 1) for v in scores]
 
 
+def test_showcase_occupation_has_its_postings_a_year_earlier(con, edition):
+    # La page Tâches : la tendance d'une tâche pondère la Dynamique de ses métiers par ces offres
+    expected = dict(con.execute("""SELECT noc21_code, n_postings_prev_3m FROM occupation_scores
+        WHERE version = 'unique' AND is_showcase""").fetchall())
+    assert {o["noc21_code"]: o["n_postings_prev_3m"] for o in edition["showcase"]["occupations"]} == expected
+
+
 @pytest.fixture
 def con_sectors(con):
     """Les 300 offres de 14111 sur 12 mois : 100 directes en finance (nov. à mars), 80 directes
