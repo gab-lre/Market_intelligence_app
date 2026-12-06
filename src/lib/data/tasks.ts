@@ -202,6 +202,15 @@ export function buildTaskRanking(
   }
 }
 
+/** Une tâche du tableau de bord : son rang, sa demande et son signal, sans le détail par métier. */
+export type TaskHeadline = Pick<TaskSummary, 'type' | 'label' | 'rank' | 'demand' | 'nOccupations' | 'signal'>
+
+/** Les premières tâches du classement, pour le tableau de bord. */
+export function topTasks(tasks: TaskSummary[], n = 5): TaskHeadline[] {
+  return tasks.slice(0, n).map(({ type, label, rank, demand, nOccupations, signal }) =>
+    ({ type, label, rank, demand, nOccupations, signal }))
+}
+
 /** Une phrase sur les tendances des tâches, qui ne dit que ce que les chiffres montrent. */
 export function describeTrends(tasks: Pick<TaskSummary, 'label' | 'trendPct'>[]): string {
   const known = tasks.filter((t): t is typeof t & { trendPct: number } => t.trendPct !== null)

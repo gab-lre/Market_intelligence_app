@@ -4,12 +4,14 @@
 
 import { OCCUPATION_NOTES } from './notes'
 import oasisDuties from './oasis-duties.json'
-import { occupationOpportunity } from './opportunity'
+import { occupationOpportunity } from './fiche-opportunity'
 import { selectRows } from './supabase'
+import taskProposals from './task-proposals.json'
 import {
   isValidNocCode, latestLoadPerMonth, toBreakdown, toGroupComparison, toOccupationSummary, toTaskFamilies,
   type ScoreRowWithOccupation,
 } from './transform'
+import type { TaskProposal } from './tasks'
 import type {
   DoseEffect, GroupShareMonthly, GroupShareYearly, LoadRun, Methodology, OccupationDetail,
   GuideFacts, OccupationFamilyLabelRow, OccupationFamilyRow, OccupationMonth, OccupationProvince, OccupationSector, OccupationSummary,
@@ -62,10 +64,12 @@ export async function getOccupation(code: string): Promise<OccupationDetail | nu
     n_direct_postings: sectors.reduce((sum, s) => sum + s.n_postings, 0),
     note: OCCUPATION_NOTES[code] ?? null,
   }
-  // La fiche opportunité (V2) : les tâches viennent d'OaSIS (oasis-duties.json, pipeline/duties.py)
+  // La carte Opportunité : les tâches viennent d'OaSIS (oasis-duties.json, pipeline/duties.py), les
+  // propositions de task-proposals.json (rédigées par IA, les mêmes que sur la page Tâches)
   const family_label = families[0]?.mi_task_families?.family_label ?? null
   const duties = (oasisDuties.duties as Record<string, string[]>)[code] ?? null
-  return { ...occupation, family_label, opportunity: occupationOpportunity(occupation, family_label, duties) }
+  return { ...occupation, family_label, opportunity: occupationOpportunity(
+    occupation, family_label, duties, taskProposals.proposals as Record<string, TaskProposal>) }
 }
 
 /** Les familles de tâches de la vitrine et leurs métiers (étape 11), « Autres » en dernier. */
