@@ -2,7 +2,7 @@
 // Les pages les importent depuis '@/lib/data', comme les autres fonctions.
 // La version principale des offres est 'unique' (sans republications) : voir docs/projet.md.
 
-import { OCCUPATION_NOTES } from './notes'
+import { EXCLUDED_OPPORTUNITIES, OCCUPATION_NOTES } from './notes'
 import { occupationProfile, occupationSignal, type ProfileContent } from './occupation-profile'
 import occupationProfiles from './occupation-profiles.json'
 import oasisDuties from './oasis-duties.json'
@@ -21,7 +21,8 @@ import type {
 const MAIN_VERSION = 'eq.unique'
 
 /**
- * Les métiers de la liste, du meilleur score général au moins bon (les non classés à la fin).
+ * Les métiers de la liste, du meilleur score général au moins bon (les non classés à la fin, dont
+ * les métiers écartés de EXCLUDED_OPPORTUNITIES).
  * Par défaut, la vitrine (50 métiers) ; showcaseOnly = false donne tous les métiers notés.
  */
 export async function getOccupations(
@@ -32,7 +33,9 @@ export async function getOccupations(
     [showcaseOnly ? 'is_showcase' : 'is_scored']: 'eq.true',
     order: 'overall_score.desc.nullslast,noc21_code',
   }, 'mi_occupations')
-  return rows.map(toOccupationSummary)
+  // Les métiers écartés passent en fin de liste, comme les autres non classés
+  const summaries = rows.map(row => toOccupationSummary(row, EXCLUDED_OPPORTUNITIES))
+  return [...summaries.filter(o => o.scores.overall_score !== null), ...summaries.filter(o => o.scores.overall_score === null)]
 }
 
 /**
@@ -55,7 +58,7 @@ export async function getOccupation(code: string): Promise<OccupationDetail | nu
   ])
   if (scoreRows.length === 0) return null
   const occupation = {
-    ...toOccupationSummary(scoreRows[0]),
+    ...toOccupationSummary(scoreRows[0], EXCLUDED_OPPORTUNITIES),
     monthly,
     titles,
     provinces: toBreakdown(provinces.map(p => ({ label: p.province, n_postings: p.n_postings }))),
