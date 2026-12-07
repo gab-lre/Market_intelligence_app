@@ -2,7 +2,7 @@
 // Testées par `node --test` dans transform.test.mjs, sans aucune bibliothèque.
 
 import type {
-  BreakdownItem, GroupComparison, GroupShareYearly, LoadRun, Mover, OccupationFamilyRow,
+  BreakdownItem, GroupComparison, GroupShareYearly, LoadRun, OccupationFamilyRow,
   OccupationInfo, OccupationScores, OccupationSummary, ScoreRobustness, TaskFamily, TaskFamilyRow,
 } from './types-occupations'
 
@@ -126,28 +126,6 @@ export function toTaskFamilies(rows: TaskFamilyRow[], members: OccupationFamilyR
 }
 
 /**
- * Les métiers qui montent (ou reculent) le plus sur un an, parmi ceux qui ont une Dynamique.
- * notedCodes : les codes qui ont une note documentée (notes.ts), signalés sur le tableau de bord.
- */
-export function topMovers(
-  showcase: OccupationSummary[], notedCodes: string[], n = 3,
-): { rising: Mover[]; falling: Mover[] } {
-  const measured: Mover[] = showcase
-    .filter(o => o.dynamic_change_pct !== null)
-    .map(o => ({
-      noc21_code: o.noc21_code,
-      name: o.noc21_name,
-      change_pct: o.dynamic_change_pct as number,
-      has_note: notedCodes.includes(o.noc21_code),
-    }))
-    .sort((a, b) => b.change_pct - a.change_pct)
-  return {
-    rising: measured.filter(m => m.change_pct > 0).slice(0, n),
-    falling: measured.filter(m => m.change_pct < 0).slice(-n).reverse(),  // la plus forte baisse en premier
-  }
-}
-
-/**
  * La comparaison en base 100 : chaque part est divisée par celle de la première année, × 100.
  * 88 = la part du groupe a baissé de 12 % depuis la première année. Met 2 groupes de tailles
  * très différentes (14 % et 47 % des offres) sur la même échelle.
@@ -220,11 +198,38 @@ export function filterOccupations<T extends { noc21_code: string; noc21_name: st
   return occupations.filter(o => fold(o.noc21_name).includes(q) || o.noc21_code.startsWith(q))
 }
 
-/** L'adresse de la liste des métiers avec son tri et sa recherche (une recherche vide est omise). */
-export function occupationsUrl({ tri, ordre, q }: { tri?: string; ordre?: string; q?: string }): string {
+/** La famille d'un métier de la vitrine, avec son libellé (mi_occupation_families et mi_task_families). */
+export interface OccupationFamily { noc21_code: string; family_code: string; family_label: string }
+/** Un bouton du filtre par famille de la liste des métiers. */
+export interface FamilyChip { code: string; label: string; n: number }
+
+/** Les familles de la liste, avec leur nombre de métiers, de la plus grande à la plus petite (à égalité,
+ *  par libellé) ; « Autres métiers », un regroupement des petites catégories, toujours en dernier. */
+export function familyChips(families: OccupationFamily[]): FamilyChip[] {
+  const chips = new Map<string, FamilyChip>()
+  for (const f of families) {
+    const chip = chips.get(f.family_code) ?? { code: f.family_code, label: f.family_label, n: 0 }
+    chip.n += 1
+    chips.set(f.family_code, chip)
+  }
+  return [...chips.values()].sort((a, b) => Number(a.code === 'autres') - Number(b.code === 'autres')
+    || b.n - a.n || a.label.localeCompare(b.label))
+}
+
+/** Les métiers de la famille choisie (?famille=14) ; tous sans famille choisie, ou si elle est inconnue. */
+export function filterByFamily<T extends { noc21_code: string }>(
+  occupations: T[], families: OccupationFamily[], famille: string | undefined,
+): T[] {
+  const codes = new Set(families.filter(f => f.family_code === famille).map(f => f.noc21_code))
+  return codes.size === 0 ? occupations : occupations.filter(o => codes.has(o.noc21_code))
+}
+
+/** L'adresse de la liste des métiers avec son tri, sa famille et sa recherche (les valeurs vides sont omises). */
+export function occupationsUrl({ tri, ordre, famille, q }: { tri?: string; ordre?: string; famille?: string; q?: string }): string {
   const params = new URLSearchParams()
   if (tri) params.set('tri', tri)
   if (ordre) params.set('ordre', ordre)
+  if (famille) params.set('famille', famille)
   if (q && q.trim() !== '') params.set('q', q.trim())
   const query = params.toString()
   return query === '' ? '/occupations' : `/occupations?${query}`

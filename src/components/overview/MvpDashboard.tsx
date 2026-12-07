@@ -76,7 +76,7 @@ export default function MvpDashboard({ data, familyCode }: { data: Overview; fam
             <IndexChart data={data.indexSeries} />
           </Panel>
           <Panel title="Familles de tâches" subtitle="Part des offres des 50 métiers et évolution sur 1 an."
-            link={{ href: '/families', label: 'Voir le détail' }}>
+            link={{ href: '/occupations', label: 'Voir les métiers' }}>
             <FamilyBars families={families} />
           </Panel>
         </div>

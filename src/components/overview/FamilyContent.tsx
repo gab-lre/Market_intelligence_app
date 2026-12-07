@@ -1,10 +1,9 @@
 import Link from 'next/link'
 import type { OverviewFamily } from '@/lib/data'
-import CardTitle from '@/components/CardTitle'
 import { changeColor, formatChange, formatInt, formatShare } from '@/components/occupations/display'
 
-// Une famille de tâches : 4 chiffres, ses phrases (gabarit) et ses métiers. Le même contenu
-// (FamilyContent) sert à la carte de la page Familles et à la carte centrale du tableau de bord.
+// Une famille de tâches : 4 chiffres, ses phrases (gabarit) et ses métiers, dans la fenêtre
+// d'une famille du tableau de bord (FamilyModal). La page Familles est devenue un filtre de la liste des métiers.
 function Figure({ value, label, className = 'text-[#1A1C1E]' }: { value: string; label: string; className?: string }) {
   return (
     <div>
@@ -14,7 +13,7 @@ function Figure({ value, label, className = 'text-[#1A1C1E]' }: { value: string;
   )
 }
 
-export function FamilyContent({ family: f }: { family: OverviewFamily }) {
+export default function FamilyContent({ family: f }: { family: OverviewFamily }) {
   return (
     <>
       <div className="flex gap-6">
@@ -37,14 +36,5 @@ export function FamilyContent({ family: f }: { family: OverviewFamily }) {
         ))}
       </div>
     </>
-  )
-}
-
-export default function FamilyCard({ family }: { family: OverviewFamily }) {
-  return (
-    <article id={`famille-${family.family_code}`} className="scroll-mt-4 bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex flex-col gap-4">
-      <CardTitle title={family.family_label} className="" />
-      <FamilyContent family={family} />
-    </article>
   )
 }

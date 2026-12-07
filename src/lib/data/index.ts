@@ -5,7 +5,7 @@
 
 import * as db from './mock'
 export {
-  getGuideFacts, getMethodology, getOccupation, getOccupations, getPublication, getTaskFamilies,
+  getGuideFacts, getMethodology, getOccupation, getOccupationFamilies, getOccupations, getPublication, getTaskFamilies,
 } from './occupations'
 export { getOverview } from './overview'
 export { getTasksReport } from './report'
@@ -19,7 +19,10 @@ export type {
 } from './occupation-profile'
 export { SIGNAL_TEXT, STABLE_PCT, trendDirection } from './tasks'
 export type { Approach, TaskOccupation, TaskRanking, TaskSignal, TaskSummary } from './tasks'
-export { SORT_KEYS, filterOccupations, occupationsUrl, sortOccupations, summarizeRobustness, type SortKey, type SortOrder } from './transform'
+export {
+  SORT_KEYS, familyChips, filterByFamily, filterOccupations, occupationsUrl, sortOccupations, summarizeRobustness,
+  type FamilyChip, type OccupationFamily, type SortKey, type SortOrder,
+} from './transform'
 export type * from './types-occupations'
 import type {
   CollectionOpportunity, CollectionReport, CollectionRun, CollectionStatus,

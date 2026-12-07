@@ -9,7 +9,7 @@ import oasisDuties from './oasis-duties.json'
 import { selectRows } from './supabase'
 import {
   isValidNocCode, latestLoadPerMonth, toBreakdown, toGroupComparison, toOccupationSummary, toTaskFamilies,
-  type ScoreRowWithOccupation,
+  type OccupationFamily, type ScoreRowWithOccupation,
 } from './transform'
 import type {
   DoseEffect, GroupShareMonthly, GroupShareYearly, LoadRun, Methodology, OccupationDetail,
@@ -75,6 +75,12 @@ export async function getOccupation(code: string): Promise<OccupationDetail | nu
       oasisDuties.duties as Record<string, string[]>),
     signal: occupationSignal(occupation.scores.demand_score, occupation.dynamic_change_pct),
   }
+}
+
+/** La famille de chaque métier de la vitrine, avec son libellé : le filtre de la liste des métiers. */
+export async function getOccupationFamilies(): Promise<OccupationFamily[]> {
+  const rows = await selectRows<OccupationFamilyLabelRow>('mi_occupation_families', {}, 'mi_task_families')
+  return rows.map(r => ({ noc21_code: r.noc21_code, family_code: r.family_code, family_label: r.mi_task_families.family_label }))
 }
 
 /** Les familles de tâches de la vitrine et leurs métiers (étape 11), « Autres » en dernier. */

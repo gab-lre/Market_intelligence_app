@@ -158,16 +158,6 @@ export interface OverviewFamily extends TaskFamily {
   sentences: string[]
 }
 
-/** Un métier qui monte ou recule sur un an (tableau de bord). */
-export interface Mover {
-  noc21_code: string
-  name: string
-  /** Évolution de sa part sur un an, en %. */
-  change_pct: number
-  /** Le chiffre a une explication documentée (notes.ts), à lire sur la fiche. */
-  has_note: boolean
-}
-
 /** Les données du tableau de bord du MVP : getOverview(). */
 export interface Overview {
   publication: Publication | null
@@ -181,7 +171,6 @@ export interface Overview {
     automatable_share: number | null
   }
   families: OverviewFamily[]
-  movers: { rising: Mover[]; falling: Mover[] }
   /** Les 5 tâches les plus demandées (la page Tâches) et le nombre de tâches classées. */
   tasks: { top: TaskHeadline[]; n_tasks: number }
   /** Part des offres des 2 groupes, base 100 la première année (janvier à octobre). */
