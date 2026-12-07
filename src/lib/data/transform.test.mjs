@@ -43,6 +43,16 @@ test('toOccupationSummary : aplatit le métier et calcule la Dynamique en %', ()
   assert.equal('mi_occupations' in summary, false)
 })
 
+test("toOccupationSummary : un métier écarté n'a pas de score général, avec la raison ; ses autres scores restent", () => {
+  const row = { ...scores, demand_score: 98, unranked_reason: null, mi_occupations: info }
+  const summary = toOccupationSummary(row, { '14100': 'code à vérifier : 59 % de ses offres visent un autre métier' })
+  assert.equal(summary.scores.overall_score, null)
+  assert.equal(summary.scores.unranked_reason, 'Code à vérifier : 59 % de ses offres visent un autre métier')
+  assert.equal(summary.scores.demand_score, 98)
+  // Un autre métier n'est pas touché
+  assert.equal(toOccupationSummary(row, { '11201': 'x' }).scores.overall_score, 60)
+})
+
 test('toOccupationSummary : pas de Dynamique, pas de pourcentage', () => {
   const summary = toOccupationSummary({ ...scores, dynamic_ratio: null, mi_occupations: info })
   assert.equal(summary.dynamic_change_pct, null)

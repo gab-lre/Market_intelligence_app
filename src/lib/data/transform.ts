@@ -29,8 +29,16 @@ export function isValidNocCode(code: string): boolean {
 export type ScoreRowWithOccupation = OccupationScores & { mi_occupations: OccupationInfo }
 
 /** Aplatit une ligne jointe en ligne de liste, et calcule la Dynamique en %. */
-export function toOccupationSummary(row: ScoreRowWithOccupation): OccupationSummary {
-  const { mi_occupations: info, ...scores } = row
+export function toOccupationSummary(
+  row: ScoreRowWithOccupation, excluded: Record<string, string> = {},
+): OccupationSummary {
+  const { mi_occupations: info, ...published } = row
+  // Un métier écarté (EXCLUDED_OPPORTUNITIES, notes.ts) est « Non classé », avec sa raison : une
+  // règle d'affichage, ses 4 scores ne changent pas
+  const reason = excluded[info.noc21_code]
+  const scores = reason
+    ? { ...published, overall_score: null, unranked_reason: reason.charAt(0).toUpperCase() + reason.slice(1) }
+    : published
   return {
     ...info,
     scores,
