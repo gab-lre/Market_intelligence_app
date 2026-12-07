@@ -36,17 +36,17 @@ test('occupationSignal : un titre, une explication sans chiffre (métiers notés
   assert.deepEqual(occupationSignal(80, -12), {
     level: 'fort', title: 'Demande forte',
     detail: "Plus d'offres sur 12 mois que les 2 tiers des métiers notés (ceux qui en ont au moins 200).",
-    trend: 'recul', trendLabel: 'Part des offres en recul sur un an',
+    trend: 'recul', trendLabel: 'En recul', changePct: -12,
   })
   const middle = occupationSignal(50, 8)
   assert.equal(middle.title, 'Demande moyenne')
   assert.equal(middle.detail, 'Ses offres sur 12 mois le placent dans le tiers du milieu des métiers notés (ceux qui en ont au moins 200).')
-  assert.equal(middle.trendLabel, 'Part des offres en hausse sur un an')
+  assert.equal(middle.trendLabel, 'En hausse')
   // Entre −5 % et +5 %, la part est stable (trendDirection, comme sur la page Tâches)
   const weak = occupationSignal(10, 4.9)
   assert.equal(weak.title, 'Demande faible')
   assert.match(weak.detail, /^Moins d'offres sur 12 mois que les 2 tiers des métiers notés/)
-  assert.equal(weak.trendLabel, 'Part des offres stable sur un an')
+  assert.equal(weak.trendLabel, 'Stable')
   // Sans évolution calculée, pas de tendance ; sans score Demande, pas de signal
   assert.deepEqual([occupationSignal(10, null).trend, occupationSignal(10, null).trendLabel], [null, null])
   assert.equal(occupationSignal(null, 3), null)

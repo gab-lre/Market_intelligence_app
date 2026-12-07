@@ -76,10 +76,11 @@ export function occupationProfile(
 }
 
 export type SignalLevel = 'fort' | 'moyen' | 'faible'
-/** Le signal à l'écran : un titre (« Demande forte »), une explication sans chiffre (les chiffres sont
- *  dans les cartes de score) et le sens de la part des offres sur un an. */
+/** Le signal à l'écran : un titre (« Demande forte »), son explication, puis le sens et l'évolution de la
+ *  part des offres sur un an (les 3 derniers mois, comparés aux mêmes mois un an plus tôt). */
 export interface OccupationSignal {
-  level: SignalLevel; title: string; detail: string; trend: TrendDirection | null; trendLabel: string | null
+  level: SignalLevel; title: string; detail: string
+  trend: TrendDirection | null; trendLabel: string | null; changePct: number | null
 }
 
 // Le score Demande est un rang centile parmi les métiers notés : à partir de 67, le métier a plus
@@ -103,9 +104,9 @@ const LEVEL_TEXT: Record<SignalLevel, { title: string; detail: string }> = {
   faible: { title: 'Demande faible', detail: `Moins d'offres sur 12 mois que les 2 tiers ${SCORED}.` },
 }
 const TREND_LABEL: Record<TrendDirection, string> = {
-  hausse: 'Part des offres en hausse sur un an',
-  stable: 'Part des offres stable sur un an',
-  recul: 'Part des offres en recul sur un an',
+  hausse: 'En hausse',
+  stable: 'Stable',
+  recul: 'En recul',
 }
 
 /** Le signal d'un métier : son niveau, en mots, et le sens de sa part des offres sur un an (stable
@@ -114,5 +115,5 @@ export function occupationSignal(demandScore: number | null, changePct: number |
   const level = signalLevel(demandScore)
   if (!level) return null
   const trend = trendDirection(changePct)
-  return { level, ...LEVEL_TEXT[level], trend, trendLabel: trend ? TREND_LABEL[trend] : null }
+  return { level, ...LEVEL_TEXT[level], trend, trendLabel: trend ? TREND_LABEL[trend] : null, changePct }
 }

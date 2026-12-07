@@ -309,7 +309,8 @@ Seuls les agrégats partent en ligne. Le schéma est dans `supabase/migrations/`
   - **Le type de chaque tâche** (l'un des 10 de la page Tâches) n'est pas choisi par l'IA : c'est celui de sa 1re source typée selon la règle. Il est affiché en badge, lié à la page Tâches, et les tâches sont triées par type : un classement commun à tous les métiers.
   - **La règle de couverture est retirée** (chaque tâche OaSIS reprise) : la fiche ne montre plus les tâches de jugement.
   - **Les titres** : « Tâches automatisables » et « Interventions possibles », avec un sous-titre court ; les notes « reformulée par IA » et « Proposé par IA » sont retirées de la fiche (la Méthode les explique).
-  - **Le signal** : un bandeau aux couleurs du niveau (« Demande forte », son explication, « métiers notés » défini), la tendance avec sa flèche, puis la courbe ; la carte n'a plus de sous-titre.
+  - **Le signal**, sur le modèle des cartes de score (petit libellé, grande valeur) : à gauche le niveau aux couleurs du signal (« Demande forte », son explication, « métiers notés » défini), à droite l'évolution chiffrée de la part des offres sur un an (les 3 derniers mois, comparés aux mêmes mois un an plus tôt) avec sa flèche, puis la courbe.
+  - **Les interventions** prennent toute la largeur pour 1 piste, la moitié pour 2, un tiers pour 3.
   - **L'en-tête** : le domaine passe en ligne verte sous le titre ; à droite restent Score, CNP et FEER.
   - `npm run fiches -- a-faire` signale aussi une fiche rédigée avec une autre version de la consigne (testé).
 - **Retirés** : la carte « Opportunité » (`OpportunityCard.tsx`, `fiche-opportunity.ts`), et dans `opportunity.ts` `pickTasks`, `explainSignal`, `describeWhere`, `buildOpportunity`, `MAX_TASKS` et `MAX_PER_TYPE`, avec leurs tests. La page Méthode, section 6, décrit la nouvelle fiche.

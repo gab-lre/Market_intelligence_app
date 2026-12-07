@@ -5,11 +5,14 @@ import { APPROACH_LABEL, BADGE, NOTE, TEXT } from '@/components/tasks/display'
 // « Interventions possibles » de la fiche métier : au plus 3 pistes rédigées par IA, chacune sur une
 // tâche automatisable différente (occupation-profiles.json). La page ne l'affiche pas sans intervention.
 
+// La grille s'ajuste au nombre de pistes : toute la largeur pour 1, la moitié pour 2, un tiers pour 3
+const COLUMNS: Record<number, string> = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3' }
+
 export default function InterventionsCard({ interventions }: { interventions: ProfileInterventionView[] }) {
   return (
     <div className="bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
-      <CardTitle title="Interventions possibles" subtitle="Ce qu'un cabinet pourrait automatiser, et ce qui reste humain." className="mb-5" />
-      <ul className="grid grid-cols-3 gap-2">
+      <CardTitle title="Interventions possibles" subtitle="Comment automatiser une partie de ces tâches." className="mb-5" />
+      <ul className={`grid gap-2 ${COLUMNS[interventions.length] ?? 'grid-cols-3'}`}>
         {interventions.map(i => (
           <li key={i.title} className="rounded-xl bg-[#F7FBF8] p-4 flex flex-col items-start gap-2">
             <h3 className="text-[14px] font-bold text-[#1A1C1E] leading-snug">{i.title}</h3>
