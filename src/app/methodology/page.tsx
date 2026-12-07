@@ -1,5 +1,5 @@
 import {
-  MAX_PER_TYPE, MAX_TASKS, RISING_PCT, SIGNAL_TEXT, STABLE_PCT, TOP_PER_TASK, getMethodology, getPublication,
+  RISING_PCT, SIGNAL_TEXT, STABLE_PCT, STRONG_DEMAND, TOP_PER_TASK, WEAK_DEMAND, getMethodology, getPublication,
   summarizeRobustness,
 } from '@/lib/data'
 import CardTitle from '@/components/CardTitle'
@@ -171,9 +171,7 @@ export default async function MethodologyPage() {
           <b>Le type d&apos;une tâche</b>&nbsp;: chaque tâche de la description officielle du métier (OaSIS, «&nbsp;Fonctions
           principales&nbsp;») reçoit un des 10 types selon les mots qu&apos;elle contient, par une règle écrite à la main
           (sans IA)&nbsp;; la première règle qui correspond l&apos;emporte. Une tâche qui commence par un verbe de jugement
-          (superviser, conseiller, analyser, négocier…) n&apos;a pas de type&nbsp;: elle n&apos;est pas retenue. La fiche
-          d&apos;un métier en montre une de chacun de ses types, puis d&apos;autres jusqu&apos;à{' '}{MAX_TASKS}{' '}en tout, au
-          plus{' '}{MAX_PER_TYPE}{' '}du même type.
+          (superviser, conseiller, analyser, négocier…) n&apos;a pas de type&nbsp;: elle n&apos;est pas retenue.
         </p>
         <TaskRulesTable />
         <p className={`${TEXT} pt-2`}>
@@ -199,6 +197,15 @@ export default async function MethodologyPage() {
           coûts, ni des outils déjà en place, ni de la faisabilité, et sa part automatisable est une estimation de l&apos;IA,
           pas une mesure.
         </p>
+        <p className={TEXT}>
+          <b>La fiche d&apos;un métier</b>&nbsp;: ses tâches principales (de 2 à 6) sont rédigées par IA à partir de toutes ses
+          tâches OaSIS, avec une autre consigne versionnée&nbsp;: un nom court et une phrase claire, sans rien ajouter. Un
+          script vérifie que chaque tâche OaSIS est reprise, sauf les intertitres. Le badge «&nbsp;Automatisable&nbsp;»
+          n&apos;est permis que si l&apos;une des tâches OaSIS reprises a un type selon la règle ci-dessus&nbsp;; l&apos;IA peut
+          le retirer quand la tâche est surtout humaine. Les interventions, au plus 3, visent chacune une tâche
+          automatisable différente&nbsp;: comme les propositions, ce sont des points de départ. Le signal de la fiche vient du
+          score Demande&nbsp;: fort à partir de{' '}{STRONG_DEMAND}, faible jusqu&apos;à{' '}{WEAK_DEMAND}.
+        </p>
       </Section>
 
       <Section title="7. Limites">
@@ -212,7 +219,7 @@ export default async function MethodologyPage() {
         <p className={`${TEXT} pt-2`}>
           <b>Aide de l&apos;IA</b>{' '}: le code de ce projet a été écrit avec l&apos;aide d&apos;un agent IA (Claude Code). Les choix de
           méthode (indice, seuils, poids, groupe témoin) et la vérification des résultats sont de l&apos;auteur. Les
-          propositions de la page Tâches sont rédigées par IA (section 6).
+          propositions de la page Tâches et les tâches et interventions des fiches métier sont rédigées par IA (section 6).
         </p>
       </Section>
     </div>

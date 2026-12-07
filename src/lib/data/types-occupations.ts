@@ -2,7 +2,7 @@
 // Les noms de champs sont ceux des colonnes (voir supabase/migrations/).
 // bigint et double precision arrivent en number ; les mois sont du texte 'AAAA-MM'.
 
-import type { FicheOpportunity } from './fiche-opportunity'
+import type { OccupationProfileView, OccupationSignal } from './occupation-profile'
 import type { TaskHeadline } from './tasks'
 
 export type OccupationVersion = 'unique' | 'all'
@@ -103,10 +103,13 @@ export interface OccupationDetail extends OccupationSummary {
   n_direct_postings: number
   /** Note de lecture d'un cas documenté (src/lib/data/notes.ts), ou null. */
   note: string | null
-  /** La famille de tâches du métier (vitrine seulement), ou null. */
+  /** La famille de tâches du métier (vitrine seulement), ou null : le badge « domaine » de l'en-tête. */
   family_label: string | null
-  /** La carte Opportunité (4 questions) : null pour un métier non classé ou hors de la vitrine. */
-  opportunity: FicheOpportunity | null
+  /** Les tâches principales et les interventions rédigées par IA (occupation-profiles.json) :
+   *  null hors de la vitrine. */
+  profile: OccupationProfileView | null
+  /** Le niveau de la demande et sa phrase : null sans score Demande. */
+  signal: OccupationSignal | null
 }
 
 /** La famille d'un métier, avec son libellé : mi_occupation_families jointe à mi_task_families. */
