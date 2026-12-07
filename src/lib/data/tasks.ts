@@ -130,7 +130,8 @@ export function taskTrend(occupations: { nPrev3m: number | null; changePct: numb
   return withDynamic.reduce((sum, o) => sum + (o.nPrev3m as number) * (o.changePct as number), 0) / weight
 }
 
-export function trendDirection(pct: number | null): 'hausse' | 'stable' | 'recul' | null {
+export type TrendDirection = 'hausse' | 'stable' | 'recul'
+export function trendDirection(pct: number | null): TrendDirection | null {
   if (pct === null) return null
   return Math.abs(pct) < STABLE_PCT ? 'stable' : pct > 0 ? 'hausse' : 'recul'
 }
