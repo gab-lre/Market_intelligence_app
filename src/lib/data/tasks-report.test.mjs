@@ -14,10 +14,6 @@ const { duties } = read('./oasis-duties.json')
 const profiles = profileViews(read('./occupation-profiles.json').profiles, duties)
 const plain = text => text.replace(/\s/g, ' ')  // espaces insécables → espaces simples
 const copy = () => structuredClone(EDITION)
-const withOccupation = (e, code, change) => {
-  Object.assign(e.showcase.occupations.find(o => o.noc21_code === code), change)
-  return e
-}
 const report = buildTasksReport(EDITION, profiles)
 const shown = report.topTasks.flatMap(t => t.occupations)
 // Les métiers classés qui ont une intervention de ce type, du plus au moins demandé
@@ -36,20 +32,19 @@ test("buildTasksReport : tout est vrai en décembre 2026 ; une affirmation fauss
   assert.throws(() => buildTasksReport(e, profiles), /gap_opposite/)
 })
 
-test("L'essentiel : 4 lignes ; les métiers classés sont définis dès la 1re", () => {
+test("L'essentiel : 4 phrases courtes ; la 1re dit combien de métiers ont des tâches automatisables", () => {
   assert.equal(report.essentials.length, 4)
   assert.equal(plain(report.essentials[0]),
-    'Parmi les 47 métiers classés (les métiers suivis qui ont un score général, hors code à vérifier), 40 ont ' +
-    'au moins une tâche automatisable sur leur fiche ; ils ont publié 49 945 offres sur les 12 derniers mois.')
+    '40 des 47 métiers classés ont des tâches automatisables. Ils ont publié 49 945 offres sur les 12 derniers mois.')
+  // Les métiers classés sont définis en note
+  assert.ok(report.footnotes.some(f => /^Métiers classés : les métiers suivis par l’app qui ont un score général/.test(plain(f))))
 })
 
 test("L'essentiel : il nomme toutes les tâches dont les métiers publient plus d'1 offre sur 3, et seulement elles", () => {
   const line = plain(report.essentials[1])
-  assert.match(line, new RegExp('^Les 3 tâches les plus demandées sont « Documents et rapports », « Demandes ' +
-    "et courrier » et « Rendez-vous et horaires » : pour chacune, les métiers qui la font publient plus d'1 " +
-    "offre sur 3 de celles des métiers classés\\. "))
+  assert.equal(line, 'Les tâches les plus demandées sont « Documents et rapports », « Demandes et courrier » et ' +
+    "« Rendez-vous et horaires ». Pour chacune, les métiers qui la font publient plus d'1 offre sur 3 des métiers classés.")
   assert.ok(!line.includes('Facturation'))  // la 4e reste sous 1 offre sur 3
-  assert.match(line, /5 des 10 tâches ont un signal fort : au moins 1 offre sur 4 des métiers classés\.$/)
   const bigger = copy()  // un métier classé sans tâche automatisable, qui double le total
   bigger.showcase.occupations.push({ ...bigger.showcase.occupations.find(o => o.noc21_code === '21232'),
     noc21_code: '99999', n_postings_12m: 60000 })
@@ -58,8 +53,8 @@ test("L'essentiel : il nomme toutes les tâches dont les métiers publient plus 
 
 test("L'essentiel : toutes les tâches reculent, et le texte nomme celle qui recule le moins", () => {
   assert.equal(plain(report.essentials[2]),
-    'Pour les 10 tâches, la part des offres des métiers qui les font baisse sur un an : encore demandées ne ' +
-    'veut pas dire en hausse. « Programmation et tests » recule le moins.')
+    'Toutes les tâches reculent : sur un an, la part des offres des métiers qui les font baisse pour les 10. ' +
+    '« Programmation et tests » recule le moins.')
   const rising = copy()
   for (const o of rising.showcase.occupations) {  // les métiers de la programmation montent
     if ((profiles[o.noc21_code]?.tasks ?? []).some(t => t.type === 'programmation')) o.change_pct = 50
@@ -67,10 +62,14 @@ test("L'essentiel : toutes les tâches reculent, et le texte nomme celle qui rec
   assert.ok(checkTaskClaims(rising, profiles).includes('all_decline'))
 })
 
-test("L'essentiel : le secteur, connu pour une minorité des offres, et le domaine des tâches de tête", () => {
-  const line = plain(report.essentials[3])
-  assert.match(line, /^Le secteur d'activité n'est connu que pour 23 % des offres des métiers classés/)
-  assert.match(line, /« Administration et finance spécialisées » est le premier domaine de la tâche la plus demandée\.$/)
+test("L'essentiel : le recul de ces métiers face à des métiers comparables, sans en dire la cause", () => {
+  assert.equal(plain(report.essentials[3]),
+    'Le recul touche ces métiers dans leur ensemble : de 2023 à 2026, leur part des offres a baissé de 12 %, ' +
+    "alors que celle de métiers comparables, peu automatisables, a augmenté de 7 %. Ce n'est pas une preuve d'automatisation.")
+})
+
+test("Ce que ces données ne disent pas : le secteur, connu pour une minorité des offres", () => {
+  assert.ok(report.notSaid.some(s => /^Le secteur de la plupart des offres : il n’est connu que pour 23 % des offres/.test(plain(s))))
   const known = copy()
   for (const o of known.showcase.occupations) o.n_direct_postings = o.n_postings_12m
   assert.ok(checkTaskClaims(known, profiles).includes('sector_mostly_unknown'))
@@ -118,24 +117,12 @@ test('Les 5 tâches : un métier déjà cité laisse la place à un autre, s\'il
   assert.ok(repeated.length <= 2)
 })
 
-test("Les 5 tâches : l'introduction dit la règle et compte les approches des interventions", () => {
-  const intro = plain(report.topTasksIntro)
-  assert.match(intro, /les 2 plus demandés qui ont une intervention pour cette tâche et ne sont pas déjà cités plus haut \(à défaut, les plus demandés de ceux déjà cités\)/)
-  const counts = intro.match(/Sur les (\d+) interventions des métiers classés, (\d+) s'appuient sur un outil existant, (\d+) sur un assistant IA et (\d+) sur l'automatisation d'un processus/)
-  assert.ok(counts, intro)
-  assert.equal(counts.slice(2).reduce((sum, n) => sum + Number(n), 0), Number(counts[1]))
-  assert.ok(Number(counts[1]) > 0)
+test("Les 5 tâches : une introduction d'une phrase", () => {
+  assert.equal(plain(report.topTasksIntro), 'Pour chacune, 2 métiers qui la font et une intervention possible, tirée de leur fiche.')
 })
 
-test("L'encadré : 11201, la tâche où ses offres auraient compté, et une note à jour", () => {
-  assert.equal(report.excluded.length, 1)
-  const box = report.excluded[0]
-  assert.equal(box.code, '11201')
-  assert.match(plain(box.text), /^Professional occupations in business management consulting \(11201\)\. 1 912 de ses 3 241 offres/)
-  assert.match(plain(box.text), /ses offres compteraient dans « Vérification et contrôle »/)
-  assert.match(box.text, /ses scores ne changent pas/)
-  const moved = withOccupation(copy(), '11201', { n_postings_12m: 3000 })
-  assert.ok(checkTaskClaims(moved, profiles).includes('excluded_note_current'))
+test("Les 5 tâches : chaque tâche a sa phrase courte", () => {
+  assert.ok(report.topTasks.every(t => t.summary.length > 0))
 })
 
 test('Un métier avec une note de lecture porte un astérisque, expliqué en bas de page', () => {
@@ -151,18 +138,16 @@ test('Un métier avec une note de lecture porte un astérisque, expliqué en bas
   assert.ok(!r.footnotes.some(f => f.startsWith('*')))
 })
 
-test('Le contexte et « Ce que ces données ne disent pas » : le recul, sa limite, et la valeur d\'une intervention', () => {
-  assert.match(plain(report.context), /Depuis novembre 2025, elle recule chaque mois\. /)
+test('« Ce que ces données ne disent pas » : la valeur d\'une intervention, et aucune note sur la rédaction', () => {
   assert.ok(report.notSaid.some(s => /Ce que vaut une intervention/.test(s) && /ni des coûts, ni des outils déjà en place, ni de la faisabilité/.test(s)))
   assert.ok(report.notSaid.some(s => /une offre ne décrit pas les tâches du poste/.test(s)))
-  assert.ok(report.footnotes.some(f => /Tâches et interventions : rédigées par Claude/.test(plain(f))))
+  assert.ok(!report.footnotes.some(f => /rédigées par Claude/.test(f)))
   assert.ok(!report.footnotes.some(f => /proposition|citées telles quelles/i.test(f)))
 })
 
 test("Le texte écrit par l'app : ni consigne ni cause, et une espace insécable avant « : », « % », « » » et après « « »", () => {
-  const written = [report.title, report.subtitle, ...report.essentials, report.topTasksIntro, report.context,
-    ...shown.map(o => o.name), ...report.excluded.map(x => x.text),  // les tâches OaSIS sont citées telles quelles
-    ...report.notSaid, ...report.footnotes].join('\n')
+  const written = [report.title, report.subtitle, ...report.essentials, report.topTasksIntro,
+    ...shown.map(o => o.name), ...report.notSaid, ...report.footnotes].join('\n')
   assert.doesNotMatch(written, /recommand|il faut|devrait|à cause|parce que|grâce à/i)
   assert.doesNotMatch(written, / [:%»]|« /)
 })
