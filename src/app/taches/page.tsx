@@ -6,9 +6,9 @@ import { formatInt } from '@/components/occupations/display'
 import OpenFromHash from '@/components/tasks/OpenFromHash'
 import TaskRow, { ROW_GRID } from '@/components/tasks/TaskRow'
 
-// Page Tâches (refonte « Tâches » de la V2) : les tâches répétitives encore demandées, classées
-// par la demande des métiers qui les font, avec le signal, la tendance, les domaines et, pour
-// les métiers qui ressortent, une proposition rédigée par IA. Tout est calculé dans src/lib/data.
+// Page Tâches : l'index des fiches. Les 10 types de tâches automatisables des fiches métier, classés
+// par la demande des métiers qui les font, avec le signal, la tendance et les domaines ; chaque type se
+// déplie sur ses métiers, liés à leur fiche. Tout est calculé dans src/lib/data.
 
 const CARD = 'bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]'
 const HEAD = 'text-[10px] font-black uppercase tracking-wide text-[#A0A4A8]'
@@ -31,11 +31,11 @@ export default async function TasksPage() {
       <OpenFromHash />
       <PageHeader
         title="Tâches automatisables encore demandées"
-        subtitle={`Les tâches répétitives de la description officielle (OaSIS) des ${ranking.nRanked} métiers classés (les métiers suivis qui ont un score général, hors code à vérifier), du plus au moins demandé. Une tâche est demandée par les offres des métiers qui la font.`}
+        subtitle={`Les 10 types de tâches automatisables des fiches des ${ranking.nRanked} métiers classés (les métiers suivis qui ont un score général, hors code à vérifier), du plus au moins demandé. Chaque type mène aux fiches des métiers qui le font. Une tâche est demandée par les offres des métiers qui la font.`}
       />
 
       <section className={`${CARD} flex gap-2`}>
-        <Fact value={`${ranking.nWithTasks} métiers sur ${ranking.nRanked}`} label="ont au moins une tâche répétitive dans leur description officielle." />
+        <Fact value={`${ranking.nWithTasks} métiers sur ${ranking.nRanked}`} label="ont au moins une tâche automatisable sur leur fiche." />
         <Fact value={`${formatInt(ranking.demandWithTasks)} offres`} label="publiées par ces métiers sur les 12 derniers mois." />
         <div className="flex-1 bg-[#FAFBFC] border border-[#F0F2F4] rounded-2xl p-4 flex items-center">
           <p className="text-[13px] font-bold text-[#1A1C1E] leading-snug">{trendSentence}</p>
@@ -73,16 +73,13 @@ export default async function TasksPage() {
         <ul className="flex flex-col gap-2 text-[13px] text-[#1A1C1E] leading-relaxed list-disc pl-5">
           <li>
             <span className="font-bold">Quelles offres citent la tâche.</span>{' '}Les offres ne décrivent pas les tâches.
-            La demande d&apos;une tâche est celle des métiers qui la font, d&apos;après leur description officielle,
-            et un métier compte dans chacune de ses tâches.
+            La demande d&apos;une tâche est celle des métiers qui la font, d&apos;après leur fiche, et un métier compte
+            dans chacune de ses tâches.
           </li>
           <li>
-            <span className="font-bold">Si une proposition convient à un employeur.</span>{' '}Elle est rédigée par IA à
-            partir des tâches, sans connaître l&apos;entreprise&nbsp;: volumes, coûts, outils déjà en place et
+            <span className="font-bold">Si une intervention convient à un employeur.</span>{' '}Elle est rédigée par IA à
+            partir des tâches du métier, sans connaître l&apos;entreprise&nbsp;: volumes, coûts, outils déjà en place et
             faisabilité restent à vérifier. C&apos;est une piste, pas une recommandation.
-          </li>
-          <li>
-            <span className="font-bold">Le secteur de toutes les offres.</span>{' '}Seules les offres directes le donnent.
           </li>
           <li>
             <span className="font-bold">La cause d&apos;un recul.</span>{' '}Une tendance est un signal, pas une preuve

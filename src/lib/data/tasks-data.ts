@@ -1,14 +1,15 @@
-// Les données de la page Tâches (refonte « Tâches » de la V2) : les métiers de la vitrine, lus en
-// direct dans Supabase avec leur famille et leurs secteurs, les tâches OaSIS (oasis-duties.json) et
-// les propositions rédigées par IA (task-proposals.json). Le classement est fait par tasks.ts.
+// Les données de la page Tâches (index des fiches) : les métiers de la vitrine, lus en direct dans
+// Supabase avec leur famille et leurs secteurs, et leurs fiches (occupation-profiles.json, typées avec
+// oasis-duties.json). Le classement est fait par tasks.ts.
 
 import { EXCLUDED_OPPORTUNITIES } from './notes'
 import oasisDuties from './oasis-duties.json'
+import { profileViews, type ProfileContent } from './occupation-profile'
+import occupationProfiles from './occupation-profiles.json'
 import { getOccupations } from './occupations'
 import { selectRows } from './supabase'
 import { chunk } from './transform'
-import taskProposals from './task-proposals.json'
-import { buildTaskRanking, describeTrends, toTaskOccupation, type TaskProposal, type TaskRanking } from './tasks'
+import { buildTaskRanking, describeTrends, toTaskOccupation, type TaskRanking } from './tasks'
 import type { OccupationFamilyLabelRow, OccupationSector } from './types-occupations'
 
 export interface TasksPage {
@@ -40,8 +41,9 @@ export async function getTasks(): Promise<TasksPage> {
 
   const occupations = showcase.map(o =>
     toTaskOccupation(o, familyByCode.get(o.noc21_code) ?? null, sectorsByCode.get(o.noc21_code) ?? []))
-  const ranking = buildTaskRanking(occupations, oasisDuties.duties as Record<string, string[]>,
-    taskProposals.proposals as Record<string, TaskProposal>)
+  const profiles = profileViews(occupationProfiles.profiles as Record<string, ProfileContent>,
+    oasisDuties.duties as Record<string, string[]>)
+  const ranking = buildTaskRanking(occupations, profiles)
   return {
     ranking,
     trendSentence: describeTrends(ranking.tasks),

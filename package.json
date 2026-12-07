@@ -8,7 +8,6 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test 'src/**/*.test.mjs'",
-    "propositions": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/propositions.mjs",
     "fiches": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/fiches.mjs"
   },
   "dependencies": {

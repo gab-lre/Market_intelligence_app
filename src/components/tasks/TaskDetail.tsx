@@ -1,72 +1,47 @@
 import Link from 'next/link'
-import { formatDuty, type TaskSummary } from '@/lib/data'
-import { formatInt, formatShare } from '@/components/occupations/display'
-import ProposalBlock from './ProposalBlock'
-import { BLOCK_TITLE, NOTE, TEXT } from './display'
+import type { TaskSummary } from '@/lib/data'
+import { formatInt } from '@/components/occupations/display'
+import { APPROACH_LABEL, BADGE, BLOCK_TITLE, NOTE } from './display'
 
-// Le détail d'une tâche dépliée : ce qu'elle recouvre, où elle est demandée, puis les métiers
-// retenus et leurs propositions IA, et la liste des autres métiers qui la font.
+// Le détail d'une tâche dépliée : un index des fiches. Une ligne par métier qui la fait, du plus au
+// moins demandé : son nom (lien vers sa fiche), ses offres, sa tâche et ses interventions telles que sa
+// fiche les nomme. Le détail de chaque intervention (comment, ce qui reste humain) est sur la fiche.
 
-const shareList = (items: { label: string; share: number }[]) =>
-  items.map(i => `${i.label} (${formatShare(i.share, 0)})`).join(', ')
+const GRID = 'grid grid-cols-[minmax(0,1.2fr)_110px_minmax(0,1.2fr)_minmax(0,1.4fr)] gap-4'
 
 export default function TaskDetail({ task }: { task: TaskSummary }) {
-  const selected = task.occupations.filter(o => o.selected)
-  const others = task.occupations.filter(o => !o.selected)
-  // 2 tâches citées : la 1re de chacun des 2 métiers les plus demandés
-  const quotes = task.occupations.slice(0, 2).map(o => ({ code: o.code, name: o.name, duty: formatDuty(o.duties[0]) }))
-
   return (
-    <div className="px-4 pb-5 pt-1 flex flex-col gap-5">
-      <div className="grid grid-cols-2 gap-8">
-        <section className="flex flex-col gap-2">
-          <h3 className={BLOCK_TITLE}>Ce que ça recouvre</h3>
-          {quotes.map(q => (
-            <p key={q.code} className={TEXT}>
-              «&nbsp;{q.duty}&nbsp;» <span className="text-[#707478]">({q.name})</span>
-            </p>
-          ))}
-          <p className={NOTE}>Tâches citées telles quelles de la description officielle (OaSIS 2025).</p>
-        </section>
-
-        <section className="flex flex-col gap-2">
-          <h3 className={BLOCK_TITLE}>Où</h3>
-          <p className={TEXT}><span className="font-bold">Domaines&nbsp;:</span> {shareList(task.domains)}.</p>
-          <p className={TEXT}>
-            <span className="font-bold">Secteurs&nbsp;:</span>{' '}
-            {task.sectors.length > 0 ? `${shareList(task.sectors)}.` : 'non indiqués.'}
-          </p>
-          <p className={NOTE}>
-            Le secteur n&apos;est connu que pour les offres directes, soit {formatShare(task.sectorKnownShare, 0)}{' '}des
-            offres de ces métiers&nbsp;: les sites partenaires ne le donnent pas.
-          </p>
-        </section>
+    <div className="px-4 pb-5 pt-1 flex flex-col gap-2">
+      <p className={NOTE}>
+        Les métiers qui font cette tâche, du plus au moins demandé. Le détail de chaque intervention est sur la
+        fiche du métier.
+      </p>
+      <div className={`${GRID} pb-1 border-b border-[#F0F2F4]`}>
+        <span className={BLOCK_TITLE}>Métier</span>
+        <span className={`${BLOCK_TITLE} text-right`}>Offres, 12 mois</span>
+        <span className={BLOCK_TITLE}>Tâche</span>
+        <span className={BLOCK_TITLE}>Intervention</span>
       </div>
-
-      <section className="flex flex-col gap-2">
-        <h3 className={BLOCK_TITLE}>Métiers et propositions</h3>
-        <p className={NOTE}>
-          Les métiers qui pèsent le plus dans la tâche, et ceux dont la part des offres monte. Les propositions
-          sont rédigées par IA (Claude) à partir des tâches OaSIS&nbsp;: des pistes à valider avec l&apos;employeur
-          (volumes, coûts, outils en place), pas des recommandations.
-        </p>
-        <div className="grid grid-cols-2 gap-2">
-          {selected.map(o => <ProposalBlock key={o.code} occupation={o} />)}
-        </div>
-        {others.length > 0 && (
-          <p className={NOTE}>
-            <span className="font-bold">Aussi dans cette tâche&nbsp;:</span>{' '}
-            {others.map((o, i) => (
-              <span key={o.code}>
-                {i > 0 && ', '}
-                <Link href={`/occupations/${o.code}`} className="hover:underline">{o.name}</Link>
-                {' '}({formatInt(o.n12m)})
-              </span>
-            ))}
-            .
-          </p>
-        )}
-      </section>
+      <ul className="flex flex-col">
+        {task.occupations.map(o => (
+          <li key={o.code} className={`${GRID} py-2 border-b border-[#F4F6F8] last:border-b-0 text-[13px] leading-snug`}>
+            <Link href={`/occupations/${o.code}`} className="font-bold text-[#1A1C1E] hover:text-[#257b57] hover:underline">
+              {o.name}
+            </Link>
+            <span className="text-right font-bold text-[#1A1C1E]">{formatInt(o.n12m)}</span>
+            <span className="text-[#4A4E52]">{o.tasks.join(' · ')}</span>
+            <span className="flex flex-col gap-1">
+              {o.interventions.length === 0 && <span className="text-[#A0A4A8]">—</span>}
+              {o.interventions.map(i => (
+                <span key={i.title} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="text-[#1A1C1E]">{i.title}</span>
+                  <span className={`${BADGE} bg-[#E6F4EA] text-[#257b57]`}>{APPROACH_LABEL[i.approach]}</span>
+                </span>
+              ))}
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

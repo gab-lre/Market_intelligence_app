@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { classifyDuty } from './opportunity.ts'
-import { tasksHash } from './proposals.ts'
+import { tasksHash } from './publication.ts'
 import {
   PROFILE_PROMPT_VERSION, checkProfile, checkProfiles, profilesToDo, stampProfiles,
 } from './profiles-check.ts'

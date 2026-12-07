@@ -1,19 +1,20 @@
-// Le rapport « Tâches automatisables encore demandées » (refonte « Tâches ») : il résume la page
-// Tâches pour une édition figée (report-edition.json), avec les tâches OaSIS (oasis-duties.json)
-// et les propositions rédigées par IA (task-proposals.json). Chaque affirmation a sa vérification
+// Le rapport « Tâches automatisables encore demandées » : il résume la page Tâches pour une édition
+// figée (report-edition.json), avec les tâches et les interventions des fiches métier
+// (occupation-profiles.json, rédigées par IA). Chaque affirmation a sa vérification
 // dans checkTaskClaims : si l'une est fausse, le rapport ne se construit pas. Fonctions pures,
 // testées dans tasks-report.test.mjs (imports en .ts pour node --test).
 
 import { int } from './families-text.ts'
 import { EXCLUDED_OPPORTUNITIES, OCCUPATION_NOTES } from './notes.ts'
-import { TASK_RULES, classifyDuty, formatDuty, type TaskType } from './opportunity.ts'
+import type { OccupationProfileView, ProfileInterventionView } from './occupation-profile.ts'
+import { TASK_RULES, type TaskType } from './opportunity.ts'
 import {
   contextClaims, describeContext, editionSubtitle, joinFr, keep, knownSectorShare, notedPostings,
   type ReportEdition,
 } from './report-context.ts'
 import {
-  RISING_PCT, SIGNAL_TEXT, STABLE_PCT, TOP_PER_TASK, buildTaskRanking, editionTaskOccupations, trendDirection,
-  type Approach, type TaskProposal, type TaskRanking, type TaskSignal,
+  SIGNAL_TEXT, STABLE_PCT, buildTaskRanking, editionTaskOccupations, trendDirection,
+  type Approach, type TaskRanking, type TaskSignal,
 } from './tasks.ts'
 
 /** Les tâches détaillées dans le rapport, et le nombre de métiers montrés pour chacune. */
@@ -21,7 +22,7 @@ const TOP_TASKS = 5
 const PER_TASK = 2
 
 export type TaskClaimId = 'gap_opposite' | 'declines_most_months' | 'lower_in_both_flows' | 'several_over_third'
-  | 'all_decline' | 'sector_mostly_unknown' | 'top_tasks_have_proposals' | 'excluded_note_current'
+  | 'all_decline' | 'sector_mostly_unknown' | 'top_tasks_have_interventions' | 'excluded_note_current'
 
 /** Une ligne du tableau des 10 tâches. */
 export interface ReportTaskRow {
@@ -31,9 +32,9 @@ export interface ReportTaskRow {
   domain: string
 }
 
-/** Un métier montré pour une tâche : son nom (avec * s'il a une note de lecture), sa 1re tâche
- *  OaSIS de ce type et la proposition rédigée par IA. */
-export interface ReportTaskOccupation { code: string; name: string; duty: string; proposal: TaskProposal }
+/** Un métier montré pour une tâche : son nom (avec * s'il a une note de lecture), et la 1re intervention
+ *  de sa fiche pour ce type, avec le nom de la tâche qu'elle vise. */
+export interface ReportTaskOccupation { code: string; name: string; task: string; intervention: ProfileInterventionView }
 
 export interface ReportTask {
   type: TaskType; rank: number; label: string; examples: string; occupations: ReportTaskOccupation[]
@@ -53,20 +54,21 @@ export interface TasksReport {
   notSaid: string[]; footnotes: string[]
 }
 
-const rankingOf = (e: ReportEdition, duties: Record<string, string[]>, proposals: Record<string, TaskProposal>) =>
-  buildTaskRanking(editionTaskOccupations(e), duties, proposals)
+type Profiles = Record<string, OccupationProfileView>
+
+const rankingOf = (e: ReportEdition, profiles: Profiles) => buildTaskRanking(editionTaskOccupations(e), profiles)
 
 /** Les métiers classés de l'édition : un score général, hors code à vérifier. */
 const rankedOf = (e: ReportEdition) =>
   e.showcase.occupations.filter(o => o.overall_score !== null && !(o.noc21_code in EXCLUDED_OPPORTUNITIES))
 
-/** Pour chacune des 5 premières tâches, 2 métiers retenus qui ont une proposition : les plus demandés
+/** Pour chacune des 5 premières tâches, 2 métiers qui ont une intervention de ce type : les plus demandés
  *  de ceux qui ne sont pas déjà montrés pour une tâche mieux classée, puis, à défaut, les plus demandés
  *  de ceux déjà montrés. Ils restent dans l'ordre de la demande. */
 function pickShown(ranking: TaskRanking) {
   const seen = new Set<string>()
   return ranking.tasks.slice(0, TOP_TASKS).map(task => {
-    const candidates = task.occupations.filter(o => o.selected && o.proposal)
+    const candidates = task.occupations.filter(o => o.interventions.length > 0)
     const chosen = [...candidates.filter(o => !seen.has(o.code)), ...candidates.filter(o => seen.has(o.code))]
       .slice(0, PER_TASK)
     for (const o of chosen) seen.add(o.code)
@@ -75,10 +77,8 @@ function pickShown(ranking: TaskRanking) {
 }
 
 /** Les affirmations FAUSSES dans cette édition (un tableau vide : tout est vrai). */
-export function checkTaskClaims(
-  e: ReportEdition, duties: Record<string, string[]>, proposals: Record<string, TaskProposal>,
-): TaskClaimId[] {
-  const ranking = rankingOf(e, duties, proposals)
+export function checkTaskClaims(e: ReportEdition, profiles: Profiles): TaskClaimId[] {
+  const ranking = rankingOf(e, profiles)
   const occupation = (code: string) => e.showcase.occupations.find(o => o.noc21_code === code)
   const holds: Record<TaskClaimId, boolean> = {
     // Le contexte (report-context.ts)
@@ -90,8 +90,8 @@ export function checkTaskClaims(
     all_decline: ranking.tasks.every(t => trendDirection(t.trendPct) === 'recul'),
     // L'essentiel : « le secteur n'est connu que pour X % des offres » : une minorité.
     sector_mostly_unknown: knownSectorShare(rankedOf(e)) < 0.5,
-    // Les 5 tâches : 2 métiers chacune, avec leur proposition (sinon : npm run propositions -- a-faire).
-    top_tasks_have_proposals: pickShown(ranking).every(s => s.picked.length === PER_TASK),
+    // Les 5 tâches : 2 métiers chacune, avec une intervention de leur fiche pour ce type.
+    top_tasks_have_interventions: pickShown(ranking).every(s => s.picked.length === PER_TASK),
     // L'encadré : la note d'un métier écarté cite le nombre d'offres de cette édition.
     excluded_note_current: Object.keys(EXCLUDED_OPPORTUNITIES).every(code => {
       const o = occupation(code)
@@ -104,13 +104,11 @@ export function checkTaskClaims(
 const quoted = (label: string) => `« ${label} »`
 
 /** Le rapport complet. Lève une erreur si une affirmation n'est plus vraie dans cette édition. */
-export function buildTasksReport(
-  e: ReportEdition, duties: Record<string, string[]>, proposals: Record<string, TaskProposal>,
-): TasksReport {
-  const failing = checkTaskClaims(e, duties, proposals)
+export function buildTasksReport(e: ReportEdition, profiles: Profiles): TasksReport {
+  const failing = checkTaskClaims(e, profiles)
   if (failing.length > 0) throw new Error(`Affirmations fausses dans l'édition : ${failing.join(', ')}`)
 
-  const ranking = rankingOf(e, duties, proposals)
+  const ranking = rankingOf(e, profiles)
   const tasks = ranking.tasks
   const n = tasks.length
 
@@ -131,8 +129,8 @@ export function buildTasksReport(
   const nLead = sameLead === -1 ? n : sameLead
   const essentials = [
     `Parmi les ${ranking.nRanked} métiers classés (les métiers suivis qui ont un score général, hors code à ` +
-      `vérifier), ${ranking.nWithTasks} ont au moins une tâche répétitive dans leur description officielle ` +
-      `(OaSIS) ; ils ont publié ${int(ranking.demandWithTasks)} offres sur les 12 derniers mois.`,
+      `vérifier), ${ranking.nWithTasks} ont au moins une tâche automatisable sur leur fiche ; ils ont publié ` +
+      `${int(ranking.demandWithTasks)} offres sur les 12 derniers mois.`,
     `Les ${overThird.length} tâches les plus demandées sont ${joinFr(overThird.map(t => quoted(t.label)))} : pour ` +
       "chacune, les métiers qui la font publient plus d'1 offre sur 3 de celles des métiers classés. " +
       `${strong} des ${n} tâches ont un signal fort : ${SIGNAL_TEXT.fort}.`,
@@ -150,28 +148,28 @@ export function buildTasksReport(
     signal: t.signal, trendPct: t.trendPct, domain: t.domains[0]?.label ?? '—',
   }))
 
-  // Les 5 tâches les plus demandées, et le compte des approches de toutes les propositions
+  // Les 5 tâches les plus demandées, et le compte des approches de toutes les interventions
   const topTasks = pickShown(ranking).map(({ task, picked }) => ({
     type: task.type, rank: task.rank, label: task.label, examples: task.examples,
     occupations: picked.map(o => ({
-      code: o.code, name: name(o.code, o.name), duty: formatDuty(o.duties[0]), proposal: o.proposal as TaskProposal,
+      code: o.code, name: name(o.code, o.name), task: o.interventions[0].taskName, intervention: o.interventions[0],
     })),
   }))
-  const all = tasks.flatMap(t => t.occupations).filter(o => o.selected && o.proposal)
-  const count = (a: Approach) => all.filter(o => o.proposal?.approach === a).length
-  const topTasksIntro = `Pour chacune des ${TOP_TASKS} tâches les plus demandées : ${PER_TASK} métiers, leur ` +
-    'première tâche OaSIS de ce type et la proposition rédigée par IA pour eux. Ce sont, parmi les métiers ' +
-    `retenus pour une proposition (les ${TOP_PER_TASK} qui pèsent le plus dans la tâche et ceux dont la part des ` +
-    `offres monte d'au moins ${RISING_PCT} % sur un an), les ${PER_TASK} plus demandés qui ne sont pas déjà cités ` +
-    "plus haut (à défaut, les plus demandés de ceux déjà cités) ; la page Tâches les montre tous. Sur les " +
-    `${all.length} propositions de l'app, ${count('outil')} s'appuient sur un outil existant, ` +
-    `${count('assistant')} sur un assistant IA et ${count('processus')} sur l'automatisation d'un processus.`
+  // Chaque intervention vise une seule tâche, donc un seul type : elle n'est comptée qu'une fois
+  const all = tasks.flatMap(t => t.occupations.flatMap(o => o.interventions))
+  const count = (a: Approach) => all.filter(i => i.approach === a).length
+  const topTasksIntro = `Pour chacune des ${TOP_TASKS} tâches les plus demandées : ${PER_TASK} métiers, la tâche ` +
+    `de leur fiche et l'intervention possible qu'elle propose. Ce sont les ${PER_TASK} plus demandés qui ont une ` +
+    'intervention pour cette tâche et ne sont pas déjà cités plus haut (à défaut, les plus demandés de ceux déjà ' +
+    `cités) ; la page Tâches les montre tous. Sur les ${all.length} interventions des métiers classés, ` +
+    `${count('outil')} s'appuient sur un outil existant, ${count('assistant')} sur un assistant IA et ` +
+    `${count('processus')} sur l'automatisation d'un processus.`
 
   // L'encadré : les métiers écartés, leur note et les tâches où leurs offres auraient compté
   const excluded = Object.keys(EXCLUDED_OPPORTUNITIES).flatMap(code => {
     const o = e.showcase.occupations.find(x => x.noc21_code === code)
     if (!o) return []
-    const types = new Set((duties[code] ?? []).map(classifyDuty))
+    const types = new Set((profiles[code]?.tasks ?? []).map(t => t.type))
     const labels = TASK_RULES.filter(r => types.has(r.type)).map(r => quoted(r.label))
     const where = labels.length > 0 ? ` Sans cet écart, ses offres compteraient dans ${joinFr(labels)}.` : ''
     return [{ code, name: o.name, text: keep(`${o.name} (${code}). ${OCCUPATION_NOTES[code] ?? ''}${where} Une ` +
@@ -179,7 +177,7 @@ export function buildTasksReport(
   })
 
   const notSaid = [
-    'Ce que vaut une proposition : rédigée par IA à partir des seules tâches OaSIS du métier, elle ne tient ' +
+    'Ce que vaut une intervention : rédigée par IA à partir des seules tâches OaSIS du métier, elle ne tient ' +
       'compte ni des coûts, ni des outils déjà en place, ni de la faisabilité. C’est un point de départ, à ' +
       'valider avec l’employeur.',
     'Quelles offres citent une tâche : une offre ne décrit pas les tâches du poste. La demande d’une tâche est ' +
@@ -196,10 +194,9 @@ export function buildTasksReport(
     `Demande : les offres des 12 derniers mois des métiers qui font la tâche. Signal fort : ${SIGNAL_TEXT.fort} ; ` +
       `moyen : ${SIGNAL_TEXT.moyen} ; faible : ${SIGNAL_TEXT.faible}. Tendance : l’évolution sur un an de la ` +
       `part des offres de ces métiers, stable entre −${STABLE_PCT} % et +${STABLE_PCT} %.`,
-    'Tâches : OaSIS 2025 v1.0, Fonctions principales (EDSC), citées telles quelles et coupées après 2 lignes ; ' +
-      'la règle de l’app (page Méthode) repère les tâches répétitives et leur donne un des 10 types.',
-    'Propositions : rédigées par Claude (Anthropic) dans Claude Code, avec une consigne versionnée, à partir des ' +
-      'tâches OaSIS du métier ; « automatisable en grande partie » ou « en partie » est une estimation de l’IA.',
+    'Tâches et interventions : rédigées par Claude (Anthropic) dans Claude Code, avec une consigne versionnée, ' +
+      'à partir des tâches OaSIS 2025 du métier (Fonctions principales, EDSC) ; c’est sa fiche. Le type d’une tâche ' +
+      'vient de la règle de l’app (page Méthode).',
     'Métiers suivis, métiers classés et domaines (les familles de métiers) : voir la page Méthode.',
   ]
 

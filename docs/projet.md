@@ -1,6 +1,6 @@
 # Projet : MVP Guichet-Emplois
 
-Référence pour Claude Code. Mis à jour le 2026-12-06 (fiche métier refaite, étape 11h). Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
+Référence pour Claude Code. Mis à jour le 2026-12-06 (page Tâches en index des fiches, étape 11j). Le plan détaillé (avec les scores RICE) est dans le Claude Doc « Plan MVP Guichet-Emplois ».
 
 ## But
 
@@ -273,7 +273,7 @@ Seuls les agrégats partent en ligne. Le schéma est dans `supabase/migrations/`
 
 ## Refonte « Tâches » (étape 11g)
 
-*Remplace, dans la V2 (section précédente), la fiche opportunité centrée sur le métier, le top 10 du tableau de bord, la piste tirée d'une règle et le rapport « Où sont les opportunités d'automatisation ». La règle des types de tâches et ses corrections restent.*
+*Remplace, dans la V2 (section précédente), la fiche opportunité centrée sur le métier, le top 10 du tableau de bord, la piste tirée d'une règle et le rapport « Où sont les opportunités d'automatisation ». La règle des types de tâches et ses corrections restent. Ses propositions IA et la sélection des métiers sont retirées à l'étape 11j (tag Git `propositions-v1`) : la page Tâches devient l'index des fiches.*
 
 - **But** (Gabriel, 5 décembre 2026) : mettre les tâches au centre, pour que l'utilisateur comprenne quelles tâches automatisables sont encore demandées, si le signal est fort, dans quel domaine ou secteur, et pour quelle application métier ; avec, pour les tâches et métiers qui ressortent, une proposition rédigée par IA (outil existant, automatisation d'un processus ou assistant IA). Branches `taches-*`, 7 PR empilées sur #30, de #31 à #37.
 - **Décisions de Gabriel** : une nouvelle page « Tâches » dans le menu, juste après le tableau de bord ; une ligne par type de tâche (les 10 types de `TASK_RULES`), détaillée par métier ; les propositions rédigées par Claude dans une session Claude Code (pas d'API, pas de dépendance, pas de coût) ; le classement par la demande (une donnée), l'automatisabilité estimée par l'IA en badge.
@@ -317,6 +317,18 @@ Seuls les agrégats partent en ligne. Le schéma est dans `supabase/migrations/`
 - **Retirés** : la carte « Opportunité » (`OpportunityCard.tsx`, `fiche-opportunity.ts`), et dans `opportunity.ts` `pickTasks`, `explainSignal`, `describeWhere`, `buildOpportunity`, `MAX_TASKS` et `MAX_PER_TYPE`, avec leurs tests. La page Méthode, section 6, décrit la nouvelle fiche.
 - **À décider ensuite** : il y a maintenant 2 textes IA par métier, les interventions de sa fiche et les propositions de la page Tâches. Une fois la fiche validée, Gabriel décide du sort de la page Tâches, qui pourrait par exemple lire les interventions des fiches.
 
+## Page Tâches en index des fiches (étape 11j)
+
+*Remplace les propositions IA de la refonte « Tâches » (11g). Conception : `docs/superpowers/specs/2026-12-06-taches-index-familles-filtre-design.md` ; plan : `docs/superpowers/plans/2026-12-06-taches-index.md`.*
+
+- **But** (Gabriel, 6 décembre 2026) : 2 pages répondent aux 3 questions, la liste des métiers (quels métiers automatisables sont encore demandés) et la fiche (ce que fait le métier, comment un cabinet peut intervenir). Toute autre page mène vers une fiche ou résume les fiches, sans produire son propre contenu : une seule source de texte IA, les fiches.
+- **Décisions de Gabriel** : la page Tâches devient un index ; ses 55 propositions sont retirées ; une tâche dépliée montre, pour chaque métier, son nom (lien vers sa fiche), ses offres sur 12 mois, sa tâche (le nom de sa fiche), le titre de l'intervention et son approche ; le détail reste sur la fiche. La page Familles deviendra un filtre sur la liste (étape 11k).
+- **La source** : un métier compte dans un type si sa fiche montre une tâche de ce type (le type de sa 1re source OaSIS typée). Avant, c'était sa description OaSIS : 11 couples métier × type n'apparaissaient pas sur la fiche (13110, 13111, 13112, 14100 ×3, 14101, 14200, 14402, 14403 ×2), et un lien de la page Tâches aurait mené à une fiche qui ne parle pas de la tâche. Testé : chaque métier rangé sous un type a une tâche de ce type sur sa fiche.
+- **Résultat** (décembre 2026) : toujours 40 métiers sur 47 avec au moins une tâche, 49 945 offres, et toutes les tâches reculent sur un an. L'ordre change : Documents (27 726 offres, 24 métiers), Demandes (21 851), Rendez-vous (20 336), Facturation (16 158), Saisie (14 466, contre 21 830 : plusieurs métiers avaient des tâches de saisie dans OaSIS que leur fiche ne reprend pas), Classement (12 844, passe de fort à moyen), Commandes, Données, Vérification, Programmation. 5 signaux forts au lieu de 7 ; 3 tâches au-dessus d'1 offre sur 3 au lieu de 4. Le premier domaine des Documents devient « Administration et finance spécialisées ».
+- **Le rapport** : pour chacune des 5 tâches de tête, les 2 métiers les plus demandés qui ont une intervention de ce type (pas encore cités de préférence), avec leur tâche et leur intervention (comment, ce qui reste humain). Nouvelle règle vérifiée : `top_tasks_have_interventions`. 96 interventions des métiers classés : 52 outils existants, 16 assistants IA, 28 automatisations de processus. 32124 (note de lecture) est cité pour la Saisie, avec son astérisque.
+- **Cas à relire** : le type d'une tâche vient de la règle, pas de l'IA ; « Tenue des dossiers des conducteurs » (14404) est ainsi rangée sous Facturation, parce que sa 1re source OaSIS est typée « facturation ». La fiche montre le même type.
+- **Retirés** : `task-proposals.json`, `proposals.ts` et son test, `scripts/propositions.mjs` et `npm run propositions`, `docs/ia/consigne-propositions.md`, `ProposalBlock` et `ProposalBox`, la sélection des métiers (`selectForProposal`, `TOP_PER_TASK`, `RISING_PCT`), et dans le dépliant les citations OaSIS et les secteurs. Tout reste sous le tag Git `propositions-v1`. `tasksHash`, `checkText` et la lecture de `data/publish`, qui servent au script des fiches, passent dans `publication.ts`.
+
 ## Comment conclure
 
 On compare à un groupe témoin, on teste un effet de dose et on vérifie la robustesse. On écrit « associé à », jamais « causé par ». Les limites à afficher :
@@ -346,7 +358,9 @@ Rien n'est supprimé. Les pages Rapports, Profil, Mes Documents et Aide, et les 
     - 11e ✅ En-tête et menu du MVP, avant la mise en ligne : l'app SaaS est rangée (tag Git `saas-v1`, et toujours là sans le flag) ; en mode MVP, Today/Week/Month, le profil « Admin User », la cloche, la rubrique « Compte » et Déconnexion disparaissent. À leur place : la recherche d'un métier (nom ou début du code CNP, sans tenir compte des majuscules ni des accents ; Entrée ouvre la liste filtrée, le rang reste celui de toute la vitrine), le badge « MVP · version de démonstration », le bouton « Guide ? » et, en bas du menu, « Réalisé par Gabriel Lorée » avec LinkedIn et GitHub (le portfolio s'ajoute dans `src/lib/author.ts`). Today/Week/Month n'avaient pas de sens : les données sont mensuelles et les scores portent sur 12 mois.
     - 11f 🟠 V2 « Du signal à l'action » (branche `v2-opportunites`, 7 PR de #23 à #29, puis les corrections de la relecture finale en #30, à relire et fusionner par Gabriel) : voir la section V2. Sa page centrée sur le métier est remplacée par l'étape 11g.
     - 11g 🟠 Refonte « Tâches » (branches `taches-*`, 7 PR de #31 à #37, empilées sur #30, puis les corrections de la relecture finale en #38, à relire et fusionner par Gabriel) : voir la section « Refonte « Tâches » ».
-    - 11h 🟠 Fiche métier refaite (branches `fiche-donnees`, `fiche-page`, `fiche-relecture` et `fiche-automatisable`, PR #41 à #44, empilées sur #38, à relire et fusionner par Gabriel) : voir la section « Fiche métier refaite ». La page Tâches est à revoir ensuite, sans nouvelle fonctionnalité avant la mise en ligne.
+    - 11h 🟠 Fiche métier refaite (branches `fiche-donnees`, `fiche-page`, `fiche-relecture` et `fiche-automatisable`, PR #41 à #44, empilées sur #38, à relire et fusionner par Gabriel) : voir la section « Fiche métier refaite ». 11201 passe en « Non classé » (PR #45).
+    - 11j 🟠 Page Tâches en index des fiches (branche `taches-index-donnees`, empilée sur #45, à relire et fusionner par Gabriel) : voir la section « Page Tâches en index des fiches ».
+    - 11k ⬜ Familles en filtre sur la liste des métiers (la page Familles est supprimée).
 12. ❌ IA pour les intitulés ambigus : abandonnée le 2026-12-03 (le code CNP couvre plus de 97 % des offres, et les textes de l'app viennent d'un gabarit testé).
 13. 🔴 Mise en ligne sur Vercel (Gabriel).
 14. README, CV, LinkedIn.
