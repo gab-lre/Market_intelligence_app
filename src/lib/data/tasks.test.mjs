@@ -9,7 +9,7 @@ import { profileViews } from './occupation-profile.ts'
 import { classifyDuty } from './opportunity.ts'
 import {
   SIGNAL_MEDIUM, SIGNAL_STRONG, buildTaskRanking, describeTrends, editionTaskOccupations,
-  taskLines, taskSignal, taskTrend, toTaskOccupation, topTasks, trendDirection,
+  taskSignal, taskTrend, toTaskOccupation, topTasks, trendDirection,
 } from './tasks.ts'
 
 const read = name => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf-8'))
@@ -156,17 +156,9 @@ test('topTasks : les 5 premières tâches, sans le détail par métier (le table
   assert.equal(topTasks(ranking.tasks, 3).length, 3)
 })
 
-test("taskLines : chaque intervention reste à côté de la tâche qu'elle vise", () => {
-  // 12200 a 2 tâches « documents » et une seule intervention pour elles : elle ne vise que l'une des 2
-  const line = task('documents').occupations.find(o => o.code === '12200')
-  const lines = taskLines(line)
-  assert.deepEqual(lines.map(l => l.task), line.tasks)
-  assert.deepEqual(lines.map(l => l.interventions.length).sort(), [0, 1])
-  for (const l of lines) assert.ok(l.interventions.every(i => i.taskName === l.task))
-  // Toutes les interventions du métier sont montrées, une seule fois
+test("buildTaskRanking : chaque tâche a une phrase courte pour son sous-titre", () => {
   for (const t of ranking.tasks) {
-    for (const o of t.occupations) {
-      assert.equal(taskLines(o).flatMap(l => l.interventions).length, o.interventions.length, `${t.type}:${o.code}`)
-    }
+    assert.match(t.summary, /^[A-ZÉ].{10,70}\.$/, t.type)  // une phrase courte, pas une liste de mots
   }
+  assert.equal(task('facturation').summary, 'Préparer les factures et la paie, suivre les paiements.')
 })

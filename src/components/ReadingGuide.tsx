@@ -90,8 +90,8 @@ export default function ReadingGuide({ facts }: { facts: GuideFacts | null }) {
               </Step>
               <Step number={2} title="Vérifier le signal et les métiers">
                 Le signal (fort, moyen, faible) dit le poids de la tâche dans les offres, et la tendance si cette part monte
-                ou recule sur un an. Dépliez la tâche&nbsp;: ses métiers, chacun avec sa tâche, son intervention s&apos;il en a
-                une, et un lien vers sa fiche. Les scores d&apos;un métier le
+                ou recule sur un an. Dépliez la tâche&nbsp;: ses métiers, chacun avec ses tâches et un lien vers sa
+                fiche. Les scores d&apos;un métier le
                 comparent aux autres&nbsp;: aucun n&apos;est un pourcentage d&apos;automatisation.
               </Step>
               <Step number={3} title="Ouvrir la fiche du métier">

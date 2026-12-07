@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { getTasks, SIGNAL_TEXT } from '@/lib/data'
+import { getTasks } from '@/lib/data'
 import CardTitle from '@/components/CardTitle'
 import PageHeader from '@/components/PageHeader'
 import { formatInt } from '@/components/occupations/display'
@@ -25,13 +25,13 @@ function Fact({ value, label }: { value: string; label: string }) {
 }
 
 export default async function TasksPage() {
-  const { ranking, trendSentence, excluded } = await getTasks()
+  const { ranking, trendSentence } = await getTasks()
   return (
     <div className="w-full flex-1 flex flex-col gap-2">
       <OpenFromHash />
       <PageHeader
         title="Tâches automatisables encore demandées"
-        subtitle={`Les 10 types de tâches automatisables des fiches des ${ranking.nRanked} métiers classés (les métiers suivis qui ont un score général, hors code à vérifier), du plus au moins demandé. Chaque type mène aux fiches des métiers qui le font. Une tâche est demandée par les offres des métiers qui la font.`}
+        subtitle={`Les tâches automatisables des ${ranking.nRanked} métiers classés, de la plus à la moins demandée. La demande d'une tâche, ce sont les offres des métiers qui la font.`}
       />
 
       <section className={`${CARD} flex gap-2`}>
@@ -45,7 +45,7 @@ export default async function TasksPage() {
       <section className={CARD}>
         <CardTitle
           title="Le classement"
-          subtitle={`Signal fort${NBSP}: la tâche pèse ${SIGNAL_TEXT.fort} ; moyen${NBSP}: ${SIGNAL_TEXT.moyen} ; faible${NBSP}: ${SIGNAL_TEXT.faible}. Tendance${NBSP}: l'évolution sur un an de la part des offres de ces métiers. Un clic déplie la tâche.`}
+          subtitle={`Signal${NBSP}: le poids de la tâche dans les offres (fort dès 1 offre sur 4, faible sous 1 sur 10). Tendance${NBSP}: son évolution sur un an. Cliquez sur une tâche pour voir ses métiers.`}
         />
         <div className={`${ROW_GRID} px-4 pb-2`}>
           <span className={`${HEAD} text-right`}>#</span>
@@ -59,13 +59,6 @@ export default async function TasksPage() {
         <div className="flex flex-col">
           {ranking.tasks.map(t => <TaskRow key={t.type} task={t} />)}
         </div>
-        {excluded.map(o => (
-          <p key={o.code} className="mt-3 px-4 text-[11px] text-[#707478]">
-            Hors{' '}
-            <Link href={`/occupations/${o.code}`} className="font-bold hover:underline">{o.name}</Link>
-            &nbsp;: code à vérifier.
-          </p>
-        ))}
       </section>
 
       <section className={CARD}>

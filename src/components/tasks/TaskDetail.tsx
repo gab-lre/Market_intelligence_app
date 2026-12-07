@@ -1,54 +1,59 @@
 import Link from 'next/link'
-import { taskLines, type TaskSummary } from '@/lib/data'
+import { ArrowUpRight } from 'lucide-react'
+import type { TaskSummary } from '@/lib/data'
 import { formatInt } from '@/components/occupations/display'
-import { APPROACH_LABEL, BADGE, BLOCK_TITLE, NOTE } from './display'
 
-// Le détail d'une tâche dépliée : un index des fiches. Une ligne par métier qui la fait, du plus au
-// moins demandé : son nom (lien vers sa fiche), ses offres, sa tâche et ses interventions telles que sa
-// fiche les nomme, chaque intervention à côté de la tâche qu'elle vise. Le détail de chaque intervention
-// (comment, ce qui reste humain) est sur la fiche.
+// Le détail d'une tâche dépliée : une carte qui liste les métiers qui la font, du plus au moins demandé,
+// sur le modèle du tableau de la page Métiers. Pour chacun : son nom (lien vers sa fiche), ses offres et
+// ses tâches de ce type, telles que sa fiche les nomme. Les interventions sont sur la fiche.
 
-const GRID = 'grid grid-cols-[minmax(0,1.2fr)_110px_minmax(0,1.2fr)_minmax(0,1.4fr)] gap-4'
+const TH = 'py-3 px-6 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8]'
 
 export default function TaskDetail({ task }: { task: TaskSummary }) {
   return (
-    <div className="px-4 pb-5 pt-1 flex flex-col gap-2">
-      <p className={NOTE}>
-        Les métiers qui font cette tâche, du plus au moins demandé. Le détail de chaque intervention est sur la
-        fiche du métier.
-      </p>
-      <div className={`${GRID} pb-1 border-b border-[#F0F2F4]`}>
-        <span className={BLOCK_TITLE}>Métier</span>
-        <span className={`${BLOCK_TITLE} text-right`}>Offres, 12 mois</span>
-        <span className={BLOCK_TITLE}>Tâche</span>
-        <span className={BLOCK_TITLE}>Intervention</span>
-      </div>
-      <ul className="flex flex-col">
-        {task.occupations.map(o => (
-          <li key={o.code} className={`${GRID} py-2 border-b border-[#F4F6F8] last:border-b-0 text-[13px] leading-snug`}>
-            <Link href={`/occupations/${o.code}`} className="font-bold text-[#1A1C1E] hover:text-[#257b57] hover:underline">
-              {o.name}
-            </Link>
-            <span className="text-right font-bold text-[#1A1C1E]">{formatInt(o.n12m)}</span>
-            <span className="col-span-2 grid grid-cols-subgrid gap-y-2">
-              {taskLines(o).map(l => (
-                <span key={l.task} className="col-span-2 grid grid-cols-subgrid">
-                  <span className="text-[#4A4E52]">{l.task}</span>
-                  <span className="flex flex-col gap-1">
-                    {l.interventions.length === 0 && <span className="text-[#A0A4A8]">—</span>}
-                    {l.interventions.map(i => (
-                      <span key={i.title} className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="text-[#1A1C1E]">{i.title}</span>
-                        <span className={`${BADGE} bg-[#E6F4EA] text-[#257b57]`}>{APPROACH_LABEL[i.approach]}</span>
-                      </span>
-                    ))}
-                  </span>
-                </span>
-              ))}
-            </span>
-          </li>
-        ))}
-      </ul>
+    <div className="mx-4 mb-4 mt-1 rounded-2xl border border-[#F0F2F4] overflow-hidden">
+      <table className="w-full text-left">
+        <thead className="border-b border-[#F4F6F8]">
+          <tr>
+            <th className={`${TH} w-[40%]`}>Métier</th>
+            <th className={`${TH} text-right`}>Offres 12 mois</th>
+            <th className={TH}>Tâches</th>
+            <th className="py-3 px-3"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {task.occupations.map(o => {
+            const href = `/occupations/${o.code}`
+            return (
+              <tr key={o.code} className="border-b border-[#F4F6F8] last:border-b-0 hover:bg-[#FAFBFC] transition-colors group">
+                <td className="py-4 px-6 align-top">
+                  <Link href={href} className="font-bold text-[13px] text-[#1A1C1E] leading-snug group-hover:text-[#257b57] transition-colors">
+                    {o.name}
+                  </Link>
+                  <p className="text-[11px] text-[#A0A4A8] font-medium mt-0.5">CNP {o.code}</p>
+                </td>
+                <td className="py-4 px-6 align-top text-right font-black text-[13px] text-[#1A1C1E]">
+                  {formatInt(o.n12m)}
+                </td>
+                <td className="py-4 px-6 align-top">
+                  <ul className="flex flex-col gap-1 text-[13px] text-[#4A4E52] leading-snug">
+                    {o.tasks.map(t => <li key={t}>{t}</li>)}
+                  </ul>
+                </td>
+                <td className="py-4 px-3 align-top">
+                  <Link
+                    href={href}
+                    aria-label={`Fiche ${o.name}`}
+                    className="w-8 h-8 flex items-center justify-center rounded-full text-[#707478] hover:text-[#1A1C1E] hover:bg-[#F4F6F8] transition-all opacity-0 group-hover:opacity-100"
+                  >
+                    <ArrowUpRight className="w-4 h-4" />
+                  </Link>
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
     </div>
   )
 }

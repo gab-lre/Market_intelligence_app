@@ -14,7 +14,7 @@ export default function ReportTask({ task }: { task: Task }) {
         <Link href={`/taches#${task.type}`} className="text-[14px] font-black text-[#1A1C1E] hover:text-[#257b57] hover:underline">
           {task.label}
         </Link>
-        <span className="text-[11px] text-[#707478] truncate">{task.examples}</span>
+        <span className="text-[11px] text-[#707478] truncate">{task.summary}</span>
       </header>
       <div className="grid grid-cols-2 gap-3">
         {task.occupations.map(o => (

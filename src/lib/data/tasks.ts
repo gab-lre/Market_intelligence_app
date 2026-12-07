@@ -67,6 +67,8 @@ export interface TaskSummary {
   label: string
   /** Les mots repérés, en clair (« saisir, enregistrer… »). */
   examples: string
+  /** Ce que recouvre la tâche, en une phrase courte (TASK_RULES). */
+  summary: string
   rank: number
   /** Les offres des 12 derniers mois des métiers qui font la tâche. */
   demand: number
@@ -149,7 +151,7 @@ export function buildTaskRanking(
     }
     const share = totalDemand > 0 ? demand / totalDemand : 0
     return {
-      type: rule.type, label: rule.label, examples: rule.examples, rank: 0, demand,
+      type: rule.type, label: rule.label, examples: rule.examples, summary: rule.summary, rank: 0, demand,
       nOccupations: doers.length, share, signal: taskSignal(share),
       trendPct: taskTrend(doers.map(({ o }) => o)),
       domains: toShares(domains, demand),
@@ -170,12 +172,6 @@ export function buildTaskRanking(
     nWithTasks: withTasks.size,
     demandWithTasks: ranked.filter(o => withTasks.has(o.code)).reduce((sum, o) => sum + o.n12m, 0),
   }
-}
-
-/** Les tâches d'un métier pour un type, chacune avec les interventions qui la visent (aucune parfois) :
- *  le dépliant de la page Tâches ne laisse jamais croire qu'une intervention couvre une autre tâche. */
-export function taskLines(o: Pick<TaskOccupation, 'tasks' | 'interventions'>): { task: string; interventions: ProfileInterventionView[] }[] {
-  return o.tasks.map(task => ({ task, interventions: o.interventions.filter(i => i.taskName === task) }))
 }
 
 /** Une tâche du tableau de bord : son rang, sa demande et son signal, sans le détail par métier. */

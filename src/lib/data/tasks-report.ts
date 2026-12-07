@@ -37,7 +37,7 @@ export interface ReportTaskRow {
 export interface ReportTaskOccupation { code: string; name: string; task: string; intervention: ProfileInterventionView }
 
 export interface ReportTask {
-  type: TaskType; rank: number; label: string; examples: string; occupations: ReportTaskOccupation[]
+  type: TaskType; rank: number; label: string; summary: string; occupations: ReportTaskOccupation[]
 }
 
 /** Ce que la page affiche : le texte est rédigé et formaté ; les chiffres du tableau, non. */
@@ -150,7 +150,7 @@ export function buildTasksReport(e: ReportEdition, profiles: Profiles): TasksRep
 
   // Les 5 tâches les plus demandées, et le compte des approches de toutes les interventions
   const topTasks = pickShown(ranking).map(({ task, picked }) => ({
-    type: task.type, rank: task.rank, label: task.label, examples: task.examples,
+    type: task.type, rank: task.rank, label: task.label, summary: task.summary,
     occupations: picked.map(o => ({
       code: o.code, name: name(o.code, o.name), task: o.interventions[0].taskName, intervention: o.interventions[0],
     })),
