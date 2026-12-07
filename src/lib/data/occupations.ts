@@ -3,15 +3,13 @@
 // La version principale des offres est 'unique' (sans republications) : voir docs/projet.md.
 
 import { OCCUPATION_NOTES } from './notes'
-import oasisDuties from './oasis-duties.json'
-import { occupationOpportunity } from './fiche-opportunity'
+import { occupationProfile, occupationSignal, type ProfileContent } from './occupation-profile'
+import occupationProfiles from './occupation-profiles.json'
 import { selectRows } from './supabase'
-import taskProposals from './task-proposals.json'
 import {
   isValidNocCode, latestLoadPerMonth, toBreakdown, toGroupComparison, toOccupationSummary, toTaskFamilies,
   type ScoreRowWithOccupation,
 } from './transform'
-import type { TaskProposal } from './tasks'
 import type {
   DoseEffect, GroupShareMonthly, GroupShareYearly, LoadRun, Methodology, OccupationDetail,
   GuideFacts, OccupationFamilyLabelRow, OccupationFamilyRow, OccupationMonth, OccupationProvince, OccupationSector, OccupationSummary,
@@ -64,12 +62,14 @@ export async function getOccupation(code: string): Promise<OccupationDetail | nu
     n_direct_postings: sectors.reduce((sum, s) => sum + s.n_postings, 0),
     note: OCCUPATION_NOTES[code] ?? null,
   }
-  // La carte Opportunité : les tâches viennent d'OaSIS (oasis-duties.json, pipeline/duties.py), les
-  // propositions de task-proposals.json (rédigées par IA, le fichier que lit aussi la page Tâches)
-  const family_label = families[0]?.mi_task_families?.family_label ?? null
-  const duties = (oasisDuties.duties as Record<string, string[]>)[code] ?? null
-  return { ...occupation, family_label, opportunity: occupationOpportunity(
-    occupation, family_label, duties, taskProposals.proposals as Record<string, TaskProposal>) }
+  // Les tâches principales et les interventions : rédigées par IA à partir des tâches OaSIS
+  // (occupation-profiles.json, contrôlé par npm run fiches -- verifier) ; le signal : le score Demande
+  return {
+    ...occupation,
+    family_label: families[0]?.mi_task_families?.family_label ?? null,
+    profile: occupationProfile(code, occupationProfiles.profiles as Record<string, ProfileContent>),
+    signal: occupationSignal(occupation.scores.demand_score, occupation.dynamic_change_pct),
+  }
 }
 
 /** Les familles de tâches de la vitrine et leurs métiers (étape 11), « Autres » en dernier. */

@@ -9,10 +9,14 @@ export {
 } from './occupations'
 export { getOverview } from './overview'
 export { getTasksReport } from './report'
-export { MAX_PER_TYPE, MAX_TASKS, TASK_RULES } from './opportunity'
+export { TASK_RULES } from './opportunity'
 export type { ReportTask, ReportTaskOccupation, ReportTaskRow, TasksReport } from './tasks-report'
 export { formatDuty } from './opportunity'
 export { getTasks, type TasksPage } from './tasks-data'
+export { STRONG_DEMAND, WEAK_DEMAND } from './occupation-profile'
+export type {
+  OccupationProfileView, OccupationSignal, ProfileInterventionView, ProfileTaskView, SignalLevel,
+} from './occupation-profile'
 export { RISING_PCT, SIGNAL_TEXT, STABLE_PCT, TOP_PER_TASK, trendDirection } from './tasks'
 export type { Approach, TaskOccupation, TaskProposal, TaskRanking, TaskSignal, TaskSummary } from './tasks'
 export { SORT_KEYS, filterOccupations, occupationsUrl, sortOccupations, summarizeRobustness, type SortKey, type SortOrder } from './transform'

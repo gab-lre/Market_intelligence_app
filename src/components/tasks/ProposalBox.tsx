@@ -3,7 +3,7 @@ import { APPROACH_LABEL, AUTOMATABLE_LABEL, BADGE, NOTE } from './display'
 
 // Une proposition rédigée par IA pour un couple tâche × métier (task-proposals.json) : l'approche,
 // l'application visée, la phrase, l'estimation d'automatisabilité et ce qui reste humain.
-// Sur la page Tâches (ProposalBlock) et sur la fiche métier (OpportunityCard, avec un titre).
+// Sur la page Tâches (ProposalBlock) et dans le rapport (ReportTask).
 
 export default function ProposalBox({ proposal: p, children }: { proposal: TaskProposal; children?: React.ReactNode }) {
   return (
