@@ -5,7 +5,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
-  MAX_PER_TYPE, MAX_TASKS, TASK_RULES, buildOpportunity, classifyDuty, describeWhere, explainSignal, pickTasks,
+  MAX_PER_TYPE, MAX_TASKS, TASK_RULES, buildOpportunity, classifyDuty, describeWhere, explainSignal, isHeading,
+  pickTasks,
 } from './opportunity.ts'
 import { EXCLUDED_OPPORTUNITIES, OCCUPATION_NOTES } from './notes.ts'
 
@@ -33,6 +34,15 @@ test('classifyDuty : une tâche de jugement ou un intertitre n\'ont pas de type'
   assert.equal(classifyDuty('superviser et coordonner le travail des commis qui saisissent les données'), null)
   assert.equal(classifyDuty('peuvent superviser, au besoin, des commis à la facturation'), null)
   assert.equal(classifyDuty('Les agents aux achats'), null)
+})
+
+test("isHeading : chaque tâche OaSIS qui commence par « Les » est un intertitre, même longue (92101 n° 12)", () => {
+  const all = Object.values(duties).flat()
+  const headings = all.filter(isHeading)
+  assert.deepEqual(headings, all.filter(d => d.startsWith('Les ')))
+  assert.equal(headings.length, 9)
+  assert.ok(isHeading('Les opérateurs d\'installations du traitement des déchets liquides'))
+  assert.equal(isHeading('accueillent les visiteurs'), false)
 })
 
 test('classifyDuty : un mot-clé doit commencer un mot (recommander ≠ commander, code de déontologie ≠ code)', () => {

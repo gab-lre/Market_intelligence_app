@@ -91,7 +91,7 @@ const JUDGMENT = new RegExp(
   'examiner et analyser|étudi|noter|' +
   'effectuer des (recherches|évaluations)|mener|consulter|(peut )?être responsable)', 'iu')
 // Un intertitre d'OaSIS (« Les agents aux achats ») : pas une tâche.
-const HEADING = /^Les [^,;]{0,60}$/u
+const HEADING = /^Les [^,;]{0,80}$/u
 // Un mot-clé ne compte qu'au début d'un mot : « recommander » ne contient pas « commander ».
 const RULE_PATTERNS = TASK_RULES.map(rule => ({
   type: rule.type,
@@ -102,10 +102,13 @@ export const MAX_TASKS = 5
 export const MAX_PER_TYPE = 2
 // Une espace insécable avant « : » et « % » : la ligne ne commence jamais par la ponctuation.
 const NBSP = '\u00a0'
+/** Un intertitre d'OaSIS (« Les agents aux achats ») : il sépare des sous-profils, ce n'est pas une tâche. */
+export const isHeading = (duty: string) => HEADING.test(duty.trim())
+
 /** Le type d'une tâche OaSIS, ou null pour une tâche de jugement (ou un intertitre). */
 export function classifyDuty(duty: string): TaskType | null {
   const text = duty.trim()
-  if (HEADING.test(text) || JUDGMENT.test(text)) return null
+  if (isHeading(text) || JUDGMENT.test(text)) return null
   return RULE_PATTERNS.find(r => r.pattern.test(text))?.type ?? null
 }
 
