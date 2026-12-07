@@ -5,6 +5,7 @@
 import { OCCUPATION_NOTES } from './notes'
 import { occupationProfile, occupationSignal, type ProfileContent } from './occupation-profile'
 import occupationProfiles from './occupation-profiles.json'
+import oasisDuties from './oasis-duties.json'
 import { selectRows } from './supabase'
 import {
   isValidNocCode, latestLoadPerMonth, toBreakdown, toGroupComparison, toOccupationSummary, toTaskFamilies,
@@ -67,7 +68,8 @@ export async function getOccupation(code: string): Promise<OccupationDetail | nu
   return {
     ...occupation,
     family_label: families[0]?.mi_task_families?.family_label ?? null,
-    profile: occupationProfile(code, occupationProfiles.profiles as Record<string, ProfileContent>),
+    profile: occupationProfile(code, occupationProfiles.profiles as Record<string, ProfileContent>,
+      oasisDuties.duties as Record<string, string[]>),
     signal: occupationSignal(occupation.scores.demand_score, occupation.dynamic_change_pct),
   }
 }

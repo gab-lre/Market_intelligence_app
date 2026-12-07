@@ -9,11 +9,12 @@ import { checkText, tasksHash } from './proposals.ts'
 import type { Approach } from './tasks.ts'
 
 /** La version de la consigne (docs/ia/consigne-fiches.md). La changer : toutes les fiches sont à refaire. */
-export const PROFILE_PROMPT_VERSION = 1
-export const MIN_PROFILE_TASKS = 2
-export const MAX_PROFILE_TASKS = 6
-export const MAX_TASK_NAME = 40
-export const MAX_TASK_DESCRIPTION = 140
+export const PROFILE_PROMPT_VERSION = 2
+/** Seulement les tâches automatisables : 0 si OaSIS ne décrit que des tâches de jugement. */
+export const MIN_PROFILE_TASKS = 0
+export const MAX_PROFILE_TASKS = 5
+export const MAX_TASK_NAME = 45
+export const MAX_TASK_DESCRIPTION = 200
 export const MAX_INTERVENTIONS = 3
 export const MAX_INTERVENTION_TITLE = 40
 export const MAX_HOW = 160
@@ -22,7 +23,7 @@ const APPROACHES: Approach[] = ['outil', 'processus', 'assistant']
 
 export interface ProfileTodo {
   code: string
-  reason: 'absente' | 'tâches modifiées'
+  reason: 'absente' | 'tâches modifiées' | 'consigne modifiée'
   /** Les tâches OaSIS numérotées, chacune avec son type selon la règle (null : sans type). */
   duties: { n: number; text: string; type: TaskType | null }[]
 }
@@ -52,12 +53,12 @@ function checkSources(key: string, task: ProfileTask, duties: string[]): string[
   })
 }
 
-/** Le badge « Automatisable » : un booléen, permis seulement si l'une des sources a un type. */
-function checkBadge(key: string, task: ProfileTask, duties: string[]): string[] {
-  if (typeof task.automatable !== 'boolean') return [`${key} : automatable n'est pas vrai ou faux`]
-  if (!task.automatable || !Array.isArray(task.sources)) return []
+/** Une tâche automatisable : l'une au moins de ses sources a un type selon la règle (classifyDuty),
+ *  qui donne aussi son type à l'écran. Une source sans type peut la compléter. */
+function checkTyped(key: string, task: ProfileTask, duties: string[]): string[] {
+  if (!Array.isArray(task.sources) || task.sources.length === 0) return []
   const typed = task.sources.some(n => isIndex(n, duties.length) && classifyDuty(duties[n - 1]) !== null)
-  return typed ? [] : [`${key} : automatisable sans aucune source typée par la règle`]
+  return typed ? [] : [`${key} : aucune source typée par la règle`]
 }
 
 /** Les défauts d'une fiche, d'après les seules tâches OaSIS du métier ; une liste vide si tout va bien. */
@@ -75,15 +76,9 @@ export function checkProfile(code: string, duties: string[], profile: ProfileCon
   tasks.forEach((task, i) => {
     const key = `${code} tâche ${i + 1}`
     if (!isObject(task)) return errors.push(`${key} n'est pas un objet`)
-    errors.push(...checkSentence(key, task), ...checkSources(key, task, duties), ...checkBadge(key, task, duties))
+    errors.push(...checkSentence(key, task), ...checkSources(key, task, duties), ...checkTyped(key, task, duties))
   })
-  // Chaque tâche OaSIS, sauf les intertitres, est citée comme source d'au moins une tâche principale
-  const covered = new Set(tasks.flatMap(t => (isObject(t) && Array.isArray(t.sources) ? t.sources : [])))
-  duties.forEach((duty, i) => {
-    if (!isHeading(duty) && !covered.has(i + 1)) {
-      errors.push(`${code} : la tâche OaSIS n° ${i + 1} n'est reprise par aucune tâche principale`)
-    }
-  })
+  // Les tâches de jugement d'OaSIS ne sont pas reprises : la fiche ne montre que les tâches automatisables
 
   if (interventions.length > MAX_INTERVENTIONS) {
     errors.push(`${code} : ${MAX_INTERVENTIONS} interventions au plus (${interventions.length})`)
@@ -94,7 +89,6 @@ export function checkProfile(code: string, duties: string[], profile: ProfileCon
     if (!isObject(intervention)) return errors.push(`${key} n'est pas un objet`)
     const n = intervention.task
     if (!isIndex(n, tasks.length)) errors.push(`${key} : tâche ${n} inconnue (${tasks.length} tâches)`)
-    else if (tasks[n - 1]?.automatable !== true) errors.push(`${key} : la tâche ${n} n'est pas automatisable`)
     if (targets.has(n)) errors.push(`${key} : même tâche qu'une intervention précédente (${n})`)
     targets.add(n)
     if (!APPROACHES.includes(intervention.approach)) errors.push(`${key} : approach inconnue (${intervention.approach})`)
@@ -104,9 +98,7 @@ export function checkProfile(code: string, duties: string[], profile: ProfileCon
       ...checkText(key, 'human', intervention.human, MAX_INTERVENTION_HUMAN),
     )
   })
-  const automatable = tasks.some(t => t?.automatable === true)
-  if (automatable && interventions.length === 0) errors.push(`${code} : des tâches automatisables, mais aucune intervention`)
-  if (!automatable && interventions.length > 0) errors.push(`${code} : des interventions, mais aucune tâche automatisable`)
+  if (tasks.length > 0 && interventions.length === 0) errors.push(`${code} : des tâches automatisables, mais aucune intervention`)
   return errors
 }
 
@@ -123,14 +115,16 @@ export function stampProfiles(
   return { meta: file.meta, profiles: sorted }
 }
 
-/** Les métiers sans fiche, ou dont les tâches OaSIS ont changé depuis, avec leurs tâches numérotées. */
+/** Les métiers sans fiche, dont les tâches OaSIS ont changé depuis, ou rédigés avec une autre version de
+ *  la consigne, avec leurs tâches numérotées. */
 export function profilesToDo(duties: Record<string, string[]>, file: ProfileFile): ProfileTodo[] {
   return Object.keys(duties).sort().flatMap(code => {
     const stored = file.profiles[code]
-    if (stored && stored.duties_hash === tasksHash(duties[code])) return []
+    const hashOk = stored?.duties_hash === tasksHash(duties[code])
+    if (stored && hashOk && stored.prompt_version === PROFILE_PROMPT_VERSION) return []
     return [{
       code,
-      reason: stored ? 'tâches modifiées' as const : 'absente' as const,
+      reason: !stored ? 'absente' as const : !hashOk ? 'tâches modifiées' as const : 'consigne modifiée' as const,
       duties: duties[code].map((text, i) => ({ n: i + 1, text, type: classifyDuty(text) })),
     }]
   })

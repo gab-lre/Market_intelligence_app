@@ -17,27 +17,24 @@ const committed = read('./occupation-profiles.json')
 
 // 14101 (Receptionists) : 8 tâches OaSIS. Types de la règle : 1 —, 2 planification, 3 facturation,
 // 4 —, 5 saisie (une tâche mélangée : accueil, rendez-vous, paiements), 6 et 7 demandes, 8 saisie.
+// La fiche ne garde que les tâches automatisables : l'accueil (n° 1) et les patients (n° 4) n'y sont pas.
 const RECEPTIONISTS = {
   tasks: [
-    { name: 'Accueil des visiteurs', sources: [1, 5], automatable: false,
-      description: 'Accueille les visiteurs et les patients, et les dirige vers la bonne personne ou le bon service.' },
-    { name: 'Prise de rendez-vous', sources: [2, 5], automatable: true,
-      description: 'Fixe les rendez-vous dans un agenda papier ou informatisé.' },
-    { name: 'Réservations et paiements', sources: [3, 5], automatable: true,
+    { name: 'Prise des rendez-vous', sources: [2, 5],
+      description: 'Fixe les rendez-vous des clients et des patients dans un agenda papier ou informatisé.' },
+    { name: 'Encaissement des paiements', sources: [3, 5],
       description: 'Enregistre les réservations, vérifie les cartes de crédit, encaisse les paiements et remet les reçus.' },
-    { name: 'Renseignements des patients', sources: [4], automatable: false,
-      description: 'Pose des questions aux patients pour réunir les renseignements nécessaires à leurs soins.' },
-    { name: 'Appels et standard', sources: [6, 7, 8], automatable: true,
-      description: 'Répond aux appels, les filtre et les transfère, et prend les messages.' },
+    { name: 'Gestion des appels', sources: [6, 7, 8],
+      description: 'Répond aux appels, les filtre et les transfère au bon service, et prend les messages.' },
   ],
   interventions: [
-    { title: 'Agenda en ligne', task: 2, approach: 'outil',
+    { title: 'Agenda en ligne', task: 1, approach: 'outil',
       how: 'Les clients prennent et déplacent eux-mêmes leurs rendez-vous en ligne, avec des rappels automatiques.',
       human: 'Les urgences et les cas particuliers.' },
-    { title: 'Accueil téléphonique automatisé', task: 5, approach: 'assistant',
-      how: 'Un répondeur vocal répond aux questions fréquentes et transfère les autres appels au bon service.',
+    { title: 'Menu vocal', task: 3, approach: 'outil',
+      how: 'Le système téléphonique propose un menu vocal qui transfère chaque appel au bon service et prend les messages.',
       human: 'Les appels sensibles ou complexes.' },
-    { title: 'Paiement en ligne', task: 3, approach: 'outil',
+    { title: 'Paiement en ligne', task: 2, approach: 'outil',
       how: 'Le client paie au moment de réserver et reçoit son reçu par courriel, sans saisie au comptoir.',
       human: 'Les remboursements et les litiges.' },
   ],
@@ -56,57 +53,52 @@ test("checkProfile : la fiche d'exemple de 14101 respecte toutes les règles", (
   assert.deepEqual(checkProfile('14101', duties['14101'], RECEPTIONISTS), [])
 })
 
-test('checkProfile : les tâches principales (nombre, longueurs, phrase, mots interdits)', () => {
-  assert.match(errorsOf(p => p.tasks.splice(1)), /2 à 6 tâches/)
-  assert.match(errorsOf(p => p.tasks.push(...p.tasks.slice(0, 2))), /2 à 6 tâches/)
-  assert.match(errorsOf(p => { p.tasks[0].name = 'x'.repeat(41) }), /name dépasse 40/)
-  assert.match(errorsOf(p => { p.tasks[0].name = 'Accueil des visiteurs.' }), /name.*point final/)
-  assert.match(errorsOf(p => { p.tasks[0].description = `${'x'.repeat(140)}.` }), /description dépasse 140/)
-  assert.match(errorsOf(p => { p.tasks[0].description = 'Accueille les visiteurs' }), /description.*point final/)
-  assert.match(errorsOf(p => { p.tasks[1].description = 'Il faut fixer les rendez-vous.' }), /il faut/)
-  assert.match(errorsOf(p => { p.tasks[1].description = 'Fixe les rendez-vous dans Outlook.' }), /marque/)
-  assert.match(errorsOf(p => { p.tasks[1].description = 'Fixe les rendez-vous : papier ou logiciel.' }), /deux-points/)
+test('checkProfile : les tâches automatisables (nombre, longueurs, phrase, mots interdits)', () => {
+  assert.match(errorsOf(p => p.tasks.push(...p.tasks)), /0 à 5 tâches \(6\)/)
+  assert.match(errorsOf(p => { p.tasks[0].name = 'x'.repeat(46) }), /name dépasse 45/)
+  assert.match(errorsOf(p => { p.tasks[0].name = 'Prise des rendez-vous.' }), /name.*point final/)
+  assert.match(errorsOf(p => { p.tasks[0].description = `${'x'.repeat(200)}.` }), /description dépasse 200/)
+  assert.match(errorsOf(p => { p.tasks[0].description = 'Fixe les rendez-vous' }), /description.*point final/)
+  assert.match(errorsOf(p => { p.tasks[0].description = 'Il faut fixer les rendez-vous.' }), /il faut/)
+  assert.match(errorsOf(p => { p.tasks[0].description = 'Fixe les rendez-vous dans Outlook.' }), /marque/)
+  assert.match(errorsOf(p => { p.tasks[0].description = 'Fixe les rendez-vous : papier ou logiciel.' }), /deux-points/)
 })
 
-test('checkProfile : chaque tâche OaSIS est reprise, sauf les intertitres, et les sources existent', () => {
-  assert.match(errorsOf(p => { p.tasks[3].sources = [] }), /tâche 4.*sources/)
-  assert.match(errorsOf(p => { p.tasks[3].sources = [9] }), /n° 9/)
-  // La tâche OaSIS n° 4 n'est plus reprise par aucune tâche principale
-  assert.match(errorsOf(p => { p.tasks[3].sources = [1] }), /n° 4 n'est reprise/)
-  // Un intertitre d'OaSIS (« Les agents aux achats ») n'a pas à être repris
+test('checkProfile : chaque tâche a une source typée par la règle ; les tâches de jugement ne sont pas reprises', () => {
+  assert.match(errorsOf(p => { p.tasks[0].sources = [] }), /tâche 1.*sources/)
+  assert.match(errorsOf(p => { p.tasks[0].sources = [9] }), /n° 9/)
+  // Les tâches OaSIS n° 1 et 4 n'ont pas de type : une tâche qui ne reprend qu'elles est refusée
+  assert.match(errorsOf(p => { p.tasks[0].sources = [1, 4] }), /tâche 1.*aucune source typée/)
+  // Une source sans type peut compléter une source typée (n° 1 avec n° 2)
+  assert.equal(errorsOf(p => { p.tasks[0].sources = [1, 2] }), '')
+  // Un intertitre d'OaSIS (« Les agents aux achats ») ne peut pas être une source
   const withHeading = ['Les agents aux achats', ...duties['14101']]
   const shifted = structuredClone(RECEPTIONISTS)
   for (const t of shifted.tasks) t.sources = t.sources.map(n => n + 1)
   assert.deepEqual(checkProfile('14101', withHeading, shifted), [])
+  shifted.tasks[0].sources = [1, 3]
+  assert.match(checkProfile('14101', withHeading, shifted).join(' | '), /n° 1 est un intertitre/)
 })
 
-test('checkProfile : le badge « Automatisable » demande une source typée par la règle', () => {
-  // La tâche OaSIS n° 4 n'a pas de type : sa tâche principale ne peut pas être automatisable
-  assert.match(errorsOf(p => { p.tasks[3].automatable = true }), /tâche 4.*automatisable.*aucune source/)
-  // L'IA peut retirer le badge d'une tâche dont une source mélangée a un type (n° 5, « saisie »)
-  assert.equal(RECEPTIONISTS.tasks[0].automatable, false)
-})
-
-test('checkProfile : au plus 3 interventions, sur des tâches automatisables et différentes', () => {
-  assert.match(errorsOf(p => { p.interventions[0].task = 1 }), /intervention 1.*n'est pas automatisable/)
+test('checkProfile : au plus 3 interventions, sur des tâches différentes ; aucune sans tâche', () => {
   assert.match(errorsOf(p => { p.interventions[0].task = 7 }), /intervention 1.*tâche 7/)
-  assert.match(errorsOf(p => { p.interventions[1].task = 2 }), /même tâche/)
+  assert.match(errorsOf(p => { p.interventions[1].task = 1 }), /même tâche/)
   assert.match(errorsOf(p => p.interventions.push({ ...p.interventions[0], task: 3 })), /3 interventions au plus/)
   assert.match(errorsOf(p => { p.interventions[0].approach = 'magie' }), /approach/)
   assert.match(errorsOf(p => { p.interventions[0].title = 'x'.repeat(41) }), /title dépasse 40/)
   assert.match(errorsOf(p => { p.interventions[0].how = 'x'.repeat(161) }), /how dépasse 160/)
   assert.match(errorsOf(p => { p.interventions[0].human = 'x'.repeat(101) }), /human dépasse 100/)
   assert.match(errorsOf(p => { p.interventions[0].how = 'Une solution recommandée par le cabinet.' }), /recommand/)
-  // Des tâches automatisables, mais aucune intervention ; ou l'inverse
+  // Des tâches, mais aucune intervention ; des interventions sans tâche
   assert.match(errorsOf(p => { p.interventions = [] }), /aucune intervention/)
-  assert.match(errorsOf(p => { for (const t of p.tasks) t.automatable = false }), /aucune tâche automatisable/)
-  assert.deepEqual(errorsOf(p => { for (const t of p.tasks) t.automatable = false; p.interventions = [] }), '')
+  assert.match(errorsOf(p => { p.tasks = [] }), /intervention 1.*tâche 1 inconnue/)
+  // Un métier sans tâche automatisable : ni tâche ni intervention
+  assert.equal(errorsOf(p => { p.tasks = []; p.interventions = [] }), '')
 })
 
 test('checkProfile : une fiche mal formée est signalée, sans faire tomber le contrôle', () => {
   // Sans tâche automatisable et sans champ interventions : la page planterait sur p.interventions.map
-  assert.match(errorsOf(p => { for (const t of p.tasks) t.automatable = false; delete p.interventions }),
-    /interventions n'est pas une liste/)
+  assert.match(errorsOf(p => { p.tasks = []; delete p.interventions }), /interventions n'est pas une liste/)
   assert.match(errorsOf(p => { p.tasks = 'aucune' }), /tasks n'est pas une liste/)
   assert.match(errorsOf(p => { p.tasks[1] = null }), /tâche 2 n'est pas un objet/)
   assert.match(errorsOf(p => { p.interventions[0] = null }), /intervention 1 n'est pas un objet/)
@@ -130,6 +122,10 @@ test("profilesToDo : les métiers sans fiche, ou dont les tâches OaSIS ont chan
   assert.equal(profilesToDo(duties, one).length, all.length - 1)
   one.profiles['14101'].duties_hash = '000000000000'
   assert.deepEqual(profilesToDo(duties, one).filter(t => t.code === '14101').map(t => t.reason), ['tâches modifiées'])
+  // Une fiche rédigée avec une autre version de la consigne est à refaire
+  const older = stamped({ '14101': RECEPTIONISTS })
+  older.profiles['14101'].prompt_version = PROFILE_PROMPT_VERSION - 1
+  assert.deepEqual(profilesToDo(duties, older).filter(t => t.code === '14101').map(t => t.reason), ['consigne modifiée'])
 })
 
 test('checkProfiles : un code inconnu, une empreinte périmée ou une autre version de la consigne', () => {

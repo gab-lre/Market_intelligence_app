@@ -6,11 +6,12 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
-  STRONG_DEMAND, WEAK_DEMAND, occupationProfile, occupationSignal, signalLevel, signalSentence,
+  STRONG_DEMAND, WEAK_DEMAND, occupationProfile, occupationSignal, signalLevel,
 } from './occupation-profile.ts'
 
-const { profiles } = JSON.parse(readFileSync(new URL('./occupation-profiles.json', import.meta.url), 'utf-8'))
-const NBSP = ' '
+const read = name => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf-8'))
+const { profiles } = read('./occupation-profiles.json')
+const { duties } = read('./oasis-duties.json')
 
 test('signalLevel : fort à partir de 67, faible jusqu\'à 33, moyen entre les deux', () => {
   assert.equal(STRONG_DEMAND, 67)
@@ -31,49 +32,62 @@ test("signalLevel : le niveau suit le score arrondi de la carte (66,78 s'affiche
   assert.equal(signalLevel(33.49), 'faible')
 })
 
-test('signalSentence : le niveau de la demande, puis le sens de la part sur un an, sans chiffre', () => {
-  assert.equal(signalSentence('fort', -12),
-    `Demande forte${NBSP}: ce métier a plus d'offres sur 12 mois que les 2 tiers des métiers notés. ` +
-    'Sa part des offres recule sur un an.')
-  assert.equal(signalSentence('moyen', 8),
-    `Demande moyenne${NBSP}: ce métier est dans le tiers du milieu des métiers notés, selon ses offres sur 12 mois. ` +
-    'Sa part des offres monte sur un an.')
+test('occupationSignal : un titre, une explication sans chiffre (métiers notés définis) et la tendance', () => {
+  assert.deepEqual(occupationSignal(80, -12), {
+    level: 'fort', title: 'Demande forte',
+    detail: "Plus d'offres sur 12 mois que les 2 tiers des métiers notés (ceux qui en ont au moins 200).",
+    trend: 'recul', trendLabel: 'Part des offres en recul sur un an',
+  })
+  const middle = occupationSignal(50, 8)
+  assert.equal(middle.title, 'Demande moyenne')
+  assert.equal(middle.detail, 'Ses offres sur 12 mois le placent dans le tiers du milieu des métiers notés (ceux qui en ont au moins 200).')
+  assert.equal(middle.trendLabel, 'Part des offres en hausse sur un an')
   // Entre −5 % et +5 %, la part est stable (trendDirection, comme sur la page Tâches)
-  assert.match(signalSentence('faible', 4.9), /moins d'offres sur 12 mois que les 2 tiers.*est stable sur un an\.$/)
-  // Sans évolution calculée, seule la 1re phrase
-  assert.equal(signalSentence('faible', null),
-    `Demande faible${NBSP}: ce métier a moins d'offres sur 12 mois que les 2 tiers des métiers notés.`)
-  assert.doesNotMatch(signalSentence('fort', -12), /\d+ ?%/)
-})
-
-test('occupationSignal : le niveau et la phrase, ou null sans score Demande', () => {
-  assert.deepEqual(occupationSignal(80, -12), { level: 'fort', sentence: signalSentence('fort', -12) })
+  const weak = occupationSignal(10, 4.9)
+  assert.equal(weak.title, 'Demande faible')
+  assert.match(weak.detail, /^Moins d'offres sur 12 mois que les 2 tiers des métiers notés/)
+  assert.equal(weak.trendLabel, 'Part des offres stable sur un an')
+  // Sans évolution calculée, pas de tendance ; sans score Demande, pas de signal
+  assert.deepEqual([occupationSignal(10, null).trend, occupationSignal(10, null).trendLabel], [null, null])
   assert.equal(occupationSignal(null, 3), null)
 })
 
-test('occupationProfile : les tâches et les interventions, chacune avec le nom de sa tâche', () => {
-  const p = occupationProfile('14101', profiles)
-  assert.deepEqual(p.tasks.map(t => [t.name, t.automatable]), [
-    ['Accueil des visiteurs', false], ['Prise de rendez-vous', true], ['Réservations et paiements', true],
-    ['Renseignements des patients', false], ['Appels et standard', true],
+// Une fiche d'exemple : 14101 (types de la règle : 2 planification, 3 facturation, 5 saisie,
+// 6 et 7 demandes, 8 saisie), dans le désordre des types, pour voir le tri
+const SAMPLE = {
+  tasks: [
+    { name: 'Gestion des appels', description: 'Répond aux appels.', sources: [6, 7, 8] },
+    { name: 'Encaissement des paiements', description: 'Encaisse les paiements.', sources: [5, 3] },
+    { name: 'Prise des rendez-vous', description: 'Fixe les rendez-vous.', sources: [1, 2] },
+  ],
+  interventions: [
+    { title: 'Agenda en ligne', task: 3, approach: 'outil', how: 'Comment.', human: 'Humain.' },
+  ],
+}
+
+test("occupationProfile : le type de chaque tâche vient de sa 1re source typée, et l'ordre suit les types", () => {
+  const p = occupationProfile('14101', { '14101': SAMPLE }, duties)
+  // saisie (n° 5, avant la n° 3 facturation), planification (n° 2, la n° 1 n'a pas de type), demandes
+  assert.deepEqual(p.tasks.map(t => [t.name, t.type, t.typeLabel]), [
+    ['Encaissement des paiements', 'saisie', 'Saisie et enregistrement'],
+    ['Prise des rendez-vous', 'planification', 'Rendez-vous et horaires'],
+    ['Gestion des appels', 'demandes', 'Demandes et courrier'],
   ])
-  assert.deepEqual(p.interventions[0], {
-    title: 'Agenda en ligne', approach: 'outil', taskName: 'Prise de rendez-vous',
-    how: profiles['14101'].interventions[0].how, human: profiles['14101'].interventions[0].human,
-  })
+  // L'intervention garde le nom de sa tâche, quel que soit l'ordre d'affichage
+  assert.deepEqual(p.interventions[0], { title: 'Agenda en ligne', approach: 'outil',
+    taskName: 'Prise des rendez-vous', how: 'Comment.', human: 'Humain.' })
   // Ni les sources ni l'empreinte ne sont affichées
-  assert.deepEqual(Object.keys(p.tasks[0]).sort(), ['automatable', 'description', 'name'])
+  assert.deepEqual(Object.keys(p.tasks[0]).sort(), ['description', 'name', 'type', 'typeLabel'])
 })
 
-test('occupationProfile : null hors de la vitrine ; aucune intervention si aucune tâche automatisable', () => {
-  assert.equal(occupationProfile('99999', profiles), null)
-  const hr = occupationProfile('11200', profiles)
-  assert.ok(hr.tasks.length > 0)
-  assert.deepEqual(hr.interventions, [])
+test('occupationProfile : null hors de la vitrine ; ni tâche ni intervention sans tâche automatisable', () => {
+  assert.equal(occupationProfile('99999', profiles, duties), null)
+  const hr = occupationProfile('11200', profiles, duties)
+  assert.deepEqual([hr.tasks, hr.interventions], [[], []])
 })
 
 test('occupation-profiles.json : chaque intervention trouve le nom de sa tâche', () => {
   for (const code of Object.keys(profiles)) {
-    for (const i of occupationProfile(code, profiles).interventions) assert.ok(i.taskName, `${code} : ${i.title}`)
+    for (const i of occupationProfile(code, profiles, duties).interventions) assert.ok(i.taskName, `${code} : ${i.title}`)
   }
 })

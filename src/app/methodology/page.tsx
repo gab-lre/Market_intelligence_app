@@ -198,14 +198,14 @@ export default async function MethodologyPage() {
           pas une mesure.
         </p>
         <p className={TEXT}>
-          <b>La fiche d&apos;un métier</b>&nbsp;: ses tâches principales (de 2 à 6) sont rédigées par IA à partir de toutes ses
-          tâches OaSIS, avec une autre consigne versionnée&nbsp;: un nom court et une phrase claire, qui s&apos;en tient aux
-          tâches OaSIS. Un script vérifie que chaque tâche OaSIS est citée comme source d&apos;au moins une tâche principale,
-          sauf les intertitres&nbsp;; la fidélité des phrases, elle, se relit. Le badge «&nbsp;Automatisable&nbsp;»
-          n&apos;est permis que si l&apos;une des tâches OaSIS reprises a un type selon la règle ci-dessus&nbsp;; l&apos;IA peut
-          le retirer quand la tâche est surtout humaine. Les interventions, au plus 3, visent chacune une tâche
-          automatisable différente&nbsp;: comme les propositions, ce sont des points de départ. Le signal de la fiche vient du
-          score Demande&nbsp;: fort à partir de{' '}{STRONG_DEMAND}, faible jusqu&apos;à{' '}{WEAK_DEMAND}.
+          <b>La fiche d&apos;un métier</b>&nbsp;: ses tâches automatisables (5 au plus) sont rédigées par IA à partir de ses
+          tâches OaSIS, avec une autre consigne versionnée&nbsp;: un nom d&apos;action (action + objet) et 1 ou 2 phrases qui
+          s&apos;en tiennent aux tâches OaSIS. Chacune doit reprendre au moins une tâche OaSIS qui a un type selon la règle
+          ci-dessus, et ce type est affiché&nbsp;: c&apos;est celui de sa 1re source typée. L&apos;IA laisse de côté les
+          tâches surtout humaines ou de jugement&nbsp;; un métier sans tâche typée n&apos;en montre aucune. Un script
+          contrôle ces règles&nbsp;; la fidélité des phrases, elle, se relit. Les interventions, au plus 3, visent chacune une
+          tâche différente&nbsp;: comme les propositions, ce sont des points de départ. Le signal de la fiche vient du score
+          Demande&nbsp;: fort à partir de{' '}{STRONG_DEMAND}, faible jusqu&apos;à{' '}{WEAK_DEMAND}.
         </p>
       </Section>
 

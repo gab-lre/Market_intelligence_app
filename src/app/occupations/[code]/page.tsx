@@ -9,8 +9,8 @@ import SignalCard from '@/components/occupations/SignalCard'
 import BreakdownCard from '@/components/occupations/BreakdownCard'
 import { capitalize, formatInt, formatScore } from '@/components/occupations/display'
 
-// Fiche d'un métier : quel métier (en-tête et 4 scores), ce qu'il fait concrètement (tâches
-// principales), comment intervenir, puis le signal (la demande et la courbe mensuelle), les
+// Fiche d'un métier : quel métier (en-tête avec son domaine, et 4 scores), ses tâches automatisables,
+// les interventions possibles, puis le signal (la demande et la courbe mensuelle), les
 // provinces, les secteurs et les exemples d'intitulés. Les tâches et les interventions sont
 // rédigées par IA, pour les métiers de la vitrine seulement. Tout vient de getOccupation.
 
@@ -29,15 +29,13 @@ export default async function OccupationPage({ params }: { params: Promise<{ cod
       <div className="space-y-2 flex-1">
         <PageHeader
           title={o.noc21_name}
+          tag={o.family_label}
           subtitle={`${formatInt(o.scores.n_postings_12m)} offres uniques sur les 12 derniers mois, dont ${formatInt(o.n_direct_postings)} publiées directement sur le Guichet-Emplois.`}
           actions={<>
             {overall === null ? (
               <span className={`${BADGE} bg-[#FFF8E1] border-amber-200 text-[#F57F17]`}>Non classé</span>
             ) : (
               <span className={`${BADGE} bg-white border-[#257b57]/30 text-[#257b57]`}>Score : {formatScore(overall)}</span>
-            )}
-            {o.family_label && (
-              <span className={`${BADGE} bg-[#F7FBF8] border-[#257b57]/20 text-[#257b57]`}>{o.family_label}</span>
             )}
             <span className={`${BADGE} bg-[#FAFBFC] border-[#F0F2F4] text-[#707478]`}>CNP {o.noc21_code}</span>
             <span className={`${BADGE} bg-[#FAFBFC] border-[#F0F2F4] text-[#707478]`}>FEER {o.teer}</span>
@@ -56,7 +54,7 @@ export default async function OccupationPage({ params }: { params: Promise<{ cod
         <ScoreCards occupation={o} />
 
         {o.profile && <TasksCard tasks={o.profile.tasks} />}
-        {o.profile && <InterventionsCard interventions={o.profile.interventions} />}
+        {o.profile && o.profile.interventions.length > 0 && <InterventionsCard interventions={o.profile.interventions} />}
 
         <SignalCard signal={o.signal} monthly={o.monthly} />
 
