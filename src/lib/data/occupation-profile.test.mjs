@@ -17,11 +17,18 @@ test('signalLevel : fort à partir de 67, faible jusqu\'à 33, moyen entre les d
   assert.equal(WEAK_DEMAND, 33)
   assert.equal(signalLevel(67), 'fort')
   assert.equal(signalLevel(100), 'fort')
-  assert.equal(signalLevel(66.9), 'moyen')
-  assert.equal(signalLevel(33.1), 'moyen')
+  assert.equal(signalLevel(66.4), 'moyen')
+  assert.equal(signalLevel(33.6), 'moyen')
   assert.equal(signalLevel(33), 'faible')
   assert.equal(signalLevel(0), 'faible')
   assert.equal(signalLevel(null), null)
+})
+
+test("signalLevel : le niveau suit le score arrondi de la carte (66,78 s'affiche 67 : fort)", () => {
+  assert.equal(signalLevel(66.78), 'fort')
+  assert.equal(signalLevel(66.5), 'fort')
+  assert.equal(signalLevel(33.22), 'faible')
+  assert.equal(signalLevel(33.49), 'faible')
 })
 
 test('signalSentence : le niveau de la demande, puis le sens de la part sur un an, sans chiffre', () => {

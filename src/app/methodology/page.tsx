@@ -199,8 +199,9 @@ export default async function MethodologyPage() {
         </p>
         <p className={TEXT}>
           <b>La fiche d&apos;un métier</b>&nbsp;: ses tâches principales (de 2 à 6) sont rédigées par IA à partir de toutes ses
-          tâches OaSIS, avec une autre consigne versionnée&nbsp;: un nom court et une phrase claire, sans rien ajouter. Un
-          script vérifie que chaque tâche OaSIS est reprise, sauf les intertitres. Le badge «&nbsp;Automatisable&nbsp;»
+          tâches OaSIS, avec une autre consigne versionnée&nbsp;: un nom court et une phrase claire, qui s&apos;en tient aux
+          tâches OaSIS. Un script vérifie que chaque tâche OaSIS est citée comme source d&apos;au moins une tâche principale,
+          sauf les intertitres&nbsp;; la fidélité des phrases, elle, se relit. Le badge «&nbsp;Automatisable&nbsp;»
           n&apos;est permis que si l&apos;une des tâches OaSIS reprises a un type selon la règle ci-dessus&nbsp;; l&apos;IA peut
           le retirer quand la tâche est surtout humaine. Les interventions, au plus 3, visent chacune une tâche
           automatisable différente&nbsp;: comme les propositions, ce sont des points de départ. Le signal de la fiche vient du

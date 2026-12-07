@@ -103,6 +103,15 @@ test('checkProfile : au plus 3 interventions, sur des tâches automatisables et 
   assert.deepEqual(errorsOf(p => { for (const t of p.tasks) t.automatable = false; p.interventions = [] }), '')
 })
 
+test('checkProfile : une fiche mal formée est signalée, sans faire tomber le contrôle', () => {
+  // Sans tâche automatisable et sans champ interventions : la page planterait sur p.interventions.map
+  assert.match(errorsOf(p => { for (const t of p.tasks) t.automatable = false; delete p.interventions }),
+    /interventions n'est pas une liste/)
+  assert.match(errorsOf(p => { p.tasks = 'aucune' }), /tasks n'est pas une liste/)
+  assert.match(errorsOf(p => { p.tasks[1] = null }), /tâche 2 n'est pas un objet/)
+  assert.match(errorsOf(p => { p.interventions[0] = null }), /intervention 1 n'est pas un objet/)
+})
+
 test("stampProfiles : ajoute l'empreinte des tâches OaSIS, la version de la consigne et la date, codes triés", () => {
   const file = stamped({ '14101': RECEPTIONISTS, '12200': RECEPTIONISTS })
   assert.deepEqual(Object.keys(file.profiles), ['12200', '14101'])

@@ -28,6 +28,7 @@ export interface ProfileTodo {
 }
 
 const isIndex = (n: unknown, max: number): n is number => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= max
+const isObject = (x: unknown): x is object => typeof x === 'object' && x !== null
 
 /** Un nom sans point final ; une description qui finit par un point. */
 function checkSentence(key: string, task: ProfileTask): string[] {
@@ -61,18 +62,23 @@ function checkBadge(key: string, task: ProfileTask, duties: string[]): string[] 
 
 /** Les défauts d'une fiche, d'après les seules tâches OaSIS du métier ; une liste vide si tout va bien. */
 export function checkProfile(code: string, duties: string[], profile: ProfileContent): string[] {
-  const tasks = Array.isArray(profile.tasks) ? profile.tasks : []
-  const interventions = Array.isArray(profile.interventions) ? profile.interventions : []
+  // Une fiche mal formée est signalée, jamais lue telle quelle : la page planterait dessus
   const errors: string[] = []
+  if (!Array.isArray(profile.tasks)) errors.push(`${code} : tasks n'est pas une liste`)
+  if (!Array.isArray(profile.interventions)) errors.push(`${code} : interventions n'est pas une liste`)
+  const tasks: (ProfileTask | null)[] = Array.isArray(profile.tasks) ? profile.tasks : []
+  const interventions: (ProfileContent['interventions'][number] | null)[] =
+    Array.isArray(profile.interventions) ? profile.interventions : []
   if (tasks.length < MIN_PROFILE_TASKS || tasks.length > MAX_PROFILE_TASKS) {
     errors.push(`${code} : ${MIN_PROFILE_TASKS} à ${MAX_PROFILE_TASKS} tâches (${tasks.length})`)
   }
   tasks.forEach((task, i) => {
     const key = `${code} tâche ${i + 1}`
+    if (!isObject(task)) return errors.push(`${key} n'est pas un objet`)
     errors.push(...checkSentence(key, task), ...checkSources(key, task, duties), ...checkBadge(key, task, duties))
   })
-  // Rien n'est perdu : chaque tâche OaSIS, sauf les intertitres, est reprise par une tâche principale
-  const covered = new Set(tasks.flatMap(t => (Array.isArray(t.sources) ? t.sources : [])))
+  // Chaque tâche OaSIS, sauf les intertitres, est citée comme source d'au moins une tâche principale
+  const covered = new Set(tasks.flatMap(t => (isObject(t) && Array.isArray(t.sources) ? t.sources : [])))
   duties.forEach((duty, i) => {
     if (!isHeading(duty) && !covered.has(i + 1)) {
       errors.push(`${code} : la tâche OaSIS n° ${i + 1} n'est reprise par aucune tâche principale`)
@@ -85,9 +91,10 @@ export function checkProfile(code: string, duties: string[], profile: ProfileCon
   const targets = new Set<number>()
   interventions.forEach((intervention, i) => {
     const key = `${code} intervention ${i + 1}`
+    if (!isObject(intervention)) return errors.push(`${key} n'est pas un objet`)
     const n = intervention.task
     if (!isIndex(n, tasks.length)) errors.push(`${key} : tâche ${n} inconnue (${tasks.length} tâches)`)
-    else if (tasks[n - 1].automatable !== true) errors.push(`${key} : la tâche ${n} n'est pas automatisable`)
+    else if (tasks[n - 1]?.automatable !== true) errors.push(`${key} : la tâche ${n} n'est pas automatisable`)
     if (targets.has(n)) errors.push(`${key} : même tâche qu'une intervention précédente (${n})`)
     targets.add(n)
     if (!APPROACHES.includes(intervention.approach)) errors.push(`${key} : approach inconnue (${intervention.approach})`)
@@ -97,7 +104,7 @@ export function checkProfile(code: string, duties: string[], profile: ProfileCon
       ...checkText(key, 'human', intervention.human, MAX_INTERVENTION_HUMAN),
     )
   })
-  const automatable = tasks.some(t => t.automatable === true)
+  const automatable = tasks.some(t => t?.automatable === true)
   if (automatable && interventions.length === 0) errors.push(`${code} : des tâches automatisables, mais aucune intervention`)
   if (!automatable && interventions.length > 0) errors.push(`${code} : des interventions, mais aucune tâche automatisable`)
   return errors

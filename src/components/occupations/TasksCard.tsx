@@ -2,14 +2,14 @@ import type { ProfileTaskView } from '@/lib/data'
 import CardTitle from '@/components/CardTitle'
 import { BADGE, NOTE } from '@/components/tasks/display'
 
-// « Tâches principales » de la fiche métier : ce que fait concrètement la personne, en 2 à 6 tâches
+// « Tâches principales » de la fiche métier : ce que font concrètement les personnes du métier, en 2 à 6 tâches
 // rédigées par IA à partir de la description officielle (occupation-profiles.json). Le badge marque
 // une tâche répétitive : il n'est permis que si la règle des tâches en repère une dans ses sources.
 
 export default function TasksCard({ tasks }: { tasks: ProfileTaskView[] }) {
   return (
     <div className="bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
-      <CardTitle title="Tâches principales" subtitle="Ce que fait concrètement la personne qui exerce ce métier." className="mb-5" />
+      <CardTitle title="Tâches principales" subtitle="Ce que font concrètement les personnes qui exercent ce métier." className="mb-5" />
       <ul className="grid grid-cols-2 gap-2">
         {tasks.map(t => (
           <li key={t.name} className="rounded-xl bg-[#FAFBFC] border border-[#F0F2F4] p-4 flex flex-col gap-1.5">
