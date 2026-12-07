@@ -13,7 +13,7 @@ export default function SignalCard({ signal, monthly }: { signal: OccupationSign
       <div className="flex items-start justify-between gap-4 mb-3">
         <CardTitle
           title="Signal"
-          subtitle="La demande pour ce métier, d'après ses offres sur 12 mois, et le sens de sa part des offres sur un an."
+          subtitle="La demande pour ce métier, d'après ses offres sur 12 mois, comparée aux métiers notés (ceux qui ont au moins 200 offres sur 12 mois), et le sens de sa part des offres sur un an."
           className=""
         />
         {signal && <span className={`${BADGE} ${SIGNAL_BADGE[signal.level]}`}>{SIGNAL_LABEL[signal.level]}</span>}

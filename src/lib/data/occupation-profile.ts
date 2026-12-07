@@ -64,10 +64,12 @@ export const STRONG_DEMAND = 67
 export const WEAK_DEMAND = 33
 const NBSP = ' '
 
-/** Le niveau de la demande d'après le score Demande ; null sans score. */
+/** Le niveau de la demande d'après le score Demande, arrondi comme sur sa carte (66,8 s'affiche 67 :
+ *  fort) ; null sans score. */
 export function signalLevel(demandScore: number | null): SignalLevel | null {
   if (demandScore === null) return null
-  return demandScore >= STRONG_DEMAND ? 'fort' : demandScore <= WEAK_DEMAND ? 'faible' : 'moyen'
+  const shown = Math.round(demandScore)
+  return shown >= STRONG_DEMAND ? 'fort' : shown <= WEAK_DEMAND ? 'faible' : 'moyen'
 }
 
 const LEVEL_SENTENCE: Record<SignalLevel, string> = {

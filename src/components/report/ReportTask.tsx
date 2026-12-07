@@ -3,7 +3,7 @@ import type { ReportTask as Task } from '@/lib/data'
 import ProposalBox from '@/components/tasks/ProposalBox'
 
 // Une des 5 tâches les plus demandées du rapport : 2 métiers, leur 1re tâche OaSIS de ce type
-// (2 lignes au plus ; le texte entier est au survol et sur la fiche) et la proposition rédigée par IA.
+// (2 lignes au plus ; le texte entier est au survol et sur la page Tâches) et la proposition rédigée par IA.
 // Le texte vient de src/lib/data/tasks-report.ts.
 
 export default function ReportTask({ task }: { task: Task }) {

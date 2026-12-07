@@ -5,7 +5,7 @@ import TaskDetail from './TaskDetail'
 import { BADGE, SIGNAL_BADGE, SIGNAL_LABEL } from './display'
 
 // Une ligne du classement : un type de tâche, qui se déplie (<details>, sans JavaScript).
-// L'ancre (#saisie, #documents…) permet d'y mener depuis le tableau de bord ou une fiche.
+// L'ancre (#saisie, #documents…) permet d'y mener depuis le tableau de bord ou le rapport.
 
 export const ROW_GRID = 'grid grid-cols-[28px_minmax(0,1.5fr)_130px_90px_110px_minmax(0,1.3fr)_20px] items-center gap-4'
 

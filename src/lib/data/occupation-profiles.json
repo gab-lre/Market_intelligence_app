@@ -76,65 +76,65 @@
       "tasks": [
         {
           "name": "Vérification des comptes",
+          "description": "Examine les livres, les pièces et les systèmes comptables pour vérifier leur exactitude et le respect des lois.",
           "sources": [
             1,
             3
           ],
-          "automatable": false,
-          "description": "Examine les livres, les pièces et les systèmes comptables pour vérifier leur exactitude et le respect des lois."
+          "automatable": false
         },
         {
           "name": "Rapports de vérification",
+          "description": "Rédige le rapport de vérification et propose des façons d'améliorer la comptabilité et la situation financière.",
           "sources": [
             2
           ],
-          "automatable": true,
-          "description": "Rédige le rapport de vérification et propose des façons d'améliorer la comptabilité et la situation financière."
+          "automatable": true
         },
         {
           "name": "Encadrement",
+          "description": "Supervise et forme, au besoin, d'autres vérificateurs, des stagiaires ou des techniciens comptables.",
           "sources": [
             4,
             11
           ],
-          "automatable": false,
-          "description": "Supervise et forme, au besoin, d'autres vérificateurs, des stagiaires ou des techniciens comptables."
+          "automatable": false
         },
         {
           "name": "Systèmes comptables et coûts",
+          "description": "Conçoit et gère les systèmes comptables, le calcul du coût de revient et les contrôles internes.",
           "sources": [
             5,
             7
           ],
-          "automatable": false,
-          "description": "Conçoit et gère les systèmes comptables, le calcul du coût de revient et les contrôles internes."
+          "automatable": false
         },
         {
           "name": "États financiers et impôts",
+          "description": "Examine les livres, prépare les états financiers et les rapports, et remplit les déclarations de revenus.",
           "sources": [
             6,
             8
           ],
-          "automatable": true,
-          "description": "Tient les livres, prépare les états financiers et remplit les déclarations de revenus."
+          "automatable": true
         },
         {
           "name": "Conseil financier et fiscal",
+          "description": "Analyse les états financiers, conseille en finance ou en fiscalité et agit parfois comme liquidateur de faillite.",
           "sources": [
             9,
             10
           ],
-          "automatable": false,
-          "description": "Analyse les états financiers, conseille en finance ou en fiscalité et agit parfois comme liquidateur de faillite."
+          "automatable": false
         }
       ],
       "interventions": [
         {
-          "title": "Écritures et déclarations préremplies",
+          "title": "États et déclarations préremplis",
           "task": 5,
           "approach": "outil",
-          "how": "Le logiciel comptable importe les relevés bancaires, classe les écritures et préremplit les états financiers et les déclarations.",
-          "human": "Les choix fiscaux et la validation finale."
+          "how": "Le logiciel comptable reprend les soldes des livres et préremplit les états financiers et les déclarations de revenus, prêts à examiner.",
+          "human": "L'examen des comptes, les choix fiscaux et la validation finale."
         },
         {
           "title": "Brouillon du rapport de vérification",
@@ -644,81 +644,82 @@
     "12102": {
       "tasks": [
         {
-          "name": "Analyse du marché fournisseurs",
+          "name": "Marché et fournisseurs",
+          "description": "Étudie le marché des fournisseurs, cherche des économies, entretient les liens avec eux et règle les problèmes de livraison.",
           "sources": [
             2,
             3,
-            4
-          ],
-          "automatable": false,
-          "description": "Évalue les risques et les prévisions du marché des fournisseurs et repère les économies possibles."
-        },
-        {
-          "name": "Stratégie d'achat",
-          "sources": [
+            4,
             5,
-            6
+            6,
+            13
           ],
-          "automatable": false,
-          "description": "Utilise le poids d'achat de l'organisation pour réduire coûts et délais, et entretient les liens avec les fournisseurs."
+          "automatable": false
         },
         {
           "name": "Réponses aux demandes",
+          "description": "Répond aux questions des clients internes, précise leurs besoins et leur donne l'information utile.",
           "sources": [
             7
           ],
-          "automatable": true,
-          "description": "Répond aux questions des clients internes, précise leurs besoins et leur donne l'information utile."
+          "automatable": true
         },
         {
-          "name": "Achats et appels d'offres",
+          "name": "Besoins et contrats",
+          "description": "Évalue les besoins, précise le matériel à acheter, négocie les contrats et choisit les fournisseurs.",
           "sources": [
             9,
             10,
-            11,
             12
           ],
-          "automatable": true,
-          "description": "Précise les besoins, lance les appels d'offres, compare les devis et négocie les contrats avec les fournisseurs."
+          "automatable": false
+        },
+        {
+          "name": "Soumissions et devis",
+          "description": "Demande des soumissions, consulte les fournisseurs et rassemble les devis reçus.",
+          "sources": [
+            11
+          ],
+          "automatable": true
         },
         {
           "name": "Suivi des livraisons",
+          "description": "Planifie le calendrier des livraisons et suit l'exécution des contrats.",
           "sources": [
             13
           ],
-          "automatable": true,
-          "description": "Planifie les livraisons, suit l'exécution des contrats et règle les problèmes avec clients et fournisseurs."
+          "automatable": true
         },
         {
           "name": "Terrains et équipe d'achat",
+          "description": "Négocie l'achat de terrains ou de droits de passage, et embauche et forme les commis aux achats.",
           "sources": [
             14,
             15
           ],
-          "automatable": false,
-          "description": "Négocie l'achat de terrains ou de droits de passage, et embauche et forme les commis aux achats."
+          "automatable": false
         }
       ],
       "interventions": [
         {
-          "title": "Comparaison des soumissions",
+          "title": "Soumissions centralisées",
           "task": 4,
           "approach": "outil",
           "how": "Le logiciel d'approvisionnement recueille les soumissions dans un même format et les présente côte à côte, prix et délais compris.",
-          "human": "Le choix du fournisseur et la négociation."
+          "human": "L'examen des devis, le choix du fournisseur et la négociation."
         },
         {
           "title": "Suivi des livraisons automatisé",
           "task": 5,
           "approach": "processus",
           "how": "Les confirmations des fournisseurs mettent à jour le calendrier des livraisons, et un retard déclenche une alerte.",
-          "human": "Le règlement des problèmes avec les fournisseurs."
+          "human": "Le règlement des problèmes avec les clients et les fournisseurs."
         },
         {
-          "title": "Réponses aux demandes internes",
-          "task": 3,
-          "approach": "assistant",
-          "how": "Un assistant IA répond aux questions courantes sur l'état d'une commande à partir du système d'achat, et transmet les autres.",
+          "title": "Suivi des commandes en libre-service",
+          "task": 2,
+          "approach": "outil",
+          "how": "Les demandeurs voient eux-mêmes l'état de leur commande dans le système d'achat, sans écrire au service.",
           "human": "Les demandes qui exigent de préciser un besoin."
         }
       ],
@@ -1107,56 +1108,56 @@
       "tasks": [
         {
           "name": "Rendez-vous et messages",
+          "description": "Fixe et confirme les rendez-vous chez le médecin, et transmet les messages au personnel et aux patients.",
           "sources": [
             1
           ],
-          "automatable": true,
-          "description": "Fixe et confirme les rendez-vous chez le médecin, et transmet les messages au personnel et aux patients."
+          "automatable": true
         },
         {
           "name": "Rapports et correspondance",
+          "description": "Saisit et met en forme les rapports médicaux, la correspondance et les procès-verbaux des réunions.",
           "sources": [
             2,
             6
           ],
-          "automatable": true,
-          "description": "Saisit et met en forme les rapports médicaux, la correspondance et les procès-verbaux des réunions."
+          "automatable": true
         },
         {
           "name": "Dossiers des patients",
+          "description": "Interroge les patients pour remplir leurs formulaires, et tient leurs dossiers médicaux confidentiels.",
           "sources": [
             3,
             5,
             8
           ],
-          "automatable": true,
-          "description": "Interroge les patients pour remplir leurs formulaires, et tient leurs dossiers médicaux confidentiels."
+          "automatable": true
         },
         {
           "name": "Facturation et assurances",
+          "description": "Remplit les demandes de paiement aux assureurs et prépare la facturation et les relevés financiers.",
           "sources": [
             4,
             7
           ],
-          "automatable": true,
-          "description": "Remplit les demandes de paiement aux assureurs et prépare la facturation et les relevés financiers."
+          "automatable": true
         },
         {
           "name": "Fournitures",
+          "description": "Commande les fournitures et tient l'inventaire.",
           "sources": [
             9
           ],
-          "automatable": true,
-          "description": "Commande les fournitures et tient l'inventaire."
+          "automatable": true
         },
         {
           "name": "Organisation du bureau",
+          "description": "Définit le fonctionnement du bureau et forme les autres employés aux méthodes et aux logiciels.",
           "sources": [
             10,
             11
           ],
-          "automatable": false,
-          "description": "Définit le fonctionnement du bureau et forme les autres employés aux méthodes et aux logiciels."
+          "automatable": false
         }
       ],
       "interventions": [
@@ -1164,7 +1165,7 @@
           "title": "Rendez-vous en ligne",
           "task": 1,
           "approach": "outil",
-          "how": "Les patients prennent leurs rendez-vous en ligne et reçoivent des rappels par texto, ce qui libère la ligne téléphonique.",
+          "how": "Les patients prennent leurs rendez-vous en ligne et reçoivent des rappels par texto.",
           "human": "Les urgences et les patients sans accès en ligne."
         },
         {
@@ -1276,48 +1277,48 @@
       "tasks": [
         {
           "name": "Accueil des visiteurs",
+          "description": "Accueille les visiteurs et les patients, les dirige vers le bon service et fait les contrôles d'accès à la réception.",
           "sources": [
             1,
             5
           ],
-          "automatable": false,
-          "description": "Accueille les visiteurs et les patients, et les dirige vers la bonne personne ou le bon service."
+          "automatable": false
         },
         {
           "name": "Prise de rendez-vous",
+          "description": "Fixe les rendez-vous dans un agenda papier ou informatisé.",
           "sources": [
             2,
             5
           ],
-          "automatable": true,
-          "description": "Fixe les rendez-vous dans un agenda papier ou informatisé."
+          "automatable": true
         },
         {
           "name": "Réservations et paiements",
+          "description": "Enregistre les réservations, vérifie les cartes de crédit, encaisse les paiements et remet les reçus.",
           "sources": [
             3,
             5
           ],
-          "automatable": true,
-          "description": "Enregistre les réservations, vérifie les cartes de crédit, encaisse les paiements et remet les reçus."
+          "automatable": true
         },
         {
           "name": "Renseignements des patients",
+          "description": "Pose des questions aux patients pour réunir les renseignements nécessaires à leurs soins.",
           "sources": [
             4
           ],
-          "automatable": false,
-          "description": "Pose des questions aux patients pour réunir les renseignements nécessaires à leurs soins."
+          "automatable": false
         },
         {
           "name": "Appels et standard",
+          "description": "Répond aux appels, les filtre et les transfère, prend les messages et organise les téléconférences.",
           "sources": [
             6,
             7,
             8
           ],
-          "automatable": true,
-          "description": "Répond aux appels, les filtre et les transfère, et prend les messages."
+          "automatable": true
         }
       ],
       "interventions": [
@@ -1329,10 +1330,10 @@
           "human": "Les urgences et les cas particuliers."
         },
         {
-          "title": "Accueil téléphonique automatisé",
+          "title": "Menu vocal",
           "task": 5,
-          "approach": "assistant",
-          "how": "Un répondeur vocal répond aux questions fréquentes et transfère les autres appels au bon service.",
+          "approach": "outil",
+          "how": "Le système téléphonique propose un menu vocal qui transfère chaque appel au bon service et prend les messages.",
           "human": "Les appels sensibles ou complexes."
         },
         {
@@ -1415,67 +1416,68 @@
       "tasks": [
         {
           "name": "Tenue de l'audience",
+          "description": "Prépare la salle, lit les accusations, fait prêter serment, aide à choisir le jury et fait respecter le décorum.",
           "sources": [
             2,
             6,
             11,
-            14
+            14,
+            15
           ],
-          "automatable": false,
-          "description": "Prépare la salle, lit les accusations, fait prêter serment, aide à choisir le jury et fait respecter le décorum."
+          "automatable": false
         },
         {
           "name": "Dossiers et rôle des causes",
+          "description": "Prépare les dossiers et le rôle des causes, et tient à jour les index et les dossiers du greffe.",
           "sources": [
             3,
-            5,
-            7,
-            23
+            7
           ],
-          "automatable": true,
-          "description": "Prépare les dossiers et le rôle des causes, tient les index du greffe et garde les pièces à conviction."
+          "automatable": true
         },
         {
           "name": "Notes d'audience",
+          "description": "Note le déroulement de l'audience, dont les plaidoyers, les témoins, les heures et les jugements.",
           "sources": [
             4,
             15
           ],
-          "automatable": true,
-          "description": "Note le déroulement de l'audience (plaidoyers, témoins, heures et jugements)."
+          "automatable": true
         },
         {
           "name": "Amendes et accueil au greffe",
+          "description": "Perçoit les amendes et les frais, en rend compte et aide le public au greffe.",
           "sources": [
             8,
             9
           ],
-          "automatable": false,
-          "description": "Perçoit les amendes et les frais, en rend compte et aide le public au greffe."
+          "automatable": false
         },
         {
           "name": "Sécurité et escortes",
+          "description": "Garde les pièces à conviction, escorte le juge et les prisonniers, et assure la sécurité de la salle et des cellules.",
           "sources": [
+            5,
             12,
             13,
             16,
             17,
             18
           ],
-          "automatable": false,
-          "description": "Escorte le juge et les prisonniers, assure la sécurité de la salle et des cellules, et tient le registre des prisonniers."
+          "automatable": false
         },
         {
           "name": "Administration du tribunal",
+          "description": "Organise les services du tribunal, supervise les greffiers et les archives, planifie les procès et aide au budget.",
           "sources": [
             20,
             21,
             22,
+            23,
             24,
             25
           ],
-          "automatable": false,
-          "description": "Organise les services du tribunal, supervise les greffiers, planifie les procès et aide à préparer le budget."
+          "automatable": false
         }
       ],
       "interventions": [
@@ -1484,14 +1486,14 @@
           "task": 2,
           "approach": "outil",
           "how": "Le système du greffe crée le dossier et le rôle des causes à partir des dépôts, et met l'index à jour à chaque décision.",
-          "human": "La garde des pièces à conviction et les cas particuliers."
+          "human": "Les cas particuliers et la vérification des dossiers."
         },
         {
-          "title": "Transcription des audiences",
+          "title": "Procès-verbal assisté",
           "task": 3,
           "approach": "assistant",
-          "how": "Un assistant IA transcrit l'enregistrement de l'audience et propose un résumé des plaidoyers et des jugements, relu par le greffe.",
-          "human": "La relecture et la valeur officielle du procès-verbal."
+          "how": "Un assistant IA met en forme les notes prises pendant l'audience en un procès-verbal type, que le greffier relit.",
+          "human": "La prise de notes en salle et la valeur officielle du procès-verbal."
         }
       ],
       "duties_hash": "1181059884b2",
@@ -1932,39 +1934,47 @@
       "tasks": [
         {
           "name": "Modèles d'apprentissage",
+          "description": "Crée et met en place des modèles d'apprentissage automatique et d'IA pour les besoins de l'entreprise.",
           "sources": [
             1,
             3,
             5,
             7
           ],
-          "automatable": true,
-          "description": "Crée et met en place des modèles d'apprentissage automatique et d'IA pour les besoins de l'entreprise."
+          "automatable": false
         },
         {
-          "name": "Analyses à grande échelle",
+          "name": "Simulations à grande échelle",
+          "description": "Lance des simulations sur de grands jeux de données pour trouver des liens cachés entre les variables.",
           "sources": [
             2
           ],
-          "automatable": true,
-          "description": "Fait des simulations sur de grands jeux de données pour trouver des liens cachés entre les variables."
+          "automatable": true
         },
         {
           "name": "Préparation des données",
+          "description": "Extrait, nettoie et organise les données à l'aide de la programmation.",
           "sources": [
             4,
             8
           ],
-          "automatable": true,
-          "description": "Extrait, nettoie et organise les données à l'aide de la programmation."
+          "automatable": true
         },
         {
           "name": "Présentation des résultats",
+          "description": "Présente les données pour que l'entreprise tire vite des conclusions et prenne ses décisions.",
           "sources": [
             6
           ],
-          "automatable": false,
-          "description": "Présente les données pour que l'entreprise tire vite des conclusions et prenne ses décisions."
+          "automatable": false
+        },
+        {
+          "name": "Coordination des analyses",
+          "description": "Coordonne les travaux de recherche et d'analyse sur des données structurées ou non.",
+          "sources": [
+            8
+          ],
+          "automatable": false
         }
       ],
       "interventions": [
@@ -1976,11 +1986,11 @@
           "human": "Le choix des sources et la correction des anomalies."
         },
         {
-          "title": "Essais de modèles assistés",
-          "task": 1,
-          "approach": "outil",
-          "how": "Un outil d'apprentissage automatique essaie plusieurs modèles et réglages, et classe leurs résultats pour comparaison.",
-          "human": "Le choix du modèle et la validation de ses limites."
+          "title": "Simulations programmées",
+          "task": 2,
+          "approach": "processus",
+          "how": "Les simulations sont lancées en série sur des serveurs de calcul, et leurs résultats sont rangés dans un même tableau pour comparaison.",
+          "human": "Le choix des variables et l'interprétation des liens trouvés."
         }
       ],
       "duties_hash": "e0a712ad3c58",
@@ -2432,38 +2442,52 @@
       "tasks": [
         {
           "name": "Estimation des coûts",
+          "description": "Évalue le coût des matériaux, de la main-d'œuvre et de l'équipement d'un projet à partir des plans et des devis.",
           "sources": [
             1
           ],
-          "automatable": true,
-          "description": "Évalue le coût des matériaux, de la main-d'œuvre et de l'équipement d'un projet à partir des plans et des devis."
+          "automatable": true
         },
         {
-          "name": "Soumissions et contrats",
+          "name": "Analyse des soumissions",
+          "description": "Conseille sur les soumissions, analyse celles reçues, propose laquelle retenir et négocie les contrats.",
           "sources": [
-            2,
+            2
+          ],
+          "automatable": false
+        },
+        {
+          "name": "Systèmes de soumission",
+          "description": "Met en place et tient à jour les systèmes de soumission, de contrôle et de rapports.",
+          "sources": [
             3
           ],
-          "automatable": true,
-          "description": "Organise les soumissions, analyse celles reçues, propose laquelle retenir et négocie les contrats."
+          "automatable": true
         },
         {
-          "name": "Suivi des coûts du projet",
+          "name": "Suivi des coûts",
+          "description": "Prépare à intervalles réguliers les relevés et les prévisions de coûts et de dépenses du projet.",
           "sources": [
-            4,
-            7
+            4
           ],
-          "automatable": true,
-          "description": "Prépare régulièrement les relevés et les prévisions de coûts, et suit l'avancement des travaux."
+          "automatable": true
         },
         {
           "name": "Fournisseurs et partenaires",
+          "description": "Tient la liste des fournisseurs et sous-traitants, et discute des changements de coûts avec ingénieurs et architectes.",
           "sources": [
             5,
             6
           ],
-          "automatable": false,
-          "description": "Tient la liste des fournisseurs et sous-traitants, et discute des changements de coûts avec ingénieurs et architectes."
+          "automatable": false
+        },
+        {
+          "name": "Gestion de projet",
+          "description": "Gère et coordonne des projets de construction et prépare les états d'avancement des travaux.",
+          "sources": [
+            7
+          ],
+          "automatable": false
         }
       ],
       "interventions": [
@@ -2476,17 +2500,17 @@
         },
         {
           "title": "Suivi des coûts en continu",
-          "task": 3,
+          "task": 4,
           "approach": "processus",
           "how": "Les factures et les heures du chantier alimentent un tableau des coûts réels comparés au budget, mis à jour chaque semaine.",
           "human": "L'analyse des dépassements et les décisions."
         },
         {
-          "title": "Comparaison des soumissions",
-          "task": 2,
+          "title": "Soumissions centralisées",
+          "task": 3,
           "approach": "outil",
-          "how": "Les soumissions reçues sont mises dans un même tableau, poste par poste, pour repérer les écarts et les oublis.",
-          "human": "Le choix de l'entrepreneur et la négociation."
+          "how": "Un logiciel de soumission reçoit les offres des entrepreneurs dans un même format et les classe par projet et par poste.",
+          "human": "L'analyse des offres et le choix de l'entrepreneur."
         }
       ],
       "duties_hash": "b51cf94321be",
@@ -3309,62 +3333,64 @@
       "tasks": [
         {
           "name": "Conduite de l'usine",
+          "description": "Fait fonctionner les systèmes de contrôle et règle les produits chimiques et l'équipement du traitement de l'eau.",
           "sources": [
             2,
+            5,
             6,
-            13
+            11,
+            13,
+            15,
+            16
           ],
-          "automatable": false,
-          "description": "Fait fonctionner les systèmes de contrôle qui règlent le traitement de l'eau potable ou des eaux usées."
+          "automatable": false
         },
         {
           "name": "Surveillance et inspections",
+          "description": "Lit les compteurs, inspecte l'équipement et fait des tournées pour repérer les pannes et les défauts de sécurité.",
           "sources": [
             3,
             4,
             7,
             14
           ],
-          "automatable": true,
-          "description": "Lit les compteurs, inspecte l'équipement et fait des tournées pour repérer les pannes et les défauts de sécurité."
+          "automatable": true
         },
         {
           "name": "Analyses de l'eau",
+          "description": "Prélève des échantillons d'eau ou d'eaux usées, fait les tests et analyse les résultats.",
           "sources": [
             5,
-            11,
-            15,
             16
           ],
-          "automatable": true,
-          "description": "Prélève des échantillons, fait les analyses, puis ajuste les produits chimiques et l'équipement."
+          "automatable": true
         },
         {
           "name": "Questions du public",
+          "description": "Répond aux questions du public sur la qualité de l'eau et sur les urgences.",
           "sources": [
             8
           ],
-          "automatable": true,
-          "description": "Répond aux questions du public sur la qualité de l'eau et sur les urgences."
+          "automatable": true
         },
         {
           "name": "Journal et rapports",
+          "description": "Tient le journal des activités de l'usine et rédige les rapports et les statistiques.",
           "sources": [
             9,
             17
           ],
-          "automatable": true,
-          "description": "Tient le journal des activités de l'usine et rédige les rapports et les statistiques."
+          "automatable": true
         },
         {
           "name": "Entretien",
+          "description": "Fait l'entretien préventif et mineur des machines et aide les gens de métier à les réparer.",
           "sources": [
             10,
             18,
             19
           ],
-          "automatable": false,
-          "description": "Fait l'entretien préventif et mineur des machines et aide les gens de métier à les réparer."
+          "automatable": false
         }
       ],
       "interventions": [
