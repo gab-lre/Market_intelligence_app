@@ -20,7 +20,7 @@ export default function TaskRow({ task }: { task: TaskSummary }) {
         <span className="text-[13px] font-black text-[#A0A4A8] text-right">{task.rank}</span>
         <span className="min-w-0">
           <span className="block text-[14px] font-black text-[#1A1C1E] leading-tight">{task.label}</span>
-          <span className="block truncate text-[11px] text-[#707478] mt-0.5">{task.examples}</span>
+          <span className="block truncate text-[11px] text-[#707478] mt-0.5">{task.summary}</span>
         </span>
         <span>
           <span className="block text-[13px] font-black text-[#1A1C1E]">{formatInt(task.demand)} offres</span>

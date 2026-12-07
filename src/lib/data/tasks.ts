@@ -1,13 +1,14 @@
-// Le classement des tâches automatisables encore demandées (refonte « Tâches » de la V2).
-// Une tâche est un des 10 types de TASK_RULES ; un métier la fait si sa description officielle
-// (OaSIS) contient au moins une tâche de ce type. Les offres ne décrivent pas les tâches : la
-// demande d'une tâche est donc celle des métiers qui la font. Seuls comptent les métiers classés
-// (un score général), sans ceux de EXCLUDED_OPPORTUNITIES. Fonctions pures, testées dans
-// tasks.test.mjs ; les propositions viennent de task-proposals.json (rédigées par IA).
+// Le classement des tâches automatisables encore demandées (page Tâches en index des fiches).
+// Une tâche est un des 10 types de TASK_RULES ; un métier la fait si sa fiche (occupation-profiles.json)
+// montre au moins une tâche de ce type : la page Tâches ne renvoie jamais vers une fiche qui n'en
+// parle pas. Les offres ne décrivent pas les tâches : la demande d'une tâche est donc celle des
+// métiers qui la font. Seuls comptent les métiers classés (un score général), sans ceux de
+// EXCLUDED_OPPORTUNITIES. Fonctions pures, testées dans tasks.test.mjs.
 
 import { signed } from './families-text.ts'
 import { EXCLUDED_OPPORTUNITIES } from './notes.ts'
-import { TASK_RULES, classifyDuty, type TaskType } from './opportunity.ts'
+import type { OccupationProfileView, ProfileInterventionView } from './occupation-profile.ts'
+import { TASK_RULES, type TaskType } from './opportunity.ts'
 import type { OccupationScores, OccupationSector, OccupationSummary } from './types-occupations.ts'
 
 const NBSP = '\u00a0'
@@ -17,10 +18,6 @@ export const SIGNAL_STRONG = 0.25
 export const SIGNAL_MEDIUM = 0.10
 /** Une tendance entre −5 % et +5 % (exclus) est « stable ». */
 export const STABLE_PCT = 5
-/** Les métiers qui reçoivent une proposition : les 5 qui pèsent le plus dans la tâche… */
-export const TOP_PER_TASK = 5
-/** … et ceux dont la part des offres monte d'au moins 5 % sur un an. */
-export const RISING_PCT = 5
 /** Les seuils du signal, en clair (la page Tâches et la page Méthode). */
 export const SIGNAL_TEXT: Record<'fort' | 'moyen' | 'faible', string> = {
   fort: "au moins 1 offre sur 4 des métiers classés",
@@ -48,19 +45,6 @@ export interface TaskOccupationInput {
 
 export type Approach = 'outil' | 'processus' | 'assistant'
 
-/** Une proposition rédigée par IA pour un couple tâche × métier (task-proposals.json). */
-export interface TaskProposal {
-  /** L'empreinte des tâches OaSIS données à l'IA : si elles changent, la proposition est à refaire. */
-  tasks_hash: string
-  approach: Approach
-  /** L'application métier visée (une catégorie, jamais une marque). */
-  application: string
-  proposal: string
-  automatable: 'grande_partie' | 'partie'
-  /** Ce qui reste humain. */
-  human: string
-}
-
 export type TaskSignal = 'fort' | 'moyen' | 'faible'
 
 /** Un métier qui fait la tâche. */
@@ -70,11 +54,10 @@ export interface TaskOccupation {
   family: string | null
   n12m: number
   changePct: number | null
-  /** Ses tâches OaSIS de ce type, telles quelles, dans l'ordre d'OaSIS. */
-  duties: string[]
-  /** Vrai s'il est retenu pour une proposition (selectForProposal). */
-  selected: boolean
-  proposal: TaskProposal | null
+  /** Ses tâches de ce type, telles que sa fiche les nomme, dans l'ordre de la fiche. */
+  tasks: string[]
+  /** Ses interventions sur ces tâches (vide si aucune). */
+  interventions: ProfileInterventionView[]
 }
 
 export interface Share { label: string; share: number }
@@ -84,6 +67,8 @@ export interface TaskSummary {
   label: string
   /** Les mots repérés, en clair (« saisir, enregistrer… »). */
   examples: string
+  /** Ce que recouvre la tâche, en une phrase courte (TASK_RULES). */
+  summary: string
   rank: number
   /** Les offres des 12 derniers mois des métiers qui font la tâche. */
   demand: number
@@ -108,15 +93,10 @@ export interface TaskRanking {
   /** Les métiers classés (hors métiers écartés) et leurs offres. */
   nRanked: number
   totalDemand: number
-  /** Ceux qui ont au moins une tâche répétitive, et leurs offres (chaque métier compté une fois). */
+  /** Ceux qui ont au moins une tâche automatisable sur leur fiche, et leurs offres (chaque métier compté une fois). */
   nWithTasks: number
   demandWithTasks: number
 }
-
-export const proposalKey = (type: TaskType, code: string) => `${type}:${code}`
-
-/** Les tâches OaSIS d'un type, telles quelles. */
-export const dutiesOfType = (duties: string[], type: TaskType) => duties.filter(d => classifyDuty(d) === type)
 
 export const taskSignal = (share: number): TaskSignal =>
   share >= SIGNAL_STRONG ? 'fort' : share >= SIGNAL_MEDIUM ? 'moyen' : 'faible'
@@ -136,14 +116,6 @@ export function trendDirection(pct: number | null): TrendDirection | null {
   return Math.abs(pct) < STABLE_PCT ? 'stable' : pct > 0 ? 'hausse' : 'recul'
 }
 
-/** Les métiers retenus pour une proposition : les 5 plus demandés (à égalité, le plus petit code)
- *  et ceux dont la part monte d'au moins 5 %. */
-export function selectForProposal(lines: { code: string; n12m: number; changePct: number | null }[]): Set<string> {
-  const top = [...lines].sort((a, b) => b.n12m - a.n12m || a.code.localeCompare(b.code)).slice(0, TOP_PER_TASK)
-  const rising = lines.filter(o => o.changePct !== null && o.changePct >= RISING_PCT)
-  return new Set([...top, ...rising].map(o => o.code))
-}
-
 /** Des comptes par libellé → des parts, du plus grand au plus petit (à égalité, l'ordre alphabétique). */
 function toShares(counts: Map<string, number>, total: number): Share[] {
   return [...counts].map(([label, n]) => ({ label, share: total > 0 ? n / total : 0 }))
@@ -156,7 +128,7 @@ function addTo(counts: Map<string, number>, label: string, n: number) {
 
 /** Le classement des 10 types de tâches, du plus demandé au moins demandé. */
 export function buildTaskRanking(
-  occupations: TaskOccupationInput[], duties: Record<string, string[]>, proposals: Record<string, TaskProposal>,
+  occupations: TaskOccupationInput[], profiles: Record<string, OccupationProfileView>,
 ): TaskRanking {
   const ranked = occupations.filter(o => o.ranked && !(o.code in EXCLUDED_OPPORTUNITIES))
   const totalDemand = ranked.reduce((sum, o) => sum + o.n12m, 0)
@@ -164,11 +136,10 @@ export function buildTaskRanking(
 
   const tasks = TASK_RULES.map(rule => {
     const doers = ranked
-      .map(o => ({ o, own: dutiesOfType(duties[o.code] ?? [], rule.type) }))
+      .map(o => ({ o, own: (profiles[o.code]?.tasks ?? []).filter(t => t.type === rule.type).map(t => t.name) }))
       .filter(({ own }) => own.length > 0)
       .sort((a, b) => b.o.n12m - a.o.n12m || a.o.code.localeCompare(b.o.code))
     doers.forEach(({ o }) => withTasks.add(o.code))
-    const selected = selectForProposal(doers.map(({ o }) => o))
     const demand = doers.reduce((sum, { o }) => sum + o.n12m, 0)
     const domains = new Map<string, number>()
     const sectors = new Map<string, number>()
@@ -180,15 +151,15 @@ export function buildTaskRanking(
     }
     const share = totalDemand > 0 ? demand / totalDemand : 0
     return {
-      type: rule.type, label: rule.label, examples: rule.examples, rank: 0, demand,
+      type: rule.type, label: rule.label, examples: rule.examples, summary: rule.summary, rank: 0, demand,
       nOccupations: doers.length, share, signal: taskSignal(share),
       trendPct: taskTrend(doers.map(({ o }) => o)),
       domains: toShares(domains, demand),
       sectors: toShares(sectors, nDirect).slice(0, 3),
       sectorKnownShare: demand > 0 ? nDirect / demand : 0,
       occupations: doers.map(({ o, own }) => ({
-        code: o.code, name: o.name, family: o.family, n12m: o.n12m, changePct: o.changePct, duties: own,
-        selected: selected.has(o.code), proposal: proposals[proposalKey(rule.type, o.code)] ?? null,
+        code: o.code, name: o.name, family: o.family, n12m: o.n12m, changePct: o.changePct, tasks: own,
+        interventions: (profiles[o.code]?.interventions ?? []).filter(i => i.taskType === rule.type),
       })),
     }
   })
@@ -253,7 +224,7 @@ interface EditionForTasks {
   }[] }
 }
 
-/** Les métiers de l'édition, prêts pour le classement (le rapport et le script des propositions). */
+/** Les métiers de l'édition, prêts pour le classement (le rapport). */
 export function editionTaskOccupations(e: EditionForTasks): TaskOccupationInput[] {
   const labels = new Map(e.families.map(f => [f.family_code, f.label]))
   return e.showcase.occupations.map(o => ({

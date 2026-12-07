@@ -1,7 +1,10 @@
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
-import { filterOccupations, getOccupations, occupationsUrl, sortOccupations } from '@/lib/data'
+import {
+  familyChips, filterByFamily, filterOccupations, getOccupationFamilies, getOccupations, occupationsUrl, sortOccupations,
+} from '@/lib/data'
 import PageHeader from '@/components/PageHeader'
+import FamilyFilter from '@/components/occupations/FamilyFilter'
 import SortHeader from '@/components/occupations/SortHeader'
 import { getScoreColor } from '@/components/opportunities/display'
 import {
@@ -10,15 +13,20 @@ import {
 
 // Liste des métiers de la vitrine (étape 9). Par défaut, du meilleur score général au moins
 // bon ; un clic sur un en-tête de colonne trie par cette colonne (?tri=…&ordre=…, voir
-// sortOccupations). Le rang (#) reste celui du score général. La recherche de l'en-tête du MVP
-// (?q=…) garde les métiers dont le nom contient le texte ou dont le code commence par lui.
-export default async function OccupationsPage({ searchParams }: { searchParams: Promise<{ tri?: string; ordre?: string; q?: string }> }) {
-  const { tri, ordre, q } = await searchParams
-  const occupations = await getOccupations()
+// sortOccupations). Le rang (#) reste celui du score général. Les boutons de famille (?famille=14,
+// étape 11k) et la recherche de l'en-tête du MVP (?q=…, le nom contient le texte ou le code commence
+// par lui) se combinent avec le tri.
+export default async function OccupationsPage({ searchParams }: {
+  searchParams: Promise<{ tri?: string; ordre?: string; famille?: string; q?: string }>
+}) {
+  const { tri, ordre, famille: asked, q } = await searchParams
+  const [occupations, families] = await Promise.all([getOccupations(), getOccupationFamilies()])
+  const chips = familyChips(families)
+  const famille = chips.some(c => c.code === asked) ? asked : undefined  // une famille inconnue est ignorée
   const sorted = sortOccupations(occupations, tri, ordre)
   const { key, order } = sorted
   // On filtre après le tri : le rang (#) reste celui de toute la vitrine.
-  const rows = filterOccupations(sorted.rows, q)
+  const rows = filterOccupations(filterByFamily(sorted.rows, families, famille), q)
   const query = q?.trim() ?? ''
   const ranked = sorted.rows.filter(o => o.rank !== null).length
 
@@ -29,13 +37,15 @@ export default async function OccupationsPage({ searchParams }: { searchParams: 
         subtitle={`${sorted.rows.length} métiers de la vitrine (${ranked} classés par score général). Cliquez sur une colonne pour trier. Offres uniques du Guichet-Emplois, 12 derniers mois.`}
       />
 
+      <FamilyFilter chips={chips} total={sorted.rows.length} famille={famille} tri={tri} ordre={ordre} q={query} />
+
       {query !== '' && (
         <div className="bg-white rounded-[24px] px-6 py-3 shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex items-center justify-between text-[13px]">
           <p className="text-[#1A1C1E]">
             <span className="font-bold">{rows.length} {rows.length > 1 ? 'métiers' : 'métier'}</span> pour « {query} »
             {rows.length === 0 && <span className="text-[#707478]"> : essayez une partie du nom anglais ou le code CNP.</span>}
           </p>
-          <Link href={occupationsUrl({ tri, ordre })} className="font-bold text-[#257b57] hover:underline">Effacer la recherche</Link>
+          <Link href={occupationsUrl({ tri, ordre, famille })} className="font-bold text-[#257b57] hover:underline">Effacer la recherche</Link>
         </div>
       )}
 
@@ -46,12 +56,12 @@ export default async function OccupationsPage({ searchParams }: { searchParams: 
               <tr>
                 <th className="py-3 px-6 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8] w-12">#</th>
                 <th className="py-3 px-6 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8] w-[34%]">Métier</th>
-                <SortHeader label="Score" sortKey="score" current={key} order={order} query={query} className="px-6 text-center" />
+                <SortHeader label="Score" sortKey="score" current={key} order={order} famille={famille} query={query} className="px-6 text-center" />
                 {SCORE_KEYS.map(s => (
-                  <SortHeader key={s.key} label={s.label} sortKey={s.sort} current={key} order={order} query={query} className="px-3 text-center" />
+                  <SortHeader key={s.key} label={s.label} sortKey={s.sort} current={key} order={order} famille={famille} query={query} className="px-3 text-center" />
                 ))}
-                <SortHeader label="Offres 12 mois" sortKey="offres" current={key} order={order} query={query} className="px-6 text-right" />
-                <SortHeader label="Évolution sur 1 an" sortKey="evolution" current={key} order={order} query={query} className="px-6 text-right" />
+                <SortHeader label="Offres 12 mois" sortKey="offres" current={key} order={order} famille={famille} query={query} className="px-6 text-right" />
+                <SortHeader label="Évolution sur 1 an" sortKey="evolution" current={key} order={order} famille={famille} query={query} className="px-6 text-right" />
                 <th className="py-3 px-3"></th>
               </tr>
             </thead>

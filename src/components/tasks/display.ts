@@ -1,17 +1,12 @@
 // Libellés et couleurs de la page Tâches, et la lecture de son ancre. Aucun calcul : les valeurs
 // viennent de src/lib/data/tasks.ts. Testé dans display.test.mjs.
 
-import type { Approach, TaskProposal, TaskSignal } from '@/lib/data'
+import type { Approach, TaskSignal } from '@/lib/data'
 
 export const APPROACH_LABEL: Record<Approach, string> = {
   outil: 'Outil existant',
   processus: 'Automatisation de processus',
   assistant: 'Assistant IA',
-}
-
-export const AUTOMATABLE_LABEL: Record<TaskProposal['automatable'], string> = {
-  grande_partie: 'Automatisable en grande partie',
-  partie: 'Automatisable en partie',
 }
 
 export const SIGNAL_LABEL: Record<TaskSignal, string> = { fort: 'Fort', moyen: 'Moyen', faible: 'Faible' }

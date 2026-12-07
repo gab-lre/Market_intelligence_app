@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight, X } from 'lucide-react'
 import type { OverviewFamily } from '@/lib/data'
-import { FamilyContent } from '@/components/families/FamilyCard'
+import FamilyContent from '@/components/overview/FamilyContent'
 
 // Une famille ouverte au centre du tableau de bord, fond flouté. Aucun JavaScript côté
 // navigateur : c'est l'adresse /?famille=14 ; le fond, la croix ou Retour reviennent à /.
@@ -20,8 +20,8 @@ export default function FamilyModal({ family }: { family: OverviewFamily }) {
           <h2 id="family-title" className="text-[22px] font-black text-[#1A1C1E] tracking-tight pr-10">{family.family_label}</h2>
         </div>
         <FamilyContent family={family} />
-        <Link href="/families" className="self-start text-[11px] font-bold text-[#257b57] hover:underline inline-flex items-center gap-1 pt-2">
-          Toutes les familles <ArrowRight className="w-3 h-3" />
+        <Link href={`/occupations?famille=${family.family_code}`} className="self-start text-[11px] font-bold text-[#257b57] hover:underline inline-flex items-center gap-1 pt-2">
+          Voir ses métiers <ArrowRight className="w-3 h-3" />
         </Link>
       </div>
     </div>

@@ -1,11 +1,11 @@
 // Les contrôles des fiches métier rédigées par IA (occupation-profiles.json) : les règles de chaque
 // fiche, l'empreinte des tâches OaSIS et ce qui reste à rédiger. Ce fichier n'est lu que par
-// scripts/fiches.mjs et par les tests (il utilise node:crypto, via tasksHash) : l'app lit le JSON.
+// scripts/fiches.mjs et par les tests (il utilise node:crypto, via tasksHash, dans publication.ts) : l'app lit le JSON.
 // Une fiche ne dépend que des tâches OaSIS du métier (oasis-duties.json).
 
 import type { ProfileContent, ProfileFile, ProfileTask, StoredProfile } from './occupation-profile.ts'
 import { classifyDuty, isHeading, type TaskType } from './opportunity.ts'
-import { checkText, tasksHash } from './proposals.ts'
+import { checkText, tasksHash } from './publication.ts'
 import type { Approach } from './tasks.ts'
 
 /** La version de la consigne (docs/ia/consigne-fiches.md). La changer : toutes les fiches sont à refaire. */

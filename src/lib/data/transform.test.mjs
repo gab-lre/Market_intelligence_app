@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   buildRestUrl, chunk, isValidNocCode, latestLoadPerMonth, toBreakdown, toGroupComparison,
-  filterOccupations, occupationsUrl, sortOccupations, summarizeRobustness, toIndexSeries, toOccupationSummary, toTaskFamilies, topMovers,
+  familyChips, filterByFamily, filterOccupations, occupationsUrl, sortOccupations, summarizeRobustness, toIndexSeries, toOccupationSummary, toTaskFamilies,
 } from './transform.ts'
 
 test('buildRestUrl : adresse PostgREST avec select et filtres encodés', () => {
@@ -130,25 +130,6 @@ test('toTaskFamilies : métiers rattachés et triés, « autres » à la fin, Dy
   assert.deepEqual(result[2].occupations, [])
 })
 
-const occ = (noc21_code, dynamic_change_pct) => ({ noc21_code, noc21_name: `M${noc21_code}`, dynamic_change_pct })
-
-test('topMovers : les plus fortes hausses et baisses, sans les métiers non mesurés', () => {
-  const { rising, falling } = topMovers([
-    occ('1', 33), occ('2', 18), occ('3', 9), occ('4', 4), occ('5', null),
-    occ('6', -10), occ('7', -55), occ('11102', -63), occ('8', -41),
-  ], ['11102'])
-  assert.deepEqual(rising.map(m => m.change_pct), [33, 18, 9])
-  assert.deepEqual(falling.map(m => m.change_pct), [-63, -55, -41])
-  assert.equal(falling[0].has_note, true)   // cas documenté : signalé
-  assert.equal(falling[1].has_note, false)
-})
-
-test('topMovers : moins de 3 hausses, aucune baisse', () => {
-  const { rising, falling } = topMovers([occ('1', 5), occ('2', 0)], [])
-  assert.deepEqual(rising.map(m => m.noc21_code), ['1'])
-  assert.deepEqual(falling, [])
-})
-
 test('toIndexSeries : base 100 la première année', () => {
   const result = toIndexSeries([
     { year: 2023, automatable: 0.16, control: 0.40 },
@@ -243,4 +224,35 @@ test('chunk : des paquets de taille fixe, le dernier plus court, sans rien perdr
   assert.deepEqual(parts.flat(), codes)
   assert.deepEqual(chunk([], 20), [])
   assert.throws(() => chunk(codes, 0), /taille/)
+})
+
+const FAMILIES = [
+  { noc21_code: '14100', family_code: '14', family_label: 'Soutien administratif et logistique' },
+  { noc21_code: '14101', family_code: '14', family_label: 'Soutien administratif et logistique' },
+  { noc21_code: '64400', family_code: 'autres', family_label: 'Autres métiers' },
+  { noc21_code: '64409', family_code: 'autres', family_label: 'Autres métiers' },
+  { noc21_code: '64410', family_code: 'autres', family_label: 'Autres métiers' },
+  { noc21_code: '11100', family_code: '11', family_label: 'Professionnels de la finance et des affaires' },
+]
+
+test('familyChips : une famille par bouton, avec son nombre de métiers ; « Autres » en dernier', () => {
+  assert.deepEqual(familyChips(FAMILIES), [
+    { code: '14', label: 'Soutien administratif et logistique', n: 2 },
+    { code: '11', label: 'Professionnels de la finance et des affaires', n: 1 },
+    { code: 'autres', label: 'Autres métiers', n: 3 },  // la plus grande, mais en dernier
+  ])
+})
+
+test('filterByFamily : les métiers de la famille choisie ; tous sans famille ou avec une famille inconnue', () => {
+  const rows = ['14100', '11100', '64400', '99999'].map(noc21_code => ({ noc21_code }))
+  assert.deepEqual(filterByFamily(rows, FAMILIES, '14').map(o => o.noc21_code), ['14100'])
+  assert.deepEqual(filterByFamily(rows, FAMILIES, 'autres').map(o => o.noc21_code), ['64400'])
+  assert.equal(filterByFamily(rows, FAMILIES, undefined).length, 4)
+  assert.equal(filterByFamily(rows, FAMILIES, 'zz').length, 4)  // une adresse mal formée ne vide pas la liste
+})
+
+test('occupationsUrl : garde la famille avec le tri et la recherche', () => {
+  assert.equal(occupationsUrl({ tri: 'offres', famille: '14' }), '/occupations?tri=offres&famille=14')
+  assert.equal(occupationsUrl({ famille: '14', q: 'clerk' }), '/occupations?famille=14&q=clerk')
+  assert.equal(occupationsUrl({ famille: '' }), '/occupations')
 })

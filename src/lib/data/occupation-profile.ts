@@ -39,8 +39,10 @@ export interface ProfileFile {
 
 /** Une tâche automatisable à l'écran : son type (l'un des 10 de la page Tâches), son nom et sa phrase. */
 export interface ProfileTaskView { type: TaskType; typeLabel: string; name: string; description: string }
-/** Une intervention à l'écran, avec le nom de la tâche qu'elle vise. */
-export interface ProfileInterventionView { title: string; approach: Approach; taskName: string; how: string; human: string }
+/** Une intervention à l'écran, avec le nom et le type de la tâche qu'elle vise. */
+export interface ProfileInterventionView {
+  title: string; approach: Approach; taskName: string; taskType: TaskType; how: string; human: string
+}
 export interface OccupationProfileView { tasks: ProfileTaskView[]; interventions: ProfileInterventionView[] }
 
 const TYPE_ORDER = TASK_RULES.map(r => r.type)
@@ -69,10 +71,23 @@ export function occupationProfile(
   })
   return {
     tasks: [...tasks].sort((x, y) => TYPE_ORDER.indexOf(x.type) - TYPE_ORDER.indexOf(y.type)),
-    interventions: p.interventions.map(i => ({
-      title: i.title, approach: i.approach, taskName: p.tasks[i.task - 1]?.name ?? '', how: i.how, human: i.human,
-    })),
+    interventions: p.interventions.map(i => {
+      // Le contrôle (profiles-check.ts) garantit que chaque intervention vise une tâche qui existe
+      const target = tasks[i.task - 1]
+      return {
+        title: i.title, approach: i.approach, taskName: target?.name ?? '', taskType: target?.type as TaskType,
+        how: i.how, human: i.human,
+      }
+    }),
   }
+}
+
+/** Les fiches de tous les métiers qui en ont une, prêtes à afficher (la page Tâches et le rapport). */
+export function profileViews(
+  profiles: Record<string, ProfileContent>, duties: Record<string, string[]>,
+): Record<string, OccupationProfileView> {
+  return Object.fromEntries(Object.keys(profiles)
+    .map(code => [code, occupationProfile(code, profiles, duties) as OccupationProfileView]))
 }
 
 export type SignalLevel = 'fort' | 'moyen' | 'faible'

@@ -1,39 +1,66 @@
-// Tests du classement des tâches (refonte « Tâches ») : demande, signal, tendance, domaines,
-// secteurs et choix des métiers qui reçoivent une proposition. Sur la vraie édition (report-edition.json)
-// et les vraies tâches OaSIS (oasis-duties.json).
+// Tests du classement des tâches (page Tâches en index des fiches) : demande, signal, tendance, domaines,
+// secteurs, et les tâches et interventions des fiches rangées sous chaque type. Sur la vraie édition
+// (report-edition.json) et les vraies fiches (occupation-profiles.json, typées avec oasis-duties.json).
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { profileViews } from './occupation-profile.ts'
+import { classifyDuty } from './opportunity.ts'
 import {
-  SIGNAL_MEDIUM, SIGNAL_STRONG, buildTaskRanking, describeTrends, editionTaskOccupations, proposalKey,
-  selectForProposal, taskSignal, taskTrend, toTaskOccupation, topTasks, trendDirection,
+  SIGNAL_MEDIUM, SIGNAL_STRONG, buildTaskRanking, describeTrends, editionTaskOccupations,
+  taskSignal, taskTrend, toTaskOccupation, topTasks, trendDirection,
 } from './tasks.ts'
 
 const read = name => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf-8'))
 const { duties } = read('./oasis-duties.json')
+const profiles = profileViews(read('./occupation-profiles.json').profiles, duties)
 const edition = read('./report-edition.json')
 const occupations = editionTaskOccupations(edition)
-const ranking = buildTaskRanking(occupations, duties, {})
+const ranking = buildTaskRanking(occupations, profiles)
 const task = type => ranking.tasks.find(t => t.type === type)
 
 test('buildTaskRanking : les 10 types, du plus demandé au moins demandé', () => {
   assert.deepEqual(ranking.tasks.map(t => t.type), [
-    'documents', 'planification', 'demandes', 'saisie', 'facturation', 'classement', 'donnees',
-    'commandes', 'verification', 'programmation'])
+    'documents', 'demandes', 'planification', 'facturation', 'saisie', 'classement', 'commandes',
+    'donnees', 'verification', 'programmation'])
   assert.deepEqual(ranking.tasks.map(t => t.rank), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
-  assert.equal(task('documents').demand, 29186)
-  assert.equal(task('documents').nOccupations, 26)
+  assert.equal(task('documents').demand, 27726)
+  assert.equal(task('documents').nOccupations, 24)
+  assert.equal(task('saisie').demand, 14466)
   assert.equal(task('programmation').demand, 3321)
 })
 
-test('buildTaskRanking : 47 métiers classés hors 11201, dont 40 avec au moins une tâche répétitive', () => {
+test('buildTaskRanking : 47 métiers classés hors 11201, dont 40 avec au moins une tâche automatisable', () => {
   assert.equal(ranking.nRanked, 47)
   assert.equal(ranking.totalDemand, 56319)
   assert.equal(ranking.nWithTasks, 40)
   assert.equal(ranking.demandWithTasks, 49945)
   const codes = ranking.tasks.flatMap(t => t.occupations.map(o => o.code))
-  for (const code of ['11201', '14110', '64400']) assert.ok(!codes.includes(code), code)  // écarté, non classés
+  // 11201 est écarté et 14110, 64400 ne sont pas classés : rangés nulle part, même avec une fiche
+  for (const code of ['11201', '14110', '64400']) assert.ok(!codes.includes(code), code)
+  assert.ok(profiles['11201'].tasks.length > 0)
+})
+
+test('buildTaskRanking : un métier rangé sous un type a, sur sa fiche, une tâche de ce type', () => {
+  for (const t of ranking.tasks) {
+    for (const o of t.occupations) {
+      const own = profiles[o.code].tasks.filter(x => x.type === t.type).map(x => x.name)
+      assert.ok(own.length > 0, `${t.type} : ${o.code}`)
+      assert.deepEqual(o.tasks, own, `${t.type} : ${o.code}`)
+      assert.ok(o.interventions.every(i => i.taskType === t.type), `${t.type} : ${o.code}`)
+    }
+  }
+  // OaSIS donne à 14100 une tâche de commande, mais sa fiche ne la reprend pas
+  assert.ok(duties['14100'].some(d => classifyDuty(d) === 'commandes'))
+  assert.ok(!task('commandes').occupations.some(o => o.code === '14100'))
+})
+
+test("buildTaskRanking : un métier sans intervention pour ce type reste listé, sans intervention", () => {
+  const line = task('classement').occupations.find(o => o.code === '13110')
+  assert.ok(line)
+  assert.ok(line.tasks.length > 0)
+  assert.deepEqual(line.interventions, [])
 })
 
 test('buildTaskRanking : un métier compte une fois par tâche, même avec plusieurs tâches du type', () => {
@@ -43,9 +70,9 @@ test('buildTaskRanking : un métier compte une fois par tâche, même avec plusi
     assert.equal(t.demand, t.occupations.reduce((sum, o) => sum + o.n12m, 0), t.type)
     assert.deepEqual(t.occupations.map(o => o.n12m), [...t.occupations.map(o => o.n12m)].sort((a, b) => b - a))
   }
+  // 14111 a 2 tâches de saisie sur sa fiche : les 2 noms sont gardés, le métier compte une fois
   const line = task('saisie').occupations.find(o => o.code === '14111')
-  assert.ok(line.duties.length >= 2)  // 14111 a plusieurs tâches de saisie : toutes gardées, citées telles quelles
-  assert.ok(line.duties.every(d => duties['14111'].includes(d)))
+  assert.equal(line.tasks.length, 2)
 })
 
 test('taskSignal : fort à partir de 25 % des offres des métiers classés, moyen à partir de 10 %', () => {
@@ -56,8 +83,8 @@ test('taskSignal : fort à partir de 25 % des offres des métiers classés, moye
   assert.equal(taskSignal(0.10), 'moyen')
   assert.equal(taskSignal(0.0999), 'faible')
   assert.deepEqual(ranking.tasks.map(t => t.signal), [
-    'fort', 'fort', 'fort', 'fort', 'fort', 'fort', 'fort', 'moyen', 'moyen', 'faible'])
-  assert.equal(task('documents').share, 29186 / 56319)
+    'fort', 'fort', 'fort', 'fort', 'fort', 'moyen', 'moyen', 'moyen', 'moyen', 'faible'])
+  assert.equal(task('documents').share, 27726 / 56319)
 })
 
 test('taskTrend : la Dynamique des métiers pondérée par leurs offres un an plus tôt = le ratio des sommes', () => {
@@ -93,34 +120,7 @@ test('buildTaskRanking : les domaines et les secteurs, en parts des offres de la
     assert.ok(t.sectors.length <= 3)
     assert.ok(t.sectorKnownShare > 0 && t.sectorKnownShare < 1, t.type)  // les sites partenaires n'en donnent pas
   }
-  assert.equal(task('saisie').domains[0].label, 'Soutien administratif et logistique')
-})
-
-test('selectForProposal : les 5 métiers qui pèsent le plus, plus ceux dont la part monte d\'au moins 5 %', () => {
-  const lines = [
-    { code: 'a', n12m: 900, changePct: -20 }, { code: 'b', n12m: 800, changePct: null },
-    { code: 'c', n12m: 700, changePct: -1 }, { code: 'd', n12m: 600, changePct: -9 },
-    { code: 'e', n12m: 500, changePct: 2 }, { code: 'f', n12m: 400, changePct: 4.9 },
-    { code: 'g', n12m: 300, changePct: 5 }, { code: 'h', n12m: 100, changePct: 40 },
-  ]
-  assert.deepEqual([...selectForProposal(lines)].sort(), ['a', 'b', 'c', 'd', 'e', 'g', 'h'])
-  // Cette édition : 55 couples tâche × métier
-  const selected = ranking.tasks.flatMap(t => t.occupations.filter(o => o.selected))
-  assert.equal(selected.length, 55)
-  const documents = task('documents').occupations.filter(o => o.selected).map(o => o.code)
-  for (const code of ['21232', '72024', '92101', '41201']) assert.ok(documents.includes(code), code)  // en hausse
-})
-
-test('buildTaskRanking : chaque métier retenu reçoit sa proposition, s\'il en a une', () => {
-  const proposal = {
-    tasks_hash: 'x', approach: 'outil', application: 'Logiciel comptable', proposal: 'p',
-    automatable: 'partie', human: 'h',
-  }
-  const withOne = buildTaskRanking(occupations, duties, { [proposalKey('saisie', '14101')]: proposal })
-  const saisie = withOne.tasks.find(t => t.type === 'saisie')
-  assert.deepEqual(saisie.occupations.find(o => o.code === '14101').proposal, proposal)
-  assert.ok(saisie.occupations.filter(o => o.code !== '14101').every(o => o.proposal === null))
-  assert.equal(proposalKey('saisie', '14101'), 'saisie:14101')
+  assert.equal(task('saisie').domains[0].label, 'Adjoints administratifs et logistique')
 })
 
 test('toTaskOccupation : un métier lu dans Supabase, avec sa famille et ses secteurs', () => {
@@ -150,8 +150,15 @@ test('describeTrends : une phrase sur les tendances, sans dire plus que les chif
 
 test('topTasks : les 5 premières tâches, sans le détail par métier (le tableau de bord)', () => {
   const top = topTasks(ranking.tasks)
-  assert.deepEqual(top.map(t => t.type), ['documents', 'planification', 'demandes', 'saisie', 'facturation'])
-  assert.deepEqual(top[0], { type: 'documents', label: task('documents').label, rank: 1, demand: 29186,
-    nOccupations: 26, signal: 'fort' })
+  assert.deepEqual(top.map(t => t.type), ['documents', 'demandes', 'planification', 'facturation', 'saisie'])
+  assert.deepEqual(top[0], { type: 'documents', label: task('documents').label, rank: 1, demand: 27726,
+    nOccupations: 24, signal: 'fort' })
   assert.equal(topTasks(ranking.tasks, 3).length, 3)
+})
+
+test("buildTaskRanking : chaque tâche a une phrase courte pour son sous-titre", () => {
+  for (const t of ranking.tasks) {
+    assert.match(t.summary, /^[A-ZÉ].{10,70}\.$/, t.type)  // une phrase courte, pas une liste de mots
+  }
+  assert.equal(task('facturation').summary, 'Préparer les factures et la paie, suivre les paiements.')
 })

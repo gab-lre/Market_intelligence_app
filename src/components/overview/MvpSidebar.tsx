@@ -18,13 +18,13 @@ function Figure({ value, label }: { value: number | null; label: string }) {
 }
 
 // Les 5 tâches les plus demandées : un clic ouvre la tâche sur la page Tâches, avec ses métiers
-// et leurs propositions.
+// et leurs fiches.
 function TopTasks({ data }: { data: Overview['tasks'] }) {
   return (
     <div className="flex flex-col min-h-0">
       <h3 className={CARD_TITLE_CLASS}>Les tâches les plus demandées</h3>
       <p className="text-[11px] text-[#707478] font-medium mt-1 mb-2 leading-snug">
-        Tâches répétitives, classées par les offres des métiers qui les font. Un clic ouvre la tâche et ses propositions.
+        Tâches automatisables, classées par les offres des métiers qui les font. Un clic ouvre la tâche et ses métiers.
       </p>
       <ol className="flex flex-col">
         {data.top.map(t => (

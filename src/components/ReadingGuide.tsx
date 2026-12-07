@@ -7,8 +7,8 @@ import type { GuideFacts } from '@/lib/data'
 import { formatMillions, formatMonth } from '@/components/occupations/display'
 
 // Grille de lecture (mode MVP), « Du signal à l'action en 3 étapes », centrée sur les tâches depuis
-// la refonte « Tâches » (choisir une tâche, vérifier le signal et les métiers, lire la proposition
-// IA) : ouverte d'elle-même à la première visite (mémorisée dans le navigateur), puis rouvrable avec
+// la refonte « Tâches » (choisir une tâche, vérifier le signal et les métiers, ouvrir la fiche du
+// métier) : ouverte d'elle-même à la première visite (mémorisée dans le navigateur), puis rouvrable avec
 // le bouton « Guide ? » de l'en-tête. Elle ne répète pas la page Méthode. Les seuls chiffres (offres, période, métiers)
 // viennent de Supabase, et la grille reste utilisable sans eux.
 
@@ -84,20 +84,20 @@ export default function ReadingGuide({ facts }: { facts: GuideFacts | null }) {
 
             <ol className="flex flex-col gap-4">
               <Step number={1} title="Choisir une tâche">
-                Partez de la page Tâches, ou des 5 tâches du tableau de bord&nbsp;: les tâches répétitives encore demandées,
+                Partez de la page Tâches, ou des 5 tâches du tableau de bord&nbsp;: les tâches automatisables encore demandées,
                 classées par les offres des métiers qui les font. Les offres ne décrivent pas les tâches&nbsp;: la demande
                 d&apos;une tâche est celle de ses métiers.
               </Step>
               <Step number={2} title="Vérifier le signal et les métiers">
                 Le signal (fort, moyen, faible) dit le poids de la tâche dans les offres, et la tendance si cette part monte
-                ou recule sur un an. Dépliez la tâche&nbsp;: ses domaines, ses secteurs (connus seulement pour les offres
-                publiées directement par les employeurs) et ses métiers, chacun avec sa fiche. Les scores d&apos;un métier le
+                ou recule sur un an. Dépliez la tâche&nbsp;: ses métiers, chacun avec ses tâches et un lien vers sa
+                fiche. Les scores d&apos;un métier le
                 comparent aux autres&nbsp;: aucun n&apos;est un pourcentage d&apos;automatisation.
               </Step>
-              <Step number={3} title="Lire la proposition IA">
-                Pour les métiers qui pèsent le plus dans la tâche, ou dont la part monte, une IA propose une approche, une
-                application et ce qui reste humain. C&apos;est un point de départ, pas une recommandation&nbsp;: volumes, coûts,
-                outils déjà en place et faisabilité restent à vérifier avec l&apos;employeur.
+              <Step number={3} title="Ouvrir la fiche du métier">
+                Sa fiche montre ses tâches automatisables et jusqu&apos;à 3 interventions possibles, avec ce qui reste
+                humain, rédigées par IA. C&apos;est un point de départ, pas une recommandation&nbsp;: volumes, coûts, outils
+                déjà en place et faisabilité restent à vérifier avec l&apos;employeur.
               </Step>
             </ol>
 

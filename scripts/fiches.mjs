@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { TASK_RULES } from '../src/lib/data/opportunity.ts'
 import { checkProfiles, profilesToDo, stampProfiles } from '../src/lib/data/profiles-check.ts'
-import { parseCsv, publicationTaskOccupations } from '../src/lib/data/proposals.ts'
+import { parseCsv, publicationTaskOccupations } from '../src/lib/data/publication.ts'
 
 const DATA = new URL('../src/lib/data/', import.meta.url)
 const PUBLISH = new URL('../data/publish/', import.meta.url)

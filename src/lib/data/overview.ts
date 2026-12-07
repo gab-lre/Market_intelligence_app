@@ -3,12 +3,11 @@
 // depuis la refonte « Tâches », les 5 tâches les plus demandées (getTasks, la page Tâches).
 
 import { describeFamily } from './families-text'
-import { OCCUPATION_NOTES } from './notes'
 import { getOccupations, getPublication } from './occupations'
 import { selectRows } from './supabase'
 import { topTasks } from './tasks'
 import { getTasks } from './tasks-data'
-import { toGroupComparison, toIndexSeries, toTaskFamilies, topMovers } from './transform'
+import { toGroupComparison, toIndexSeries, toTaskFamilies } from './transform'
 import type { GroupShareYearly, OccupationFamilyRow, Overview, TaskFamilyRow } from './types-occupations'
 
 export async function getOverview(): Promise<Overview> {
@@ -50,7 +49,6 @@ export async function getOverview(): Promise<Overview> {
       automatable_share: series[series.length - 1]?.automatable ?? null,
     },
     families,
-    movers: topMovers(showcase, Object.keys(OCCUPATION_NOTES), 5),
     tasks: { top: topTasks(ranking.tasks), n_tasks: ranking.tasks.length },
     indexSeries: toIndexSeries(series),
     finding: {

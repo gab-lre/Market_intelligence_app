@@ -40,23 +40,10 @@ export default function ReportPage() {
 
       <section className={CARD_SPLITTABLE}>
         <CardTitle title="Les 5 tâches les plus demandées" subtitle={report.topTasksIntro} className="mb-5" />
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-8">
           {report.topTasks.map(t => <ReportTask key={t.type} task={t} />)}
         </div>
         <Link href="/taches" className={LINK}>Voir les 10 tâches et tous leurs métiers →</Link>
-      </section>
-
-      {report.excluded.map(x => (
-        <section key={x.code} className="bg-[#FFF8E1] border border-amber-200 rounded-[24px] p-6 print:break-inside-avoid">
-          <CardTitle title="Un code à vérifier" className="mb-2" />
-          <p className={TEXT}>{x.text}</p>
-          <Link href={`/occupations/${x.code}`} className={LINK}>Voir la fiche du métier →</Link>
-        </section>
-      ))}
-
-      <section className={CARD}>
-        <CardTitle title="Le contexte" />
-        <p className={TEXT}>{report.context}</p>
       </section>
 
       <section className={CARD}>

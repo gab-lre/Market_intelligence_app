@@ -14,7 +14,6 @@ import {
   Sprout,
   Briefcase,
   BookOpen,
-  Layers,
   FileText,
   ListChecks,
 } from 'lucide-react';
@@ -34,12 +33,11 @@ const NAV_ITEMS: {
     section: 'Menu',
     links: [
       { href: '/',              label: 'Dashboard',     icon: LayoutDashboard, match: (p: string) => p === '/' },
-      // Refonte « Tâches » de la V2 : les tâches automatisables encore demandées, et les propositions IA.
+      // Les tâches automatisables encore demandées : l'index des fiches métier.
       { href: '/taches',        label: 'Tâches',        icon: ListChecks,      match: (p: string) => p.startsWith('/taches'), onlyInMvp: true },
       { href: '/opportunities', label: 'Opportunités',  icon: Lightbulb,       match: (p: string) => p.startsWith('/opportunities'), hiddenInMvp: true },
       // En mode MVP, les métiers du Guichet-Emplois remplacent les opportunités (étape 9).
       { href: '/occupations',   label: 'Métiers',       icon: Briefcase,       match: (p: string) => p.startsWith('/occupations'), onlyInMvp: true },
-      { href: '/families',      label: 'Familles',      icon: Layers,          match: (p: string) => p.startsWith('/families'), onlyInMvp: true },
       // Rapport « insights » du MVP (étape 11d) : les conclusions des données, imprimables en PDF.
       { href: '/rapport',       label: 'Rapport',       icon: FileText,        match: (p: string) => p.startsWith('/rapport'), onlyInMvp: true },
       // Page Documents supprimée : l'entrée mène à la liste des rapports.

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
-  STRONG_DEMAND, WEAK_DEMAND, occupationProfile, occupationSignal, signalLevel,
+  STRONG_DEMAND, WEAK_DEMAND, occupationProfile, occupationSignal, profileViews, signalLevel,
 } from './occupation-profile.ts'
 
 const read = name => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf-8'))
@@ -73,9 +73,9 @@ test("occupationProfile : le type de chaque tâche vient de sa 1re source typée
     ['Prise des rendez-vous', 'planification', 'Rendez-vous et horaires'],
     ['Gestion des appels', 'demandes', 'Demandes et courrier'],
   ])
-  // L'intervention garde le nom de sa tâche, quel que soit l'ordre d'affichage
+  // L'intervention garde le nom et le type de sa tâche, quel que soit l'ordre d'affichage
   assert.deepEqual(p.interventions[0], { title: 'Agenda en ligne', approach: 'outil',
-    taskName: 'Prise des rendez-vous', how: 'Comment.', human: 'Humain.' })
+    taskName: 'Prise des rendez-vous', taskType: 'planification', how: 'Comment.', human: 'Humain.' })
   // Ni les sources ni l'empreinte ne sont affichées
   assert.deepEqual(Object.keys(p.tasks[0]).sort(), ['description', 'name', 'type', 'typeLabel'])
 })
@@ -90,4 +90,18 @@ test('occupation-profiles.json : chaque intervention trouve le nom de sa tâche'
   for (const code of Object.keys(profiles)) {
     for (const i of occupationProfile(code, profiles, duties).interventions) assert.ok(i.taskName, `${code} : ${i.title}`)
   }
+})
+
+test("occupationProfile : chaque intervention porte le type de la tâche qu'elle vise", () => {
+  const v = occupationProfile('11100', profiles, duties)
+  assert.ok(v.interventions.length > 0)
+  for (const i of v.interventions) {
+    assert.equal(i.taskType, v.tasks.find(t => t.name === i.taskName).type)
+  }
+})
+
+test('profileViews : une vue par métier qui a une fiche', () => {
+  const all = profileViews(profiles, duties)
+  assert.deepEqual(Object.keys(all).sort(), Object.keys(profiles).sort())
+  assert.deepEqual(all['11100'], occupationProfile('11100', profiles, duties))
 })

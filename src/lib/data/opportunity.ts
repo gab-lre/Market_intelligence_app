@@ -13,6 +13,8 @@ export interface TaskRule {
   keywords: string[]
   /** Les mots-clés en clair, pour la page Méthode. */
   examples: string
+  /** Ce que recouvre la tâche, en une phrase courte (le sous-titre de la page Tâches et du rapport). */
+  summary: string
 }
 
 // L'ordre compte : une tâche prend le type de la 1re règle qui lui correspond.
@@ -23,30 +25,35 @@ export const TASK_RULES: TaskRule[] = [
     keywords: ['saisi', "(?<!d['’])enregistr(?!ée?s(?!\\p{L}))", 'consign', 'transcri', 'codifi',
       'entrer (des|les) (données|renseignements)', 'introduire des données'],
     examples: 'saisir, enregistrer, consigner, transcrire',
+    summary: 'Saisir et enregistrer des informations dans un système.',
   },
   {
     type: 'facturation', label: 'Facturation, paie et paiements',
     keywords: ['factur', 'paye(?!\\p{L})', 'paie(?!\\p{L})', 'paiements', 'chèques', 'encaiss', 'recouvrement',
       'écritures', 'balance de', 'comptes (fournisseurs|clients|débiteurs|créditeurs)'],
     examples: 'factures, paye, paiements, chèques, comptes fournisseurs',
+    summary: 'Préparer les factures et la paie, suivre les paiements.',
   },
   {
     type: 'verification', label: 'Vérification et contrôle',
     // « missions de vérification », « rapport de vérification » : un audit, pas un contrôle répétitif
     keywords: ['(?<!de )vérifi', 'rapproch', 'concord', 'relire', 'exactitude'],
     examples: 'vérifier, rapprocher, faire concorder, relire',
+    summary: 'Contrôler et rapprocher des chiffres ou des documents.',
   },
   {
     type: 'planification', label: 'Rendez-vous et horaires',
     keywords: ['rendez-vous', 'horaires', 'calendrier', 'ordre du jour', 'réservations', 'réunions',
       'fixer une date'],
     examples: 'rendez-vous, horaires, calendrier, réservations, réunions',
+    summary: 'Fixer les rendez-vous et organiser les horaires.',
   },
   {
     type: 'demandes', label: 'Demandes et courrier',
     keywords: ['répondre aux (demandes|appels|questions|courriels|plaintes)', 'demandes de renseignements',
       "demandes d'information", 'appels téléphoniques', 'courrier', 'messages'],
     examples: 'répondre aux demandes, appels téléphoniques, courrier, messages',
+    summary: 'Répondre aux demandes et traiter le courrier.',
   },
   {
     type: 'documents', label: 'Documents et rapports',
@@ -54,16 +61,19 @@ export const TASK_RULES: TaskRule[] = [
     keywords: ['rédiger', '(?<!par )rapports?(?!\\p{L})', 'relevés', 'formulaires', 'procès-verbaux',
       'correspondance', 'états financiers', 'rapporter les résultats', 'soumissions'],
     examples: 'rédiger, rapports, relevés, formulaires, correspondance',
+    summary: 'Rédiger des rapports, des formulaires et des lettres.',
   },
   {
     type: 'classement', label: 'Classement et dossiers',
     keywords: ['classement', 'classer', 'dossiers', 'archiv', 'fichiers', 'registres'],
     examples: 'classement, dossiers, archives, registres',
+    summary: 'Classer les documents et tenir les dossiers à jour.',
   },
   {
     type: 'commandes', label: 'Commandes et stocks',
     keywords: ['commander (des|les|du)', 'bons de commande', 'inventaire', 'stocks?(?!\\p{L})', 'fournitures'],
     examples: 'commander, inventaire, stocks, fournitures',
+    summary: 'Passer les commandes et suivre les stocks.',
   },
   {
     type: 'donnees', label: 'Données et calculs',
@@ -71,12 +81,14 @@ export const TASK_RULES: TaskRule[] = [
     keywords: ['compiler', '(?<!modèles de )données', 'statistiques', 'tableurs', 'calcul', 'estimations? des coûts',
       'évaluations de coûts'],
     examples: 'compiler, données, statistiques, calculs',
+    summary: 'Compiler des données et faire des calculs courants.',
   },
   {
     type: 'programmation', label: 'Programmation et tests',
     // « à l'aide d'un logiciel » : un outil utilisé, pas un logiciel à programmer
     keywords: ['(le|les) codes?(?!\\p{L})', 'programmer', "(?<!aide d['’]un )logiciels?(?!\\p{L})"],
     examples: 'code, programmer, logiciels',
+    summary: 'Écrire, tester et corriger du code.',
   },
 ]
 
