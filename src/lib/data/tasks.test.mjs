@@ -9,7 +9,7 @@ import { profileViews } from './occupation-profile.ts'
 import { classifyDuty } from './opportunity.ts'
 import {
   SIGNAL_MEDIUM, SIGNAL_STRONG, buildTaskRanking, describeTrends, editionTaskOccupations,
-  taskSignal, taskTrend, toTaskOccupation, topTasks, trendDirection,
+  taskLines, taskSignal, taskTrend, toTaskOccupation, topTasks, trendDirection,
 } from './tasks.ts'
 
 const read = name => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf-8'))
@@ -154,4 +154,19 @@ test('topTasks : les 5 premières tâches, sans le détail par métier (le table
   assert.deepEqual(top[0], { type: 'documents', label: task('documents').label, rank: 1, demand: 27726,
     nOccupations: 24, signal: 'fort' })
   assert.equal(topTasks(ranking.tasks, 3).length, 3)
+})
+
+test("taskLines : chaque intervention reste à côté de la tâche qu'elle vise", () => {
+  // 12200 a 2 tâches « documents » et une seule intervention pour elles : elle ne vise que l'une des 2
+  const line = task('documents').occupations.find(o => o.code === '12200')
+  const lines = taskLines(line)
+  assert.deepEqual(lines.map(l => l.task), line.tasks)
+  assert.deepEqual(lines.map(l => l.interventions.length).sort(), [0, 1])
+  for (const l of lines) assert.ok(l.interventions.every(i => i.taskName === l.task))
+  // Toutes les interventions du métier sont montrées, une seule fois
+  for (const t of ranking.tasks) {
+    for (const o of t.occupations) {
+      assert.equal(taskLines(o).flatMap(l => l.interventions).length, o.interventions.length, `${t.type}:${o.code}`)
+    }
+  }
 })

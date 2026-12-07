@@ -172,6 +172,12 @@ export function buildTaskRanking(
   }
 }
 
+/** Les tâches d'un métier pour un type, chacune avec les interventions qui la visent (aucune parfois) :
+ *  le dépliant de la page Tâches ne laisse jamais croire qu'une intervention couvre une autre tâche. */
+export function taskLines(o: Pick<TaskOccupation, 'tasks' | 'interventions'>): { task: string; interventions: ProfileInterventionView[] }[] {
+  return o.tasks.map(task => ({ task, interventions: o.interventions.filter(i => i.taskName === task) }))
+}
+
 /** Une tâche du tableau de bord : son rang, sa demande et son signal, sans le détail par métier. */
 export type TaskHeadline = Pick<TaskSummary, 'type' | 'label' | 'rank' | 'demand' | 'nOccupations' | 'signal'>
 

@@ -17,7 +17,7 @@ export { STRONG_DEMAND, WEAK_DEMAND } from './occupation-profile'
 export type {
   OccupationProfileView, OccupationSignal, ProfileInterventionView, ProfileTaskView, SignalLevel,
 } from './occupation-profile'
-export { SIGNAL_TEXT, STABLE_PCT, trendDirection } from './tasks'
+export { SIGNAL_TEXT, STABLE_PCT, taskLines, trendDirection } from './tasks'
 export type { Approach, TaskOccupation, TaskRanking, TaskSignal, TaskSummary } from './tasks'
 export { SORT_KEYS, filterOccupations, occupationsUrl, sortOccupations, summarizeRobustness, type SortKey, type SortOrder } from './transform'
 export type * from './types-occupations'
