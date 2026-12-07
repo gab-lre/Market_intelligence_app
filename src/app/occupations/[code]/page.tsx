@@ -3,12 +3,16 @@ import { getOccupation } from '@/lib/data'
 import CardTitle from '@/components/CardTitle'
 import PageHeader from '@/components/PageHeader'
 import ScoreCards from '@/components/occupations/ScoreCards'
+import TasksCard from '@/components/occupations/TasksCard'
+import InterventionsCard from '@/components/occupations/InterventionsCard'
+import SignalCard from '@/components/occupations/SignalCard'
 import BreakdownCard from '@/components/occupations/BreakdownCard'
-import { MonthlyShareChart } from '@/components/occupations/MonthlyShareChart'
 import { capitalize, formatInt, formatScore } from '@/components/occupations/display'
 
-// Fiche d'un métier (étape 9) : score général, 4 sous-scores, courbe mensuelle,
-// provinces, secteurs et exemples d'intitulés. Toutes les données viennent de getOccupation.
+// Fiche d'un métier : quel métier (en-tête avec son domaine, et 4 scores), ses tâches automatisables,
+// les interventions possibles, puis le signal (la demande et la courbe mensuelle), les
+// provinces, les secteurs et les exemples d'intitulés. Les tâches et les interventions sont
+// rédigées par IA, pour les métiers de la vitrine seulement. Tout vient de getOccupation.
 
 const CARD = 'bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]'
 const BADGE = 'px-2.5 py-1 text-[11px] font-bold tracking-wider uppercase rounded-[8px] shadow-sm border'
@@ -25,6 +29,7 @@ export default async function OccupationPage({ params }: { params: Promise<{ cod
       <div className="space-y-2 flex-1">
         <PageHeader
           title={o.noc21_name}
+          tag={o.family_label}
           subtitle={`${formatInt(o.scores.n_postings_12m)} offres uniques sur les 12 derniers mois, dont ${formatInt(o.n_direct_postings)} publiées directement sur le Guichet-Emplois.`}
           actions={<>
             {overall === null ? (
@@ -48,16 +53,10 @@ export default async function OccupationPage({ params }: { params: Promise<{ cod
 
         <ScoreCards occupation={o} />
 
-        <div className={CARD}>
-          <CardTitle
-            title="Part du métier dans les offres, par mois"
-            subtitle="Offres uniques du métier ÷ offres uniques du Canada. On suit une part, pas un volume : le nombre total d'offres est divisé par 2 depuis 2025."
-            className="mb-6"
-          />
-          <div className="h-72">
-            <MonthlyShareChart monthly={o.monthly} />
-          </div>
-        </div>
+        {o.profile && <TasksCard tasks={o.profile.tasks} />}
+        {o.profile && o.profile.interventions.length > 0 && <InterventionsCard interventions={o.profile.interventions} />}
+
+        <SignalCard signal={o.signal} monthly={o.monthly} />
 
         <div className="grid grid-cols-2 gap-2">
           <BreakdownCard

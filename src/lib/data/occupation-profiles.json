@@ -1,0 +1,2081 @@
+{
+  "meta": {
+    "consigne": "docs/ia/consigne-fiches.md",
+    "generated_by": "Claude Opus 5.5, dans Claude Code"
+  },
+  "profiles": {
+    "10010": {
+      "tasks": [
+        {
+          "name": "Préparation des états financiers",
+          "description": "Prépare ou fait préparer les états financiers, les états récapitulatifs et les rapports de rentabilité et de gestion financière.",
+          "sources": [
+            3
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "États financiers par logiciel",
+          "task": 1,
+          "approach": "outil",
+          "how": "Le logiciel comptable produit les états financiers et les rapports de rentabilité à partir des comptes, prêts à analyser.",
+          "human": "L'analyse des résultats et les décisions financières."
+        }
+      ],
+      "duties_hash": "2a241c314779",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "11100": {
+      "tasks": [
+        {
+          "name": "Préparation des états financiers",
+          "description": "Examine les livres comptables, puis prépare les états financiers, les rapports et les déclarations de revenus à partir des comptes.",
+          "sources": [
+            6,
+            8
+          ]
+        },
+        {
+          "name": "Rédaction des rapports de vérification",
+          "description": "Rédige le rapport détaillé de chaque vérification, avec ses constats et des pistes pour améliorer la comptabilité du client.",
+          "sources": [
+            2
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "États et déclarations préremplis",
+          "task": 1,
+          "approach": "outil",
+          "how": "Le logiciel comptable reprend les soldes des livres et préremplit les états financiers et les déclarations de revenus, prêts à examiner.",
+          "human": "L'examen des comptes, les choix fiscaux et la validation finale."
+        },
+        {
+          "title": "Brouillon du rapport de vérification",
+          "task": 2,
+          "approach": "assistant",
+          "how": "Un assistant IA rédige une première version du rapport à partir des constats notés pendant la vérification, que le vérificateur corrige.",
+          "human": "Le jugement sur les constats et les conseils au client."
+        }
+      ],
+      "duties_hash": "ce8e4b3179be",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "11101": {
+      "tasks": [
+        {
+          "name": "Suivi des dossiers de financement",
+          "description": "Fait le suivi des dossiers de financement auprès des bailleurs de fonds, jusqu'à leur conclusion.",
+          "sources": [
+            5
+          ]
+        },
+        {
+          "name": "Collecte des données de marché",
+          "description": "Recueille les données financières sur les entreprises, les actions et les obligations, à partir des rapports quotidiens et des prévisions économiques.",
+          "sources": [
+            10
+          ]
+        },
+        {
+          "name": "Rédaction des rapports d'analyse",
+          "description": "Rédige les prévisions économiques, les rapports d'analyse, les notes d'information et la correspondance sur les entreprises et les industries.",
+          "sources": [
+            13
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Données de marché centralisées",
+          "task": 2,
+          "approach": "processus",
+          "how": "Les cours, les rapports et les prévisions arrivent chaque jour dans une même base, sans recherche ni copie à la main.",
+          "human": "Le choix des sources et l'analyse des placements."
+        },
+        {
+          "title": "Brouillon des notes d'analyse",
+          "task": 3,
+          "approach": "assistant",
+          "how": "Un assistant IA rédige une première version des notes d'information à partir des données recueillies, que l'analyste corrige.",
+          "human": "Les conclusions et les conseils aux clients."
+        },
+        {
+          "title": "Tableau de suivi du financement",
+          "task": 1,
+          "approach": "outil",
+          "how": "Un tableau de suivi indique l'étape de chaque dossier de financement et rappelle les relances à faire auprès des bailleurs.",
+          "human": "Les échanges avec les bailleurs de fonds."
+        }
+      ],
+      "duties_hash": "cd1e02eb57a0",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "11102": {
+      "tasks": [],
+      "interventions": [],
+      "duties_hash": "7ac074e78196",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "11109": {
+      "tasks": [],
+      "interventions": [],
+      "duties_hash": "d25b4fa91ced",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "11200": {
+      "tasks": [],
+      "interventions": [],
+      "duties_hash": "aa034abe3d78",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "11201": {
+      "tasks": [
+        {
+          "name": "Vérification de la qualité",
+          "description": "Fait des vérifications de la qualité et rédige les normes de gestion et de contrôle de la qualité exigées pour l'inscription ISO.",
+          "sources": [
+            5
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Listes de contrôle numériques",
+          "task": 1,
+          "approach": "outil",
+          "how": "Un logiciel de gestion de la qualité fournit les listes de contrôle des vérifications et garde les preuves de chaque point, classées par norme.",
+          "human": "Le jugement sur les écarts et les mesures à prendre."
+        }
+      ],
+      "duties_hash": "bfaf99c633f4",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "12010": {
+      "tasks": [
+        {
+          "name": "Établissement des horaires",
+          "description": "Établit les horaires et les procédures de travail des commis, et coordonne leurs activités avec les autres services.",
+          "sources": [
+            2
+          ]
+        },
+        {
+          "name": "Rédaction des rapports d'étape",
+          "description": "Rédige et présente les rapports d'étape et les autres rapports sur le travail du service.",
+          "sources": [
+            3
+          ]
+        },
+        {
+          "name": "Commande des fournitures",
+          "description": "Commande les fournitures et le matériel de bureau du service.",
+          "sources": [
+            5
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Horaires partagés",
+          "task": 1,
+          "approach": "outil",
+          "how": "Un logiciel d'horaires bâtit les horaires à partir des disponibilités et les publie à l'équipe, avec les changements en direct.",
+          "human": "Les arbitrages entre employés et les imprévus."
+        },
+        {
+          "title": "Demandes de fournitures en ligne",
+          "task": 3,
+          "approach": "processus",
+          "how": "Les demandes des employés passent par un formulaire en ligne qui crée la commande chez le fournisseur habituel après approbation.",
+          "human": "L'approbation des achats inhabituels."
+        },
+        {
+          "title": "Rapports d'étape préremplis",
+          "task": 2,
+          "approach": "processus",
+          "how": "Les données des outils du service remplissent un modèle de rapport d'étape, que le superviseur complète et commente.",
+          "human": "L'analyse des problèmes et les commentaires."
+        }
+      ],
+      "duties_hash": "544ff3ce4c00",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "12100": {
+      "tasks": [
+        {
+          "name": "Préparation des réunions",
+          "description": "Prépare l'ordre du jour des réunions des comités et du conseil d'administration, et organise leur tenue.",
+          "sources": [
+            3
+          ]
+        },
+        {
+          "name": "Préparation des dossiers de direction",
+          "description": "Fait des recherches, compile des données et prépare les documents que la direction étudie et présente aux comités.",
+          "sources": [
+            4
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Réunions organisées en ligne",
+          "task": 1,
+          "approach": "outil",
+          "how": "Un logiciel de réunions trouve une date commune, envoie l'invitation et l'ordre du jour, et rassemble les documents à lire.",
+          "human": "Le choix des sujets et les échanges avec les membres."
+        },
+        {
+          "title": "Synthèse des documents reçus",
+          "task": 2,
+          "approach": "assistant",
+          "how": "Un assistant IA résume les notes et les rapports reçus pour en faire un dossier de lecture, que l'adjoint vérifie.",
+          "human": "Le choix de ce qui est présenté à la direction."
+        }
+      ],
+      "duties_hash": "af44a7e8880a",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "12101": {
+      "tasks": [
+        {
+          "name": "Planification des entrevues",
+          "description": "Consulte les dossiers des candidats et communique avec eux pour fixer les entrevues, les mutations et les affectations.",
+          "sources": [
+            3
+          ]
+        },
+        {
+          "name": "Rédaction des offres d'emploi",
+          "description": "Informe les candidats des résultats de la sélection et rédige les offres d'emploi.",
+          "sources": [
+            6
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Entrevues en libre-service",
+          "task": 1,
+          "approach": "outil",
+          "how": "Les candidats retenus choisissent eux-mêmes leur créneau d'entrevue en ligne et reçoivent un rappel automatique.",
+          "human": "La sélection des candidats et les entrevues."
+        },
+        {
+          "title": "Lettres tirées de modèles",
+          "task": 2,
+          "approach": "outil",
+          "how": "Le logiciel de recrutement prépare les lettres de résultat et les offres d'emploi à partir de modèles et des données du dossier.",
+          "human": "Les conditions particulières et l'annonce des refus."
+        }
+      ],
+      "duties_hash": "9ffc24abfc42",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "12102": {
+      "tasks": [
+        {
+          "name": "Réponse aux demandes internes",
+          "description": "Répond aux demandes de renseignements des clients internes, précise leurs besoins et leur donne l'information utile.",
+          "sources": [
+            7
+          ]
+        },
+        {
+          "name": "Collecte des soumissions",
+          "description": "Demande des soumissions, consulte les fournisseurs et rassemble les devis reçus pour les comparer.",
+          "sources": [
+            11
+          ]
+        },
+        {
+          "name": "Suivi des livraisons",
+          "description": "Planifie le calendrier des livraisons et suit l'exécution des contrats avec les clients et les fournisseurs.",
+          "sources": [
+            13
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Soumissions centralisées",
+          "task": 2,
+          "approach": "outil",
+          "how": "Le logiciel d'approvisionnement recueille les soumissions dans un même format et les présente côte à côte, prix et délais compris.",
+          "human": "L'examen des devis, le choix du fournisseur et la négociation."
+        },
+        {
+          "title": "Suivi des livraisons automatisé",
+          "task": 3,
+          "approach": "processus",
+          "how": "Les confirmations des fournisseurs mettent à jour le calendrier des livraisons, et un retard déclenche une alerte.",
+          "human": "Le règlement des problèmes avec les clients et les fournisseurs."
+        },
+        {
+          "title": "Suivi des commandes en libre-service",
+          "task": 1,
+          "approach": "outil",
+          "how": "Les demandeurs voient eux-mêmes l'état de leur commande dans le système d'achat, sans écrire au service.",
+          "human": "Les demandes qui exigent de préciser un besoin."
+        }
+      ],
+      "duties_hash": "9a7a5fe3523c",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "12200": {
+      "tasks": [
+        {
+          "name": "Tenue des livres comptables",
+          "description": "Tient les registres financiers, passe les écritures au journal, fait concorder les comptes et prépare les balances et les états financiers.",
+          "sources": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Préparation de la paie et des factures",
+          "description": "Calcule et prépare les chèques de paie et les factures, dont celles de services publics et de taxes.",
+          "sources": [
+            3
+          ]
+        },
+        {
+          "name": "Préparation des formulaires gouvernementaux",
+          "description": "Remplit et envoie les formulaires de versement d'impôts, d'indemnisation des accidents du travail et de prestations de retraite.",
+          "sources": [
+            4
+          ]
+        },
+        {
+          "name": "Préparation des rapports comptables",
+          "description": "Prépare les rapports statistiques, financiers et comptables, et des déclarations de revenus pour des particuliers.",
+          "sources": [
+            6,
+            5
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Rapprochement bancaire automatique",
+          "task": 1,
+          "approach": "outil",
+          "how": "Le logiciel comptable importe les relevés bancaires, propose le compte de chaque opération et fait concorder les comptes.",
+          "human": "Les écarts inexpliqués et les écritures de fin d'année."
+        },
+        {
+          "title": "Paie calculée par logiciel",
+          "task": 2,
+          "approach": "outil",
+          "how": "Un logiciel de paie calcule les salaires et les retenues à partir des heures, et produit les talons et les dépôts.",
+          "human": "Les cas particuliers et la vérification avant envoi."
+        },
+        {
+          "title": "Formulaires de versement préremplis",
+          "task": 3,
+          "approach": "outil",
+          "how": "Le logiciel de paie remplit les formulaires de versement à partir des retenues calculées, prêts à vérifier et à envoyer.",
+          "human": "La vérification et la signature des envois."
+        }
+      ],
+      "duties_hash": "f219766bd72d",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "13101": {
+      "tasks": [
+        {
+          "name": "Suivi des revenus et des dépenses",
+          "description": "Compile les frais d'exploitation et les revenus des immeubles, prépare les rapports et compare les loyers à la valeur du marché.",
+          "sources": [
+            4
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Rapports d'immeubles automatiques",
+          "task": 1,
+          "approach": "outil",
+          "how": "Le logiciel de gestion immobilière enregistre loyers et dépenses par immeuble et produit les rapports d'exploitation pour les propriétaires.",
+          "human": "L'analyse des loyers et les décisions avec les propriétaires."
+        }
+      ],
+      "duties_hash": "a3c9295769ed",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "13102": {
+      "tasks": [
+        {
+          "name": "Tenue des dossiers des employés",
+          "description": "Met à jour les renseignements des employés et tient les registres des présences, des congés et des heures supplémentaires pour calculer la paie.",
+          "sources": [
+            1
+          ]
+        },
+        {
+          "name": "Calcul et paiement de la paie",
+          "description": "Prépare, vérifie et traite tous les paiements de paie, avec les salaires, les retenues à la source, les primes et la paie de vacances.",
+          "sources": [
+            2,
+            3
+          ]
+        },
+        {
+          "name": "Préparation des formulaires de paie",
+          "description": "Remplit et vérifie les formulaires des avantages sociaux, les déclarations de revenus annuelles et les relevés d'emploi.",
+          "sources": [
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Réponse aux questions de paie",
+          "description": "Répond aux questions des employés sur la paie, les avantages sociaux et les conventions collectives.",
+          "sources": [
+            6
+          ]
+        },
+        {
+          "name": "Rapprochement des paies",
+          "description": "Prépare les rapports de fin de période et fait concorder le registre des paies avec les relevés bancaires.",
+          "sources": [
+            7,
+            8
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Paie calculée à partir des heures",
+          "task": 2,
+          "approach": "processus",
+          "how": "Les feuilles de temps alimentent le logiciel de paie, qui calcule les salaires et les retenues et prépare les dépôts.",
+          "human": "La vérification des écarts et la correction des erreurs."
+        },
+        {
+          "title": "Relevés produits par le logiciel",
+          "task": 3,
+          "approach": "outil",
+          "how": "Le logiciel de paie produit les relevés d'emploi et les feuillets fiscaux annuels à partir des paies de l'année.",
+          "human": "Les cas particuliers et la vérification avant envoi."
+        },
+        {
+          "title": "Portail des employés",
+          "task": 4,
+          "approach": "outil",
+          "how": "Chaque employé consulte en ligne ses talons de paie, ses congés et ses avantages, sans écrire au service.",
+          "human": "Les questions sur les conventions collectives et les erreurs."
+        }
+      ],
+      "duties_hash": "80238774fc9a",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "13110": {
+      "tasks": [
+        {
+          "name": "Saisie de la correspondance",
+          "description": "Prépare, saisit et relit la correspondance, les factures, les rapports et les procès-verbaux, souvent à partir de notes dictées ou manuscrites.",
+          "sources": [
+            1,
+            9
+          ]
+        },
+        {
+          "name": "Traitement du courrier et des appels",
+          "description": "Ouvre et distribue le courrier et les courriels, répond aux demandes de renseignements et transmet les appels et les messages.",
+          "sources": [
+            2,
+            5
+          ]
+        },
+        {
+          "name": "Gestion de l'agenda et des voyages",
+          "description": "Fixe et confirme les rendez-vous et les réunions, organise les voyages et fait les réservations.",
+          "sources": [
+            3,
+            10
+          ]
+        },
+        {
+          "name": "Commande des fournitures",
+          "description": "Commande les fournitures de bureau et en tient l'inventaire.",
+          "sources": [
+            4
+          ]
+        },
+        {
+          "name": "Classement des dossiers",
+          "description": "Tient les systèmes de classement papier et informatisés, et compile des données et des statistiques au besoin.",
+          "sources": [
+            6,
+            11
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Agenda partagé",
+          "task": 3,
+          "approach": "outil",
+          "how": "Les participants voient les disponibilités et réservent eux-mêmes un créneau, avec des confirmations et des rappels automatiques.",
+          "human": "Les priorités de l'employeur et les changements de dernière minute."
+        },
+        {
+          "title": "Tri des courriels",
+          "task": 2,
+          "approach": "assistant",
+          "how": "Un assistant IA classe les courriels reçus par sujet et propose une réponse aux demandes courantes, que l'adjoint valide.",
+          "human": "Les demandes délicates et les réponses qui engagent l'employeur."
+        },
+        {
+          "title": "Dictée transcrite",
+          "task": 1,
+          "approach": "assistant",
+          "how": "Un assistant IA transcrit les notes dictées et met en forme la lettre ou le procès-verbal, que l'adjoint relit.",
+          "human": "La relecture finale et le ton des documents."
+        }
+      ],
+      "duties_hash": "d7f4adc442ef",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "13111": {
+      "tasks": [
+        {
+          "name": "Saisie des documents juridiques",
+          "description": "Prépare et saisit les lettres et les documents juridiques, comme les actes, les testaments et les affidavits, à partir de textes dictés ou manuscrits.",
+          "sources": [
+            1
+          ]
+        },
+        {
+          "name": "Relecture des documents",
+          "description": "Relit les documents et la correspondance pour vérifier qu'ils suivent les procédures juridiques et la grammaire.",
+          "sources": [
+            2
+          ]
+        },
+        {
+          "name": "Gestion de l'agenda",
+          "description": "Fixe les rendez-vous et les dates des réunions et des conférences de l'employeur.",
+          "sources": [
+            3
+          ]
+        },
+        {
+          "name": "Classement des dossiers juridiques",
+          "description": "Tient les systèmes de classement des documents juridiques et contrôle souvent la sécurité des documents confidentiels.",
+          "sources": [
+            4
+          ]
+        },
+        {
+          "name": "Traitement du courrier",
+          "description": "Ouvre et distribue le courrier et les courriels reçus, et fait circuler l'information à l'interne et avec d'autres services.",
+          "sources": [
+            5
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Documents tirés de modèles",
+          "task": 1,
+          "approach": "outil",
+          "how": "Le logiciel du cabinet génère les actes et les lettres à partir de modèles et des données du dossier, prêts à relire.",
+          "human": "La relecture juridique et les clauses particulières."
+        },
+        {
+          "title": "Gestion documentaire juridique",
+          "task": 4,
+          "approach": "outil",
+          "how": "Un logiciel de gestion documentaire classe chaque document dans son dossier, garde ses versions et limite l'accès aux confidentiels.",
+          "human": "Le choix de qui accède aux dossiers sensibles."
+        },
+        {
+          "title": "Relecture assistée",
+          "task": 2,
+          "approach": "assistant",
+          "how": "Un assistant IA signale les fautes et les formulations à vérifier dans les documents, que l'adjoint corrige.",
+          "human": "La conformité juridique et la validation finale."
+        }
+      ],
+      "duties_hash": "edcd0e6256bd",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "13112": {
+      "tasks": [
+        {
+          "name": "Prise des rendez-vous",
+          "description": "Fixe et confirme les rendez-vous chez le médecin, et transmet les messages au personnel médical et aux patients.",
+          "sources": [
+            1
+          ]
+        },
+        {
+          "name": "Saisie des rapports médicaux",
+          "description": "Saisit et met en forme les rapports médicaux, la correspondance et les procès-verbaux des réunions.",
+          "sources": [
+            2,
+            6
+          ]
+        },
+        {
+          "name": "Tenue des dossiers des patients",
+          "description": "Interroge les patients pour remplir leurs formulaires et leurs antécédents, et tient leurs dossiers médicaux confidentiels.",
+          "sources": [
+            3,
+            5,
+            8
+          ]
+        },
+        {
+          "name": "Facturation des assurances",
+          "description": "Remplit les demandes de paiement aux assureurs et prépare la facturation et les relevés financiers.",
+          "sources": [
+            4,
+            7
+          ]
+        },
+        {
+          "name": "Commande des fournitures",
+          "description": "Commande les fournitures et tient l'inventaire du cabinet.",
+          "sources": [
+            9
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Rendez-vous en ligne",
+          "task": 1,
+          "approach": "outil",
+          "how": "Les patients prennent leurs rendez-vous en ligne et reçoivent des rappels par texto.",
+          "human": "Les urgences et les patients sans accès en ligne."
+        },
+        {
+          "title": "Réclamations d'assurance automatiques",
+          "task": 4,
+          "approach": "outil",
+          "how": "Le logiciel de la clinique prépare et envoie les demandes de paiement aux assureurs à partir de chaque visite.",
+          "human": "Les refus et les dossiers incomplets."
+        },
+        {
+          "title": "Formulaires remplis avant la visite",
+          "task": 3,
+          "approach": "outil",
+          "how": "Le patient remplit son formulaire en ligne avant la visite, et ses réponses s'ajoutent à son dossier.",
+          "human": "Les questions délicates et les patients qui ont besoin d'aide."
+        }
+      ],
+      "duties_hash": "3d78b841df69",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "14100": {
+      "tasks": [
+        {
+          "name": "Réponse aux demandes",
+          "description": "Répond aux demandes de renseignements reçues par téléphone, en personne ou par courriel, ou les transfère à la bonne personne.",
+          "sources": [
+            1
+          ]
+        },
+        {
+          "name": "Préparation des documents",
+          "description": "Prépare la correspondance, les rapports, les relevés, les formulaires et les présentations.",
+          "sources": [
+            2
+          ]
+        },
+        {
+          "name": "Traitement du courrier et des envois",
+          "description": "Traite le courrier reçu et sortant, copie les documents à diffuser et envoie ou reçoit des documents par courriel ou télécopieur.",
+          "sources": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Traitement des reçus et des factures",
+          "description": "Trie et vérifie les reçus et les dépenses, et prépare des factures et des dépôts bancaires.",
+          "sources": [
+            9,
+            11
+          ]
+        },
+        {
+          "name": "Classement et prêt des dossiers",
+          "description": "Numérise, trie et classe les documents, les retrouve sur demande et suit ceux qui sont prêtés jusqu'à leur retour.",
+          "sources": [
+            12,
+            13,
+            14
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Classement automatique",
+          "task": 5,
+          "approach": "processus",
+          "how": "Les documents numérisés sont lus, nommés et rangés dans le bon dossier, et chaque prêt est suivi dans un registre.",
+          "human": "Les documents mal classés et les demandes inhabituelles."
+        },
+        {
+          "title": "Dépenses saisies par photo",
+          "task": 4,
+          "approach": "outil",
+          "how": "Un logiciel de dépenses lit les reçus photographiés et prépare la note de frais et l'écriture comptable, prêtes à vérifier.",
+          "human": "La vérification des dépenses inhabituelles."
+        },
+        {
+          "title": "Tri des demandes reçues",
+          "task": 1,
+          "approach": "assistant",
+          "how": "Un assistant IA classe les courriels reçus par sujet et propose une réponse aux questions courantes, qu'un employé valide.",
+          "human": "Les demandes délicates et les cas particuliers."
+        }
+      ],
+      "duties_hash": "9cec5f968788",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "14101": {
+      "tasks": [
+        {
+          "name": "Prise des rendez-vous",
+          "description": "Fixe les rendez-vous des clients et des patients dans un agenda papier ou informatisé, souvent en les accueillant au comptoir.",
+          "sources": [
+            2,
+            5
+          ]
+        },
+        {
+          "name": "Encaissement des paiements",
+          "description": "Note les réservations, vérifie les cartes de crédit, encaisse et consigne les paiements, et remet les reçus.",
+          "sources": [
+            3,
+            5
+          ]
+        },
+        {
+          "name": "Gestion des appels",
+          "description": "Répond aux appels, les filtre et les transfère au bon service, prend les messages et organise les téléconférences.",
+          "sources": [
+            6,
+            7,
+            8
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Agenda en ligne",
+          "task": 1,
+          "approach": "outil",
+          "how": "Les clients prennent et déplacent eux-mêmes leurs rendez-vous en ligne, avec des rappels automatiques.",
+          "human": "Les urgences et les cas particuliers."
+        },
+        {
+          "title": "Menu vocal",
+          "task": 3,
+          "approach": "outil",
+          "how": "Le système téléphonique propose un menu vocal qui transfère chaque appel au bon service et prend les messages.",
+          "human": "Les appels sensibles ou complexes."
+        },
+        {
+          "title": "Paiement en ligne",
+          "task": 2,
+          "approach": "outil",
+          "how": "Le client paie au moment de réserver et reçoit son reçu par courriel, sans saisie au comptoir.",
+          "human": "Les remboursements et les litiges."
+        }
+      ],
+      "duties_hash": "b81e6b16c3f8",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "14102": {
+      "tasks": [
+        {
+          "name": "Traitement des dossiers du personnel",
+          "description": "Traite, vérifie et consigne les documents du service du personnel, comme la dotation, la formation, les griefs et les évaluations.",
+          "sources": [
+            1
+          ]
+        },
+        {
+          "name": "Mise à jour des registres du personnel",
+          "description": "Tient à jour les systèmes de classement et compile les rapports sur les activités du service du personnel.",
+          "sources": [
+            2
+          ]
+        },
+        {
+          "name": "Réponse aux demandes",
+          "description": "Répond aux questions du personnel et du public sur les services du personnel, par téléphone ou par écrit.",
+          "sources": [
+            3
+          ]
+        },
+        {
+          "name": "Vérification des références",
+          "description": "Fait afficher les postes vacants, aide à trier les candidats et vérifie leurs références.",
+          "sources": [
+            4
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Dossier du personnel numérique",
+          "task": 1,
+          "approach": "outil",
+          "how": "Un logiciel de gestion du personnel garde chaque dossier en ligne, avec des formulaires qui enregistrent les données sans ressaisie.",
+          "human": "La vérification des cas particuliers et des griefs."
+        },
+        {
+          "title": "Portail des employés",
+          "task": 3,
+          "approach": "outil",
+          "how": "Les employés trouvent en ligne les politiques et l'état de leurs demandes, sans écrire au service.",
+          "human": "Les questions qui demandent une explication ou un jugement."
+        },
+        {
+          "title": "Affichage des postes en ligne",
+          "task": 4,
+          "approach": "outil",
+          "how": "Le logiciel de recrutement publie les postes sur plusieurs sites et rassemble les candidatures dans un même tableau.",
+          "human": "La sélection des candidats et les appels aux références."
+        }
+      ],
+      "duties_hash": "d3b8f187d593",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "14103": {
+      "tasks": [
+        {
+          "name": "Préparation des dossiers et du rôle",
+          "description": "Prépare les dossiers et le rôle des causes, et tient à jour les index et les dossiers du greffe, sur papier et en ligne.",
+          "sources": [
+            3,
+            7
+          ]
+        },
+        {
+          "name": "Consignation des audiences",
+          "description": "Note le déroulement de l'audience, dont les plaidoyers, les noms des témoins, les heures et les jugements rendus.",
+          "sources": [
+            4,
+            15
+          ]
+        },
+        {
+          "name": "Tenue du registre des prisonniers",
+          "description": "Tient le registre des prisonniers transportés vers le palais de justice et gardés dans ses cellules.",
+          "sources": [
+            18
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Greffe numérique",
+          "task": 1,
+          "approach": "outil",
+          "how": "Le système du greffe crée le dossier et le rôle des causes à partir des dépôts, et met l'index à jour à chaque décision.",
+          "human": "Les cas particuliers et la vérification des dossiers."
+        },
+        {
+          "title": "Procès-verbal assisté",
+          "task": 2,
+          "approach": "assistant",
+          "how": "Un assistant IA met en forme les notes prises pendant l'audience en un procès-verbal type, que le greffier relit.",
+          "human": "La prise de notes en salle et la valeur officielle du procès-verbal."
+        },
+        {
+          "title": "Registre des prisonniers en ligne",
+          "task": 3,
+          "approach": "outil",
+          "how": "Chaque transfert et chaque passage en cellule est inscrit dans un registre en ligne, horodaté et consultable par les équipes.",
+          "human": "La garde et la sécurité des prisonniers."
+        }
+      ],
+      "duties_hash": "1181059884b2",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "14110": {
+      "tasks": [
+        {
+          "name": "Saisie des réponses",
+          "description": "Consigne les réponses des personnes interrogées, sur papier ou directement dans une base de données pendant l'entrevue.",
+          "sources": [
+            3
+          ]
+        },
+        {
+          "name": "Vérification des données",
+          "description": "Vérifie que l'information recueillie est complète et exacte.",
+          "sources": [
+            4
+          ]
+        },
+        {
+          "name": "Codage des données",
+          "description": "Code l'information selon les manuels de codage et la saisit dans les logiciels de statistique.",
+          "sources": [
+            5
+          ]
+        },
+        {
+          "name": "Analyses statistiques courantes",
+          "description": "Fait les analyses statistiques courantes sur les données recueillies.",
+          "sources": [
+            6
+          ]
+        },
+        {
+          "name": "Compilation des rapports",
+          "description": "Compile les données des entrevues et d'autres sources pour rédiger des rapports et des listes.",
+          "sources": [
+            7
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Questionnaires en ligne",
+          "task": 1,
+          "approach": "outil",
+          "how": "Les répondants remplissent eux-mêmes le questionnaire en ligne, et leurs réponses entrent directement dans la base.",
+          "human": "Les entrevues avec les personnes qui préfèrent parler à quelqu'un."
+        },
+        {
+          "title": "Contrôles à la saisie",
+          "task": 2,
+          "approach": "outil",
+          "how": "Le logiciel d'enquête refuse les réponses incomplètes ou incohérentes au moment de la saisie.",
+          "human": "Les cas ambigus et les relances."
+        },
+        {
+          "title": "Codage assisté",
+          "task": 3,
+          "approach": "assistant",
+          "how": "Un assistant IA propose un code pour chaque réponse libre selon le manuel de codage, qu'un employé valide.",
+          "human": "Les réponses ambiguës et le contrôle de la qualité."
+        }
+      ],
+      "duties_hash": "e09d7dabd53d",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "14111": {
+      "tasks": [
+        {
+          "name": "Réception des documents",
+          "description": "Reçoit et enregistre les factures, les formulaires et les dossiers à saisir.",
+          "sources": [
+            1
+          ]
+        },
+        {
+          "name": "Saisie des données",
+          "description": "Saisit les données dans des bases de données et des tableurs, au clavier, par numérisation ou par reconnaissance vocale.",
+          "sources": [
+            2
+          ]
+        },
+        {
+          "name": "Transfert des données",
+          "description": "Fait passer des données d'un logiciel à un autre.",
+          "sources": [
+            3
+          ]
+        },
+        {
+          "name": "Vérification des données",
+          "description": "Vérifie que les données saisies sont exactes et complètes.",
+          "sources": [
+            4
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Lecture automatique des documents",
+          "task": 2,
+          "approach": "outil",
+          "how": "Un logiciel de reconnaissance de documents lit les factures et les formulaires numérisés et remplit les champs à saisir.",
+          "human": "Les documents illisibles et les champs douteux."
+        },
+        {
+          "title": "Logiciels reliés",
+          "task": 3,
+          "approach": "processus",
+          "how": "Les logiciels sont reliés pour que les données passent de l'un à l'autre sans ressaisie.",
+          "human": "Le suivi des erreurs de transfert."
+        },
+        {
+          "title": "Contrôles automatiques",
+          "task": 4,
+          "approach": "outil",
+          "how": "Des règles de contrôle signalent les champs vides, les doublons et les valeurs hors limites dès la saisie.",
+          "human": "La correction des erreurs signalées."
+        }
+      ],
+      "duties_hash": "bdc709a19341",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "14200": {
+      "tasks": [
+        {
+          "name": "Préparation des factures et des relevés",
+          "description": "Calcule, prépare et émet les factures, les états de compte et les relevés financiers, dans un système papier ou informatisé.",
+          "sources": [
+            1
+          ]
+        },
+        {
+          "name": "Saisie et rapprochement des transactions",
+          "description": "Code, saisit, vérifie et fait concorder les transactions, comme les comptes fournisseurs et clients, la paie, les chèques et les relevés bancaires.",
+          "sources": [
+            2
+          ]
+        },
+        {
+          "name": "Compilation des budgets et des coûts",
+          "description": "Compile les données budgétaires et calcule le coût des matériaux et les frais généraux à partir des devis et des listes de prix.",
+          "sources": [
+            3,
+            5
+          ]
+        },
+        {
+          "name": "Préparation des rapports de coûts",
+          "description": "Prépare les rapports de coûts et les rapports périodiques.",
+          "sources": [
+            4
+          ]
+        },
+        {
+          "name": "Réponse aux clients",
+          "description": "Répond aux demandes d'information des clients et règle leurs problèmes de compte.",
+          "sources": [
+            6
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Rapprochement bancaire automatique",
+          "task": 2,
+          "approach": "outil",
+          "how": "Le logiciel comptable importe les relevés bancaires et propose le rapprochement de chaque opération avec les comptes.",
+          "human": "Les écarts inexpliqués."
+        },
+        {
+          "title": "Factures tirées des commandes",
+          "task": 1,
+          "approach": "processus",
+          "how": "Chaque commande livrée crée la facture dans le logiciel comptable, qui l'envoie au client et suit son paiement.",
+          "human": "Les litiges et les factures inhabituelles."
+        },
+        {
+          "title": "Rapports de coûts automatiques",
+          "task": 4,
+          "approach": "outil",
+          "how": "Le logiciel comptable produit les rapports de coûts périodiques à partir des écritures, prêts à vérifier.",
+          "human": "L'explication des écarts."
+        }
+      ],
+      "duties_hash": "02c3f568fc87",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "14402": {
+      "tasks": [
+        {
+          "name": "Préparation des feuilles de travail",
+          "description": "Prépare des feuilles de travail détaillées à partir des commandes et des instructions des clients.",
+          "sources": [
+            2
+          ]
+        },
+        {
+          "name": "Contrôle des commandes emballées",
+          "description": "Compare les articles emballés avec la commande du client et ses données d'identification.",
+          "sources": [
+            3
+          ]
+        },
+        {
+          "name": "Rédaction des rapports d'avancement",
+          "description": "Compile les rapports sur l'avancement des travaux et les problèmes de production.",
+          "sources": [
+            4
+          ]
+        },
+        {
+          "name": "Suivi des stocks de matériaux",
+          "description": "Suit l'inventaire des matériaux, rédige les commandes de réapprovisionnement et vérifie avec les fournisseurs que tout arrive à temps.",
+          "sources": [
+            5,
+            6
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Contrôle par lecture de codes",
+          "task": 2,
+          "approach": "outil",
+          "how": "Un lecteur de codes-barres compare chaque article emballé à la commande et signale toute erreur avant l'expédition.",
+          "human": "La correction des erreurs et les cas particuliers."
+        },
+        {
+          "title": "Réapprovisionnement automatique",
+          "task": 4,
+          "approach": "processus",
+          "how": "Le logiciel de stocks suit les quantités et crée une commande chez le fournisseur dès qu'un matériau passe sous un seuil.",
+          "human": "Le suivi des retards avec les fournisseurs."
+        },
+        {
+          "title": "Feuilles de travail générées",
+          "task": 1,
+          "approach": "processus",
+          "how": "Chaque commande reçue crée sa feuille de travail dans le logiciel de production, sans recopie.",
+          "human": "Les instructions particulières des clients."
+        }
+      ],
+      "duties_hash": "3b764193461e",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "14403": {
+      "tasks": [
+        {
+          "name": "Vérification des demandes d'achat",
+          "description": "Examine les demandes d'achat pour vérifier qu'elles sont exactes et que les articles sont vraiment épuisés.",
+          "sources": [
+            1
+          ]
+        },
+        {
+          "name": "Préparation des bons de commande",
+          "description": "Trouve les fournisseurs, obtient les prix et prépare les bons de commande, puis transmet les factures aux services concernés.",
+          "sources": [
+            2,
+            3
+          ]
+        },
+        {
+          "name": "Suivi des niveaux de stock",
+          "description": "Surveille le niveau des stocks à mesure que les articles sortent, et prépare les commandes de réapprovisionnement.",
+          "sources": [
+            7,
+            9,
+            10
+          ]
+        },
+        {
+          "name": "Saisie des mouvements d'inventaire",
+          "description": "Enregistre la quantité, la nature et la valeur des stocks, et entre les données de réapprovisionnement et les rajustements.",
+          "sources": [
+            8,
+            11
+          ]
+        },
+        {
+          "name": "Rapprochement des inventaires",
+          "description": "Fait concorder l'inventaire du système avec les décomptes manuels des articles en stock.",
+          "sources": [
+            12
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Réapprovisionnement automatique",
+          "task": 3,
+          "approach": "processus",
+          "how": "Le logiciel de stocks crée une commande chez le fournisseur dès qu'un article passe sous son seuil minimal.",
+          "human": "Les achats inhabituels et le choix des fournisseurs."
+        },
+        {
+          "title": "Inventaire par lecture de codes",
+          "task": 5,
+          "approach": "outil",
+          "how": "Un lecteur de codes-barres compte les articles et met l'inventaire à jour, avec les écarts à vérifier.",
+          "human": "L'explication des écarts."
+        },
+        {
+          "title": "Commandes tirées des demandes",
+          "task": 2,
+          "approach": "processus",
+          "how": "Une demande approuvée crée le bon de commande avec le prix du catalogue du fournisseur, prêt à envoyer.",
+          "human": "La négociation des prix et les nouveaux fournisseurs."
+        }
+      ],
+      "duties_hash": "bc373478b1da",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "14404": {
+      "tasks": [
+        {
+          "name": "Répartition du personnel",
+          "description": "Répartit le personnel selon les horaires écrits et les feuilles de travail.",
+          "sources": [
+            3
+          ]
+        },
+        {
+          "name": "Tenue des dossiers des conducteurs",
+          "description": "Tient à jour les dossiers des conducteurs et vérifie que leurs feuilles de temps et de paie sont exactes.",
+          "sources": [
+            7
+          ]
+        },
+        {
+          "name": "Tenue des registres des véhicules",
+          "description": "Tient les registres de la distance parcourue, du carburant, des réparations et des dépenses, et prépare les rapports.",
+          "sources": [
+            8
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Registres tirés des véhicules",
+          "task": 3,
+          "approach": "processus",
+          "how": "Les boîtiers des véhicules envoient la distance et le carburant au logiciel de flotte, qui prépare les rapports.",
+          "human": "Le suivi des réparations et des dépenses inhabituelles."
+        },
+        {
+          "title": "Feuilles de temps en ligne",
+          "task": 2,
+          "approach": "outil",
+          "how": "Les conducteurs saisissent leurs heures sur une application, que le logiciel contrôle avant la paie.",
+          "human": "La vérification des écarts."
+        },
+        {
+          "title": "Répartition par logiciel",
+          "task": 1,
+          "approach": "outil",
+          "how": "Un logiciel de répartition affecte le personnel aux horaires et montre les trous à combler.",
+          "human": "Les urgences et les changements de dernière minute."
+        }
+      ],
+      "duties_hash": "fee6178e83e6",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "21211": {
+      "tasks": [
+        {
+          "name": "Lancement des simulations",
+          "description": "Lance des simulations à grande échelle sur de grands jeux de données pour trouver des liens cachés entre les variables.",
+          "sources": [
+            2
+          ]
+        },
+        {
+          "name": "Préparation des données",
+          "description": "Extrait et prépare les données à l'aide d'un langage de programmation, puis les nettoie et les organise pour l'analyse.",
+          "sources": [
+            4,
+            8
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Chaînes de données automatisées",
+          "task": 2,
+          "approach": "processus",
+          "how": "Les données sont extraites, nettoyées et chargées chaque nuit par des traitements programmés, avec une alerte en cas d'anomalie.",
+          "human": "Le choix des sources et la correction des anomalies."
+        },
+        {
+          "title": "Simulations programmées",
+          "task": 1,
+          "approach": "processus",
+          "how": "Les simulations sont lancées en série sur des serveurs de calcul, et leurs résultats sont rangés dans un même tableau pour comparaison.",
+          "human": "Le choix des variables et l'interprétation des liens trouvés."
+        }
+      ],
+      "duties_hash": "e0a712ad3c58",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "21220": {
+      "tasks": [
+        {
+          "name": "Gestion du chiffrement",
+          "description": "Applique les protocoles de chiffrement et gère les clés pour protéger les données stockées et transmises.",
+          "sources": [
+            2
+          ]
+        },
+        {
+          "name": "Tests des outils de sécurité",
+          "description": "Installe et teste les logiciels de sécurité, comme les antivirus et les systèmes de détection des menaces, pour vérifier qu'ils fonctionnent.",
+          "sources": [
+            4
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Renouvellement automatique des clés",
+          "task": 1,
+          "approach": "outil",
+          "how": "Un gestionnaire de clés crée, renouvelle et révoque les clés de chiffrement selon un calendrier, avec un journal des accès.",
+          "human": "Le choix des règles de protection."
+        },
+        {
+          "title": "Tests de sécurité programmés",
+          "task": 2,
+          "approach": "processus",
+          "how": "Des analyses de vulnérabilité tournent chaque semaine et ouvrent un billet pour chaque faille trouvée.",
+          "human": "L'analyse des failles et les correctifs."
+        }
+      ],
+      "duties_hash": "19f5f115ca66",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "21221": {
+      "tasks": [
+        {
+          "name": "Tests des modifications",
+          "description": "Fait des essais pour vérifier la fiabilité, l'exactitude et le bon fonctionnement des changements apportés au système.",
+          "sources": [
+            6
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Tests automatisés",
+          "task": 1,
+          "approach": "processus",
+          "how": "Des tests automatisés rejouent les principaux scénarios d'affaires à chaque modification du système et signalent ce qui ne fonctionne plus.",
+          "human": "Le choix des scénarios à tester et l'analyse des échecs."
+        }
+      ],
+      "duties_hash": "57b7dbaeacd7",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "21223": {
+      "tasks": [
+        {
+          "name": "Construction des modèles de données",
+          "description": "Construit, modifie, teste et met en place les modèles de données et les bases de données des projets.",
+          "sources": [
+            2,
+            3
+          ]
+        },
+        {
+          "name": "Analyse des données",
+          "description": "Utilise les systèmes de bases de données pour analyser les données et faire de l'exploration de données.",
+          "sources": [
+            5
+          ]
+        },
+        {
+          "name": "Rédaction des scripts",
+          "description": "Écrit les scripts des procédures et des déclencheurs enregistrés dans les bases de données.",
+          "sources": [
+            11
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Scripts proposés par IA",
+          "task": 3,
+          "approach": "assistant",
+          "how": "Un assistant IA propose le code des procédures et des déclencheurs à partir d'une description, que l'analyste vérifie et teste.",
+          "human": "La validation du code et la sécurité des données."
+        },
+        {
+          "title": "Déploiement automatisé des bases",
+          "task": 1,
+          "approach": "processus",
+          "how": "Chaque changement de modèle passe par des tests automatiques avant d'être appliqué à la base.",
+          "human": "La conception des modèles de données."
+        },
+        {
+          "title": "Requêtes en langage courant",
+          "task": 2,
+          "approach": "assistant",
+          "how": "Un assistant IA traduit une question en requête sur la base et montre le résultat, que l'analyste vérifie.",
+          "human": "L'interprétation des résultats."
+        }
+      ],
+      "duties_hash": "e881cfbdad8f",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "21232": {
+      "tasks": [
+        {
+          "name": "Écriture et correction du code",
+          "description": "Écrit, lit, teste et corrige le code des nouveaux logiciels, dont les applications Web, mobiles et de commerce électronique.",
+          "sources": [
+            1,
+            5
+          ]
+        },
+        {
+          "name": "Programmation des jeux et animations",
+          "description": "Programme des logiciels d'animation et des fonctions de jeu selon des spécifications techniques, et les intègre aux logiciels existants.",
+          "sources": [
+            4,
+            6
+          ]
+        },
+        {
+          "name": "Rédaction de la documentation",
+          "description": "Rédige la documentation des nouveaux logiciels et de leurs mises à jour.",
+          "sources": [
+            7
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Assistant de programmation",
+          "task": 1,
+          "approach": "assistant",
+          "how": "Un assistant IA propose du code et des tests à partir d'une description, que le développeur relit avant de l'intégrer.",
+          "human": "La conception et la relecture du code."
+        },
+        {
+          "title": "Documentation générée",
+          "task": 3,
+          "approach": "assistant",
+          "how": "Un assistant IA rédige une première version de la documentation à partir du code et des changements, que le développeur corrige.",
+          "human": "La validation et les explications de conception."
+        },
+        {
+          "title": "Tests à chaque changement",
+          "task": 2,
+          "approach": "processus",
+          "how": "Les tests tournent seuls à chaque modification du code et bloquent l'intégration en cas d'échec.",
+          "human": "L'écriture des tests et l'analyse des échecs."
+        }
+      ],
+      "duties_hash": "9182607d75ac",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "21234": {
+      "tasks": [
+        {
+          "name": "Développement des pages Web",
+          "description": "Écrit, modifie, intègre et teste le code et les interfaces des applications du site Web.",
+          "sources": [
+            1
+          ]
+        },
+        {
+          "name": "Tests de qualité du site",
+          "description": "Fait des tests et analyse les données pour contrôler la qualité, la sécurité et l'expérience des utilisateurs du site.",
+          "sources": [
+            2
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Assistant de programmation",
+          "task": 1,
+          "approach": "assistant",
+          "how": "Un assistant IA propose du code et des tests à partir d'une description, que le développeur relit avant de l'intégrer.",
+          "human": "La conception et la relecture du code."
+        },
+        {
+          "title": "Tests et mesures automatiques",
+          "task": 2,
+          "approach": "processus",
+          "how": "Des tests de qualité, de sécurité et de vitesse tournent à chaque mise en ligne et produisent un rapport des problèmes.",
+          "human": "Le choix des améliorations à faire."
+        }
+      ],
+      "duties_hash": "bdf76bc313bb",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "22100": {
+      "tasks": [
+        {
+          "name": "Compilation des résultats d'analyse",
+          "description": "Compile les données des expériences et des analyses chimiques, et en interprète les résultats.",
+          "sources": [
+            3,
+            11
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Résultats transmis par les appareils",
+          "task": 1,
+          "approach": "processus",
+          "how": "Les appareils de laboratoire envoient leurs mesures dans le système du laboratoire, qui les range par échantillon et prépare les tableaux.",
+          "human": "L'interprétation des résultats et les décisions de qualité."
+        }
+      ],
+      "duties_hash": "600042ea494f",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "22212": {
+      "tasks": [
+        {
+          "name": "Vérification des dessins",
+          "description": "Vérifie que les dessins sont conformes aux cahiers des charges et aux données de conception.",
+          "sources": [
+            6
+          ]
+        },
+        {
+          "name": "Rédaction des rapports techniques",
+          "description": "Rédige les rapports techniques des projets.",
+          "sources": [
+            7
+          ]
+        },
+        {
+          "name": "Préparation des contrats et des soumissions",
+          "description": "Prépare les documents des contrats et des soumissions.",
+          "sources": [
+            8
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Contrôle automatique des dessins",
+          "task": 1,
+          "approach": "outil",
+          "how": "Le logiciel de dessin assisté vérifie les dessins selon des règles de conception et liste les écarts à corriger.",
+          "human": "Les choix de conception et les exceptions."
+        },
+        {
+          "title": "Soumissions tirées de modèles",
+          "task": 3,
+          "approach": "outil",
+          "how": "Les documents de soumission sont générés à partir de modèles et des quantités du dessin, prêts à relire.",
+          "human": "Les prix et les conditions particulières."
+        },
+        {
+          "title": "Brouillon des rapports techniques",
+          "task": 2,
+          "approach": "assistant",
+          "how": "Un assistant IA rédige une première version du rapport à partir des notes du projet, que le technologue corrige.",
+          "human": "La validation technique."
+        }
+      ],
+      "duties_hash": "8cd19ce337f2",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "22303": {
+      "tasks": [
+        {
+          "name": "Estimation des coûts des projets",
+          "description": "Évalue le coût des matériaux, de la main-d'œuvre et de l'équipement d'un projet à partir des plans, des devis et des soumissions.",
+          "sources": [
+            1
+          ]
+        },
+        {
+          "name": "Tenue des systèmes de soumission",
+          "description": "Met en place et tient à jour les systèmes de soumission, de contrôle et de rapports.",
+          "sources": [
+            3
+          ]
+        },
+        {
+          "name": "Suivi des coûts du projet",
+          "description": "Prépare à intervalles réguliers les relevés et les prévisions de coûts et de dépenses pendant toute la durée du projet.",
+          "sources": [
+            4
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Métrés tirés des plans",
+          "task": 1,
+          "approach": "outil",
+          "how": "Un logiciel d'estimation mesure les quantités sur les plans numériques et applique les prix à jour des matériaux.",
+          "human": "Les risques du chantier et le prix final soumis."
+        },
+        {
+          "title": "Suivi des coûts en continu",
+          "task": 3,
+          "approach": "processus",
+          "how": "Les factures et les heures du chantier alimentent un tableau des coûts réels comparés au budget, mis à jour chaque semaine.",
+          "human": "L'analyse des dépassements et les décisions."
+        },
+        {
+          "title": "Soumissions centralisées",
+          "task": 2,
+          "approach": "outil",
+          "how": "Un logiciel de soumission reçoit les offres des entrepreneurs dans un même format et les classe par projet et par poste.",
+          "human": "L'analyse des offres et le choix de l'entrepreneur."
+        }
+      ],
+      "duties_hash": "b51cf94321be",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "32120": {
+      "tasks": [
+        {
+          "name": "Transmission des résultats de tests",
+          "description": "Valide, consigne et transmet les résultats des tests de laboratoire.",
+          "sources": [
+            6
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Résultats transmis au dossier",
+          "task": 1,
+          "approach": "processus",
+          "how": "Les appareils envoient les résultats au système du laboratoire, qui les transmet au dossier du patient après validation.",
+          "human": "La validation des résultats anormaux."
+        }
+      ],
+      "duties_hash": "35af3812e39b",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "32124": {
+      "tasks": [
+        {
+          "name": "Saisie des dossiers des clients",
+          "description": "Recueille et entre les renseignements des clients dans la base de données de la pharmacie.",
+          "sources": [
+            3
+          ]
+        },
+        {
+          "name": "Facturation des ordonnances",
+          "description": "Traite le paiement des ordonnances et des services, et facture directement les assureurs.",
+          "sources": [
+            5
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Facturation directe aux assureurs",
+          "task": 2,
+          "approach": "outil",
+          "how": "Le logiciel de pharmacie envoie la demande de paiement à l'assureur au moment de servir l'ordonnance et calcule la part du client.",
+          "human": "Les refus et les cas particuliers."
+        },
+        {
+          "title": "Dossiers remplis par le client",
+          "task": 1,
+          "approach": "outil",
+          "how": "Le client remplit ses renseignements en ligne avant sa visite, et ils s'ajoutent à son dossier.",
+          "human": "La vérification avec le client et les questions de santé."
+        }
+      ],
+      "duties_hash": "359f8226363a",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "33101": {
+      "tasks": [
+        {
+          "name": "Enregistrement des résultats",
+          "description": "Contrôle la qualité des techniques de test et enregistre les résultats.",
+          "sources": [
+            6
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Résultats saisis par les appareils",
+          "task": 1,
+          "approach": "processus",
+          "how": "Les appareils de laboratoire envoient leurs résultats au système, sans ressaisie, avec les contrôles de qualité du jour.",
+          "human": "Les résultats hors limites et la reprise des tests."
+        }
+      ],
+      "duties_hash": "75c0cbc8abb0",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "41201": {
+      "tasks": [
+        {
+          "name": "Compilation des résultats de recherche",
+          "description": "Compile les résultats des recherches et aide les professeurs à les analyser et à rédiger des articles.",
+          "sources": [
+            6
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Synthèse de la documentation",
+          "task": 1,
+          "approach": "assistant",
+          "how": "Un assistant IA résume les articles trouvés et compile les résultats dans un tableau, que l'assistant de recherche vérifie.",
+          "human": "L'analyse et la rédaction des articles."
+        }
+      ],
+      "duties_hash": "b045a7810304",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "41321": {
+      "tasks": [],
+      "interventions": [],
+      "duties_hash": "5eaf5f2fdcaf",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "41400": {
+      "tasks": [],
+      "interventions": [],
+      "duties_hash": "79ca6c01c15b",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "41403": {
+      "tasks": [],
+      "interventions": [],
+      "duties_hash": "f27aff467a0b",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "42200": {
+      "tasks": [
+        {
+          "name": "Rédaction des documents juridiques",
+          "description": "Rédige, sous la supervision d'un avocat, des testaments, des contrats, des transactions immobilières et des déclarations sous serment.",
+          "sources": [
+            3,
+            10
+          ]
+        },
+        {
+          "name": "Recherche dans les registres",
+          "description": "Dépouille les registres, les dossiers du greffe et d'autres documents juridiques.",
+          "sources": [
+            4
+          ]
+        },
+        {
+          "name": "Préparation de la correspondance",
+          "description": "Prépare la correspondance juridique et fait les tâches générales de bureau.",
+          "sources": [
+            5
+          ]
+        },
+        {
+          "name": "Enregistrement des actes",
+          "description": "Enregistre les testaments, les homologations et les faillites.",
+          "sources": [
+            23
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Documents tirés de modèles",
+          "task": 1,
+          "approach": "outil",
+          "how": "Le logiciel juridique génère les testaments et les contrats à partir de modèles et des données du client, prêts à relire.",
+          "human": "La relecture par l'avocat et les clauses particulières."
+        },
+        {
+          "title": "Recherche assistée",
+          "task": 2,
+          "approach": "assistant",
+          "how": "Un assistant IA cherche dans les registres et les dossiers numérisés et résume les passages utiles, que le parajuriste vérifie.",
+          "human": "L'appréciation juridique des documents trouvés."
+        },
+        {
+          "title": "Lettres tirées de modèles",
+          "task": 3,
+          "approach": "outil",
+          "how": "La correspondance courante est produite à partir de modèles et des données du dossier.",
+          "human": "Le ton et le contenu des lettres délicates."
+        }
+      ],
+      "duties_hash": "c076323d1d5f",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "62101": {
+      "tasks": [],
+      "interventions": [],
+      "duties_hash": "65516c909768",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "63100": {
+      "tasks": [
+        {
+          "name": "Calcul des primes",
+          "description": "Établit la couverture d'assurance des clients, calcule les primes et détermine les modalités de paiement.",
+          "sources": [
+            2
+          ]
+        },
+        {
+          "name": "Vérification des formulaires",
+          "description": "Vérifie que les formulaires, les examens médicaux et les autres exigences de la police sont complétés.",
+          "sources": [
+            4
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Soumission calculée en ligne",
+          "task": 1,
+          "approach": "outil",
+          "how": "Le logiciel de courtage calcule la prime de chaque assureur à partir des réponses du client et les compare.",
+          "human": "Le conseil au client et le choix de la couverture."
+        },
+        {
+          "title": "Relance des documents manquants",
+          "task": 2,
+          "approach": "processus",
+          "how": "Une liste de contrôle par police relance le client par courriel pour chaque document manquant.",
+          "human": "Les dossiers incomplets et les cas particuliers."
+        }
+      ],
+      "duties_hash": "0863433928ca",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "64400": {
+      "tasks": [
+        {
+          "name": "Traitement des transactions",
+          "description": "Encaisse et verse les espèces et les chèques, fait les virements et les paiements de factures, et vend chèques de voyage et devises.",
+          "sources": [
+            1,
+            3
+          ]
+        },
+        {
+          "name": "Ouverture des comptes",
+          "description": "Recueille et consigne les renseignements des clients qui ouvrent un compte, souscrivent à un régime d'épargne ou achètent des obligations.",
+          "sources": [
+            2
+          ]
+        },
+        {
+          "name": "Réponse aux demandes des clients",
+          "description": "Répond aux demandes de renseignements et règle les problèmes ou les écarts dans les comptes des clients.",
+          "sources": [
+            4
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Opérations en libre-service",
+          "task": 1,
+          "approach": "outil",
+          "how": "Les clients font leurs dépôts, virements et paiements au guichet automatique ou en ligne, sans passer au comptoir.",
+          "human": "Les transactions inhabituelles et les clients qui ont besoin d'aide."
+        },
+        {
+          "title": "Ouverture de compte en ligne",
+          "task": 2,
+          "approach": "outil",
+          "how": "Le client remplit sa demande en ligne et fournit ses pièces, qui s'ajoutent à son dossier.",
+          "human": "La vérification de l'identité et les conseils."
+        },
+        {
+          "title": "Réponses aux questions courantes",
+          "task": 3,
+          "approach": "outil",
+          "how": "Une foire aux questions et l'historique en ligne du compte répondent aux questions les plus fréquentes.",
+          "human": "Le règlement des écarts dans les comptes."
+        }
+      ],
+      "duties_hash": "00818f2e37cd",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "72024": {
+      "tasks": [
+        {
+          "name": "Commande du matériel",
+          "description": "Commande le matériel et les fournitures de l'équipe.",
+          "sources": [
+            4
+          ]
+        },
+        {
+          "name": "Répartition des chauffeurs",
+          "description": "Répartit les chauffeurs d'autobus et surveille les parcours pour faire respecter les horaires.",
+          "sources": [
+            7
+          ]
+        },
+        {
+          "name": "Rédaction des rapports et des budgets",
+          "description": "Rédige les rapports, prépare les budgets et surveille les dépenses.",
+          "sources": [
+            9
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Répartition par logiciel",
+          "task": 2,
+          "approach": "outil",
+          "how": "Un logiciel de répartition affecte les chauffeurs aux parcours et suit en direct le respect des horaires.",
+          "human": "Les problèmes sur la route et les remplacements."
+        },
+        {
+          "title": "Suivi des dépenses en continu",
+          "task": 3,
+          "approach": "outil",
+          "how": "Le logiciel comptable compare chaque mois les dépenses au budget et prépare le rapport.",
+          "human": "L'analyse des écarts et les décisions."
+        },
+        {
+          "title": "Demandes de matériel en ligne",
+          "task": 1,
+          "approach": "processus",
+          "how": "Les demandes de matériel passent par un formulaire qui crée la commande après approbation.",
+          "human": "L'approbation des achats."
+        }
+      ],
+      "duties_hash": "1a8d24a172d8",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "92100": {
+      "tasks": [
+        {
+          "name": "Tenue des registres d'exploitation",
+          "description": "Tient les registres quotidiens des activités d'exploitation, de sécurité et d'entretien de la centrale, et rédige les rapports.",
+          "sources": [
+            9,
+            16
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Registres remplis par les capteurs",
+          "task": 1,
+          "approach": "processus",
+          "how": "Les relevés des instruments remplissent le registre quotidien de la centrale, et l'opérateur ajoute ses observations.",
+          "human": "Les observations sur place et les rapports de non-conformité."
+        }
+      ],
+      "duties_hash": "7c8fff5a50e9",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    },
+    "92101": {
+      "tasks": [
+        {
+          "name": "Analyse des échantillons d'eau",
+          "description": "Prélève des échantillons d'eau, fait les dosages chimiques et les numérations bactériennes, et analyse les résultats.",
+          "sources": [
+            5
+          ]
+        },
+        {
+          "name": "Vérification des équipements",
+          "description": "Fait des tournées pour vérifier les pompes, les moteurs et les filtres, lit les appareils de mesure et fait les vérifications de sécurité.",
+          "sources": [
+            7,
+            14
+          ]
+        },
+        {
+          "name": "Réponse aux demandes du public",
+          "description": "Répond aux demandes du public sur la qualité de l'eau et les urgences.",
+          "sources": [
+            8
+          ]
+        },
+        {
+          "name": "Tenue du journal de l'usine",
+          "description": "Tient le journal des activités de l'usine et rédige les rapports et les statistiques.",
+          "sources": [
+            9,
+            17
+          ]
+        }
+      ],
+      "interventions": [
+        {
+          "title": "Capteurs et alertes à distance",
+          "task": 2,
+          "approach": "outil",
+          "how": "Des capteurs suivent en continu les débits, le chlore et l'état des pompes, et envoient une alerte dès qu'une valeur sort des limites.",
+          "human": "Les inspections sur place et les réparations."
+        },
+        {
+          "title": "Rapports de conformité automatiques",
+          "task": 4,
+          "approach": "processus",
+          "how": "Les mesures des capteurs et des analyses remplissent le journal de l'usine et les rapports exigés, prêts à vérifier.",
+          "human": "La vérification et la signature des rapports."
+        },
+        {
+          "title": "Avis au public en ligne",
+          "task": 3,
+          "approach": "outil",
+          "how": "Une page publique affiche l'état de l'eau et les avis en cours, et répond aux questions les plus fréquentes.",
+          "human": "Les plaintes et les urgences."
+        }
+      ],
+      "duties_hash": "77165ac95fe7",
+      "prompt_version": 2,
+      "date": "2026-12-07"
+    }
+  }
+}

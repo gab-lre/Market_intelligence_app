@@ -2,6 +2,9 @@
 // Les noms de champs sont ceux des colonnes (voir supabase/migrations/).
 // bigint et double precision arrivent en number ; les mois sont du texte 'AAAA-MM'.
 
+import type { OccupationProfileView, OccupationSignal } from './occupation-profile'
+import type { TaskHeadline } from './tasks'
+
 export type OccupationVersion = 'unique' | 'all'
 
 /** Un métier (code CNP 2021) et son indice d'automatisabilité : table mi_occupations. */
@@ -76,6 +79,7 @@ export interface OccupationProvince {
 
 /** Un secteur (SCIAN) d'un métier, sur 12 mois, offres directes seulement : mi_occupation_sectors. */
 export interface OccupationSector {
+  noc21_code: string
   sector: string
   n_postings: number
 }
@@ -99,6 +103,20 @@ export interface OccupationDetail extends OccupationSummary {
   n_direct_postings: number
   /** Note de lecture d'un cas documenté (src/lib/data/notes.ts), ou null. */
   note: string | null
+  /** La famille de tâches du métier (vitrine seulement), ou null : le badge « domaine » de l'en-tête. */
+  family_label: string | null
+  /** Les tâches principales et les interventions rédigées par IA (occupation-profiles.json) :
+   *  null hors de la vitrine. */
+  profile: OccupationProfileView | null
+  /** Le niveau de la demande et sa phrase : null sans score Demande. */
+  signal: OccupationSignal | null
+}
+
+/** La famille d'un métier, avec son libellé : mi_occupation_families jointe à mi_task_families. */
+export interface OccupationFamilyLabelRow {
+  noc21_code: string
+  family_code: string
+  mi_task_families: Pick<TaskFamilyRow, 'family_label'>
 }
 
 // ─── Familles de tâches (étape 11) ────────────────────────────────────────────
@@ -164,6 +182,8 @@ export interface Overview {
   }
   families: OverviewFamily[]
   movers: { rising: Mover[]; falling: Mover[] }
+  /** Les 5 tâches les plus demandées (la page Tâches) et le nombre de tâches classées. */
+  tasks: { top: TaskHeadline[]; n_tasks: number }
   /** Part des offres des 2 groupes, base 100 la première année (janvier à octobre). */
   indexSeries: { year: number; automatable: number | null; control: number | null }[]
   /** Le constat : évolution de la part des 2 groupes de la première à la dernière année, en %. */

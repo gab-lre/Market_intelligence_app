@@ -85,16 +85,30 @@ def test_yearly_uses_main_variant_and_changes(edition):
     assert edition["trend"]["automatable_change_pct"] > 0  # la part de 14111 double dans la mini-base
 
 
-def test_anomaly_month_never_in_end_months(edition):
-    assert edition["trend"]["start_months"] == ["2025-01", "2025-02", "2025-03"]
-    assert edition["trend"]["end_months"] == ["2026-07", "2026-08", "2026-09"]
-    assert edition["trend"]["anomaly_months"] == ["2026-10"]
+def test_edition_keeps_only_what_the_report_reads(edition):
+    """Le rapport (src/lib/data/tasks-report.ts et report-context.ts) ne lit que ces champs."""
+    assert set(edition) == {"edition", "trend", "showcase", "families"}
+    assert set(edition["trend"]) == {"yearly", "automatable_change_pct", "control_change_pct",
+                                     "since_month", "compared_months", "declining_months", "flows",
+                                     "start_months", "end_months"}
+    assert set(edition["showcase"]) == {"n_occupations", "occupations"}
+
+
+def period_months(con, period):
+    """Les mois du début ou de la fin des flux (table report_period_months)."""
+    return [m for (m,) in con.execute("SELECT month FROM report_period_months WHERE period = ? "
+                                      "ORDER BY month", [period]).fetchall()]
+
+
+def test_anomaly_month_never_in_end_months(con, edition):
+    assert period_months(con, "start") == edition["trend"]["start_months"] == ["2025-01", "2025-02", "2025-03"]
+    assert period_months(con, "end") == edition["trend"]["end_months"] == ["2026-07", "2026-08", "2026-09"]
 
 
 def test_anomaly_excluded_even_when_not_last(con, monkeypatch):
     monkeypatch.setattr(report, "ANOMALY_MONTHS", ["2026-08"])
-    e = report.build_edition(con, "2026-12")
-    assert e["trend"]["end_months"] == ["2026-07", "2026-09", "2026-10"]
+    report.build_edition(con, "2026-12")
+    assert period_months(con, "end") == ["2026-07", "2026-09", "2026-10"]
 
 
 def test_declining_months_counts_monthly_drops_since_trend_start(edition):
@@ -110,101 +124,61 @@ def test_flows_start_and_end_are_3_month_means(edition):
     assert (flows["partenaires"]["start_share"], flows["partenaires"]["end_share"]) == (0.21, 0.16)
 
 
-def test_partner_postings_share(edition):
-    assert (edition["trend"]["partner_postings_start"], edition["trend"]["partner_postings_end"]) == (0.7, 0.6)
-
-
-def test_monthly_keeps_every_month_and_flow(edition):
-    assert len(edition["trend"]["monthly"]) == 3 * len(MONTHS)
-    assert edition["trend"]["monthly"][0] == {"month": "2025-01", "flow": "directes",
-                                              "automatable_share": 0.12, "n_postings": 30}
-
-
 def test_showcase_counts_and_order(edition):
     s = edition["showcase"]
     assert s["n_occupations"] == 2  # 14111 et 21232 : centile ≥ 75, travail d'information
-    # 14111 monte (ratio de 2) ; 21232 est stable (ratio de 1) : ni en hausse ni en baisse
-    assert (s["n_ranked"], s["n_rising"], s["n_falling"]) == (2, 1, 0)
-    assert s["occupations"][0] == {"noc21_code": "14111", "name": "Name 14111",
-                                   "n_postings_12m": 300, "change_pct": 100.0}
+    first = s["occupations"][0]
+    assert {k: first[k] for k in ("noc21_code", "name", "n_postings_12m", "change_pct")} == {
+        "noc21_code": "14111", "name": "Name 14111", "n_postings_12m": 300, "change_pct": 100.0}
     changes = [o["change_pct"] for o in s["occupations"] if o["change_pct"] is not None]
     assert changes == sorted(changes, reverse=True)
 
 
-def test_dose_has_both_samples_in_unique_version(edition):
-    assert {d["sample"] for d in edition["dose"]} == {"all", "without_category_1"}
-    assert all(set(d) == {"sample", "n_occupations", "change_per_10_points", "t_stat"}
-               for d in edition["dose"])
+def test_showcase_occupation_has_its_scores_and_family(con, edition):
+    # V2 : la fiche opportunité du rapport a besoin du score général, des 4 sous-scores et de la famille
+    scores = con.execute("""SELECT overall_score, demand_score, dynamic_score, tension_score,
+        automation_score, wage_change FROM occupation_scores
+        WHERE version = 'unique' AND noc21_code = '14111'""").fetchone()
+    o = next(o for o in edition["showcase"]["occupations"] if o["noc21_code"] == "14111")
+    assert o["family_code"] == "autres"  # seul de sa catégorie dans la mini-base
+    assert [o[k] for k in ("overall_score", "demand_score", "dynamic_score", "tension_score",
+                           "automation_score", "wage_change_pct")] == [round(v, 1) for v in scores]
 
 
-# --- Repères par famille (tâche 2) -------------------------------------------------------
-# Dans la mini-base, 14111 et 21232 sont seuls de leur catégorie : une famille « Autres ».
-# Offres des 12 derniers mois (2025-11 à 2026-10) : 300 pour 14111, 240 pour 21232.
+def test_showcase_occupation_has_its_postings_a_year_earlier(con, edition):
+    # La page Tâches : la tendance d'une tâche pondère la Dynamique de ses métiers par ces offres
+    expected = dict(con.execute("""SELECT noc21_code, n_postings_prev_3m FROM occupation_scores
+        WHERE version = 'unique' AND is_showcase""").fetchall())
+    assert {o["noc21_code"]: o["n_postings_prev_3m"] for o in edition["showcase"]["occupations"]} == expected
+
 
 @pytest.fixture
-def con_places(con):
-    """La mini-base avec des provinces et des intitulés pour les 12 derniers mois."""
-    con.execute("""UPDATE postings SET province = CASE
-        WHEN noc21_code = '14111' THEN 'Ontario'
-        WHEN noc21_code = '21232' AND month < '2026-04' THEN 'Quebec'
-        ELSE 'Alberta' END""")
-    # 100 « Census Enumerator » et 80 « census enumerator » : un seul intitulé de 180 offres
-    con.execute("UPDATE postings SET job_title = 'Census Enumerator' "
-                "WHERE noc21_code = '14111' AND month BETWEEN '2025-11' AND '2026-03'")
-    con.execute("UPDATE postings SET job_title = 'census enumerator' "
-                "WHERE noc21_code = '14111' AND month BETWEEN '2026-04' AND '2026-07'")
+def con_sectors(con):
+    """Les 300 offres de 14111 sur 12 mois : 100 directes en finance (nov. à mars), 80 directes
+    en santé (avril à juillet), 120 des sites partenaires (août à octobre), sans secteur.
+    21232 : 240 offres directes, toutes sans secteur."""
+    con.execute("""UPDATE postings SET
+        naics = CASE WHEN month BETWEEN '2025-11' AND '2026-03' THEN 'Finance and insurance'
+                     WHEN month BETWEEN '2026-04' AND '2026-07' THEN 'Health care' END,
+        is_external = month >= '2026-08'
+        WHERE noc21_code = '14111'""")
     return con
 
 
-def only_family(con):
-    families_ = report.build_edition(con, "2026-12")["families"]
-    assert len(families_) == 1
-    return families_[0]
+def test_sectors_are_shares_of_direct_postings(con_sectors):
+    occupations = report.build_edition(con_sectors, "2026-12")["showcase"]["occupations"]
+    o = next(o for o in occupations if o["noc21_code"] == "14111")
+    assert o["n_direct_postings"] == 180
+    assert o["top_sectors"] == [{"sector": "Finance and insurance", "share": round(100 / 180, 4)},
+                                {"sector": "Health care", "share": round(80 / 180, 4)}]
+    other = next(o for o in occupations if o["noc21_code"] == "21232")
+    assert (other["n_direct_postings"], other["top_sectors"]) == (240, [])
 
 
-def test_family_figures_come_from_task_families(con_places):
-    f = only_family(con_places)
-    ratio, label = con_places.execute(
-        "SELECT dynamic_ratio, family_label FROM task_families").fetchone()
-    assert (f["family_code"], f["label"], f["n_occupations"]) == ("autres", label, 2)
-    assert f["n_postings_12m"] == 540
-    assert f["change_pct"] == round(100 * (ratio - 1), 1)
-    assert (f["n_rising"], f["n_falling"]) == (1, 0)
-
-
-def test_top_provinces_are_3_largest_shares(con_places):
-    # Ontario 300, Alberta 140 (21232 d'avril à octobre 2026), Quebec 100
-    assert only_family(con_places)["top_provinces"] == [
-        {"province": "Ontario", "share": round(300 / 540, 4)},
-        {"province": "Alberta", "share": round(140 / 540, 4)},
-        {"province": "Quebec", "share": round(100 / 540, 4)},
-    ]
-
-
-def test_titles_are_grouped_case_insensitively(con_places):
-    # job 21232 : 240 ; census enumerator : 100 + 80 = 180 ; job 14111 : 120.
-    # L'intitulé s'affiche sous son orthographe la plus fréquente (100 « Census Enumerator »).
-    assert only_family(con_places)["top_titles"] == ["job 21232", "Census Enumerator", "job 14111"]
-
-
-def test_wage_median_of_family(con_places):
-    # 300 × 21 $/h (14111), 180 × 20 $/h et 60 × 33 $/h (21232) : la médiane est 21 $/h
-    f = only_family(con_places)
-    assert (f["wage_median"], f["n_wages"]) == (21.0, 540)
-
-
-def test_wage_median_is_null_under_30_wages(con_places):
-    con_places.execute("""UPDATE postings SET salary_per = NULL
-        WHERE first_posting_date >= DATE '2025-11-01' AND posting_id NOT IN (
-            SELECT posting_id FROM postings
-            WHERE first_posting_date >= DATE '2025-11-01' AND noc21_code IN ('14111', '21232')
-            ORDER BY posting_id LIMIT 29)""")
-    f = only_family(con_places)
-    assert (f["wage_median"], f["n_wages"]) == (None, 29)
-
-
-def test_showcase_shares_sum_to_one(con_places):
-    assert only_family(con_places)["showcase_share"] == 1.0
+def test_families_give_code_and_label(con, edition):
+    # Dans la mini-base, 14111 et 21232 sont seuls de leur catégorie : une famille « Autres ».
+    label = con.execute("SELECT family_label FROM task_families").fetchone()[0]
+    assert edition["families"] == [{"family_code": "autres", "label": label}]
 
 
 # --- Écriture du fichier (tâche 3) ---------------------------------------------------------

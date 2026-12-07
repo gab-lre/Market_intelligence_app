@@ -11,7 +11,7 @@ import MvpSidebar from './MvpSidebar'
 
 // Tableau de bord du MVP (étape 11b) : une vue d'ensemble fixe, qui renvoie vers les détails.
 // Un titre, 4 KPI, le résultat principal (base 100), les familles en bref (un clic en ouvre une
-// au centre, ?famille=), et le constat à droite.
+// au centre, ?famille=), et à droite le constat et les 5 tâches les plus demandées.
 // L'ancien tableau de bord reste affiché sans le flag (tag Git tableau-de-bord-v0).
 
 const CARD = 'bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.02)]'
@@ -82,7 +82,7 @@ export default function MvpDashboard({ data, familyCode }: { data: Overview; fam
         </div>
       </div>
 
-      <MvpSidebar finding={finding} lastMonth={pub?.last_month ?? null} />
+      <MvpSidebar finding={finding} lastMonth={pub?.last_month ?? null} tasks={data.tasks} />
       {opened && <FamilyModal family={opened} />}
     </div>
   )

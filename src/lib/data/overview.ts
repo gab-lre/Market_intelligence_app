@@ -1,20 +1,24 @@
 // Les données du tableau de bord du MVP (étape 11b) : KPI, familles et leurs phrases,
-// métiers qui montent et reculent le plus, et le constat (groupe automatisable contre témoin).
+// métiers qui montent et reculent le plus, le constat (groupe automatisable contre témoin) et,
+// depuis la refonte « Tâches », les 5 tâches les plus demandées (getTasks, la page Tâches).
 
 import { describeFamily } from './families-text'
 import { OCCUPATION_NOTES } from './notes'
 import { getOccupations, getPublication } from './occupations'
 import { selectRows } from './supabase'
+import { topTasks } from './tasks'
+import { getTasks } from './tasks-data'
 import { toGroupComparison, toIndexSeries, toTaskFamilies, topMovers } from './transform'
 import type { GroupShareYearly, OccupationFamilyRow, Overview, TaskFamilyRow } from './types-occupations'
 
 export async function getOverview(): Promise<Overview> {
-  const [{ publication }, showcase, familyRows, members, yearly] = await Promise.all([
+  const [{ publication }, showcase, familyRows, members, yearly, { ranking }] = await Promise.all([
     getPublication(),
     getOccupations(),
     selectRows<TaskFamilyRow>('mi_task_families'),
     selectRows<OccupationFamilyRow>('mi_occupation_families', {}, 'mi_occupations'),
     selectRows<GroupShareYearly>('mi_group_shares_yearly', { version: 'eq.unique', order: 'year' }),
+    getTasks(),
   ])
 
   const comparison = toGroupComparison(yearly)
@@ -47,6 +51,7 @@ export async function getOverview(): Promise<Overview> {
     },
     families,
     movers: topMovers(showcase, Object.keys(OCCUPATION_NOTES), 5),
+    tasks: { top: topTasks(ranking.tasks), n_tasks: ranking.tasks.length },
     indexSeries: toIndexSeries(series),
     finding: {
       automatable_change_pct: comparison.automatableChangePct,

@@ -1,8 +1,11 @@
-import { getMethodology, getPublication, summarizeRobustness } from '@/lib/data'
+import {
+  RISING_PCT, SIGNAL_TEXT, STABLE_PCT, STRONG_DEMAND, TOP_PER_TASK, WEAK_DEMAND, getMethodology, getPublication,
+  summarizeRobustness,
+} from '@/lib/data'
 import CardTitle from '@/components/CardTitle'
 import PageHeader from '@/components/PageHeader'
 import { GroupComparisonChart } from '@/components/methodology/GroupComparisonChart'
-import { RobustnessTable, WeightsTable } from '@/components/methodology/ResultTables'
+import { RobustnessTable, TaskRulesTable, WeightsTable } from '@/components/methodology/ResultTables'
 import { formatChange, formatDecimal, formatInt, formatMonth, formatShare } from '@/components/occupations/display'
 
 // Page Méthode (étape 10) : comment les métiers sont classés, et ce qu'on peut en conclure.
@@ -163,7 +166,50 @@ export default async function MethodologyPage() {
         </p>
       </Section>
 
-      <Section title="6. Limites">
+      <Section title="6. Des tâches aux propositions">
+        <p className={TEXT}>
+          <b>Le type d&apos;une tâche</b>&nbsp;: chaque tâche de la description officielle du métier (OaSIS, «&nbsp;Fonctions
+          principales&nbsp;») reçoit un des 10 types selon les mots qu&apos;elle contient, par une règle écrite à la main
+          (sans IA)&nbsp;; la première règle qui correspond l&apos;emporte. Une tâche qui commence par un verbe de jugement
+          (superviser, conseiller, analyser, négocier…) n&apos;a pas de type&nbsp;: elle n&apos;est pas retenue.
+        </p>
+        <TaskRulesTable />
+        <p className={`${TEXT} pt-2`}>
+          <b>La demande d&apos;une tâche</b>&nbsp;: les offres des 12 derniers mois des métiers classés qui la font. Les offres ne
+          décrivent pas les tâches&nbsp;: un métier compte dans chacune de ses tâches. <b>Le signal</b>{' '}est fort quand la
+          tâche pèse{' '}{SIGNAL_TEXT.fort}, moyen{' '}{SIGNAL_TEXT.moyen}, faible en dessous ({SIGNAL_TEXT.faible}).
+          {' '}<b>La tendance</b>{' '}est l&apos;évolution sur un an de la part des offres de ces métiers&nbsp;: la moyenne de
+          leur Dynamique, pondérée par leurs offres un an plus tôt, ce qui revient exactement à l&apos;évolution de la part de
+          leur somme. Entre −{STABLE_PCT}&nbsp;% et +{STABLE_PCT}&nbsp;%, elle est stable.
+        </p>
+        <p className={TEXT}>
+          <b>Les propositions</b>&nbsp;: dans chaque tâche, les{' '}{TOP_PER_TASK}{' '}métiers qui pèsent le plus, et ceux dont
+          la part des offres monte d&apos;au moins{' '}{RISING_PCT}&nbsp;% sur un an, reçoivent une proposition rédigée par
+          IA (Claude, dans Claude Code) avec une consigne versionnée&nbsp;: l&apos;approche (un outil existant,
+          l&apos;automatisation d&apos;un processus ou un assistant IA), l&apos;application visée (une catégorie d&apos;outil,
+          jamais une marque), ce qu&apos;on propose, une estimation de la part automatisable (en grande partie ou en partie)
+          et ce qui reste humain. Un script vérifie leur forme (longueurs, mots interdits, marques) et liste, à chaque
+          publication, les métiers qui ressortent sans proposition ou dont les tâches ont changé. Une proposition
+          n&apos;est jamais retouchée à la main&nbsp;: on la supprime, puis l&apos;IA la rédige à nouveau.
+        </p>
+        <p className={TEXT}>
+          Une proposition est un point de départ, pas une recommandation&nbsp;: elle ne tient compte ni des volumes, ni des
+          coûts, ni des outils déjà en place, ni de la faisabilité, et sa part automatisable est une estimation de l&apos;IA,
+          pas une mesure.
+        </p>
+        <p className={TEXT}>
+          <b>La fiche d&apos;un métier</b>&nbsp;: ses tâches automatisables (5 au plus) sont rédigées par IA à partir de ses
+          tâches OaSIS, avec une autre consigne versionnée&nbsp;: un nom d&apos;action (action + objet) et 1 ou 2 phrases qui
+          s&apos;en tiennent aux tâches OaSIS. Chacune doit reprendre au moins une tâche OaSIS qui a un type selon la règle
+          ci-dessus, et ce type est affiché&nbsp;: c&apos;est celui de sa 1re source typée. L&apos;IA laisse de côté les
+          tâches surtout humaines ou de jugement&nbsp;; un métier sans tâche typée n&apos;en montre aucune. Un script
+          contrôle ces règles&nbsp;; la fidélité des phrases, elle, se relit. Les interventions, au plus 3, visent chacune une
+          tâche différente&nbsp;: comme les propositions, ce sont des points de départ. Le signal de la fiche vient du score
+          Demande&nbsp;: fort à partir de{' '}{STRONG_DEMAND}, faible jusqu&apos;à{' '}{WEAK_DEMAND}.
+        </p>
+      </Section>
+
+      <Section title="7. Limites">
         <ul className={`${TEXT} list-disc pl-5 space-y-1`}>
           <li>Aucune période avant ChatGPT : les données commencent en janvier 2023.</li>
           <li>Un biais lié aux travailleurs étrangers temporaires, dont les règles ont changé en 2024.</li>
@@ -173,7 +219,8 @@ export default async function MethodologyPage() {
         </ul>
         <p className={`${TEXT} pt-2`}>
           <b>Aide de l&apos;IA</b>{' '}: le code de ce projet a été écrit avec l&apos;aide d&apos;un agent IA (Claude Code). Les choix de
-          méthode (indice, seuils, poids, groupe témoin) et la vérification des résultats sont de l&apos;auteur.
+          méthode (indice, seuils, poids, groupe témoin) et la vérification des résultats sont de l&apos;auteur. Les
+          propositions de la page Tâches et les tâches et interventions des fiches métier sont rédigées par IA (section 6).
         </p>
       </Section>
     </div>

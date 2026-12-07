@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  buildRestUrl, isValidNocCode, latestLoadPerMonth, toBreakdown, toGroupComparison,
+  buildRestUrl, chunk, isValidNocCode, latestLoadPerMonth, toBreakdown, toGroupComparison,
   filterOccupations, occupationsUrl, sortOccupations, summarizeRobustness, toIndexSeries, toOccupationSummary, toTaskFamilies, topMovers,
 } from './transform.ts'
 
@@ -41,6 +41,16 @@ test('toOccupationSummary : aplatit le métier et calcule la Dynamique en %', ()
   assert.deepEqual(summary.scores, scores)
   assert.equal(summary.dynamic_change_pct, 25)
   assert.equal('mi_occupations' in summary, false)
+})
+
+test("toOccupationSummary : un métier écarté n'a pas de score général, avec la raison ; ses autres scores restent", () => {
+  const row = { ...scores, demand_score: 98, unranked_reason: null, mi_occupations: info }
+  const summary = toOccupationSummary(row, { '14100': 'code à vérifier : 59 % de ses offres visent un autre métier' })
+  assert.equal(summary.scores.overall_score, null)
+  assert.equal(summary.scores.unranked_reason, 'Code à vérifier : 59 % de ses offres visent un autre métier')
+  assert.equal(summary.scores.demand_score, 98)
+  // Un autre métier n'est pas touché
+  assert.equal(toOccupationSummary(row, { '11201': 'x' }).scores.overall_score, 60)
 })
 
 test('toOccupationSummary : pas de Dynamique, pas de pourcentage', () => {
@@ -224,4 +234,13 @@ test('occupationsUrl : garde la recherche avec le tri, et l\'encode', () => {
     '/occupations?tri=offres&ordre=desc&q=admin+%26+co')
   assert.equal(occupationsUrl({ q: '  ' }), '/occupations')
   assert.equal(occupationsUrl({}), '/occupations')
+})
+
+test('chunk : des paquets de taille fixe, le dernier plus court, sans rien perdre', () => {
+  const codes = Array.from({ length: 50 }, (_, i) => String(i))
+  const parts = chunk(codes, 20)
+  assert.deepEqual(parts.map(p => p.length), [20, 20, 10])
+  assert.deepEqual(parts.flat(), codes)
+  assert.deepEqual(chunk([], 20), [])
+  assert.throws(() => chunk(codes, 0), /taille/)
 })

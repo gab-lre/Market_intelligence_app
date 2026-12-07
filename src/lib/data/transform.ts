@@ -29,8 +29,16 @@ export function isValidNocCode(code: string): boolean {
 export type ScoreRowWithOccupation = OccupationScores & { mi_occupations: OccupationInfo }
 
 /** Aplatit une ligne jointe en ligne de liste, et calcule la Dynamique en %. */
-export function toOccupationSummary(row: ScoreRowWithOccupation): OccupationSummary {
-  const { mi_occupations: info, ...scores } = row
+export function toOccupationSummary(
+  row: ScoreRowWithOccupation, excluded: Record<string, string> = {},
+): OccupationSummary {
+  const { mi_occupations: info, ...published } = row
+  // Un métier écarté (EXCLUDED_OPPORTUNITIES, notes.ts) est « Non classé », avec sa raison : une
+  // règle d'affichage, ses 4 scores ne changent pas
+  const reason = excluded[info.noc21_code]
+  const scores = reason
+    ? { ...published, overall_score: null, unranked_reason: reason.charAt(0).toUpperCase() + reason.slice(1) }
+    : published
   return {
     ...info,
     scores,
@@ -220,4 +228,12 @@ export function occupationsUrl({ tri, ordre, q }: { tri?: string; ordre?: string
   if (q && q.trim() !== '') params.set('q', q.trim())
   const query = params.toString()
   return query === '' ? '/occupations' : `/occupations?${query}`
+}
+
+/** Une liste découpée en paquets de `size` (le dernier peut être plus court), dans l'ordre. */
+export function chunk<T>(items: T[], size: number): T[][] {
+  if (size < 1) throw new Error(`chunk : taille invalide (${size})`)
+  const parts: T[][] = []
+  for (let i = 0; i < items.length; i += size) parts.push(items.slice(i, i + size))
+  return parts
 }

@@ -1,7 +1,8 @@
-import type { ScoreRobustness, ScoreWeights } from '@/lib/data'
+import { TASK_RULES, type ScoreRobustness, type ScoreWeights } from '@/lib/data'
 import { formatDecimal } from '@/components/occupations/display'
 
-// Les 2 tableaux de la page Méthode : les jeux de poids et les tests de robustesse.
+// Les 3 tableaux de la page Méthode : les jeux de poids, les tests de robustesse et la règle
+// tâche → type (lue dans TASK_RULES : le tableau suit toujours la règle de l'app).
 
 const TH = 'py-3 px-4 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8]'
 const TD = 'py-3 px-4 text-[12px] text-[#707478]'
@@ -65,6 +66,29 @@ export function RobustnessTable({ robustness, weights }: { robustness: ScoreRobu
               <td className={TD}>{r.scope} ({r.n_occupations ?? '—'})</td>
               <td className={`${TD} text-right font-black text-[#1A1C1E]`}>{formatDecimal(r.spearman)}</td>
               <td className={`${TD} text-right font-bold`}>{r.top20_kept ?? '—'} sur 20</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+export function TaskRulesTable() {
+  return (
+    <div className={TABLE_WRAP}>
+      <table className="w-full text-left">
+        <thead>
+          <tr className="bg-[#FAFBFC] border-b border-[#F0F2F4]">
+            <th className={TH}>Type de tâche</th>
+            <th className={TH}>Mots repérés (exemples)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {TASK_RULES.map(r => (
+            <tr key={r.type} className="border-b border-[#F4F6F8] align-top">
+              <td className={`${TD} font-bold text-[#1A1C1E] whitespace-nowrap`}>{r.label}</td>
+              <td className={TD}>{r.examples}</td>
             </tr>
           ))}
         </tbody>
