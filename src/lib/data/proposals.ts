@@ -79,12 +79,13 @@ export function stampProposals(
   return { meta: file.meta, proposals: sorted }
 }
 
-function checkText(key: string, field: string, text: unknown, max: number): string[] {
+/** Les défauts d'un texte rédigé par IA : vide, trop long, mot interdit, marque ou deux-points. */
+export function checkText(key: string, field: string, text: unknown, max: number): string[] {
   if (typeof text !== 'string' || text.trim() === '') return [`${key} : ${field} est vide`]
   const errors: string[] = []
   if (text.length > max) errors.push(`${key} : ${field} dépasse ${max} caractères (${text.length})`)
   const forbidden = text.match(FORBIDDEN)
-  if (forbidden) errors.push(`${key} : ${field} contient « ${forbidden[0]} »`)
+  if (forbidden) errors.push(`${key} : ${field} contient « ${forbidden[0].toLowerCase()} »`)
   const brand = text.match(BRANDS)
   if (brand) errors.push(`${key} : ${field} cite une marque (« ${brand[0]} »)`)
   if (text.includes(':')) errors.push(`${key} : ${field} contient un deux-points`)
