@@ -11,6 +11,8 @@ import TopTasks from './TopTasks'
 // Tableau de bord du MVP (étape 11l) : un bloc par question de l'app, chacun titré par sa question et
 // mené vers la page qui la détaille. 3 KPI (dont le constat), puis ① quels métiers sont encore demandés
 // (graphique Demande × évolution), ② que font-ils (les 5 tâches), ③ comment un cabinet peut intervenir.
+// Sur ordinateur, les 3 blocs sont côte à côte et la page tient dans l'écran sans défiler (le graphique
+// prend la hauteur restante) ; sur un écran trop petit, elle défile plutôt que de couper un bloc.
 // Les versions précédentes : tags Git tableau-de-bord-v0 et, pour celle de l'étape 11b, l'historique.
 
 const CARD = 'bg-white rounded-2xl border border-[#E6E9EC]'
@@ -69,24 +71,22 @@ export default function MvpDashboard({ data }: { data: Overview }) {
               <Link href="/methodology" className="font-bold text-[#257b57] hover:underline">méthode</Link></>} />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-2 flex-1 lg:min-h-[520px]">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr_1fr] gap-2 flex-1">
           <Panel title="Quels métiers sont encore demandés ?"
             subtitle="Un point par métier, un clic ouvre sa fiche. Pointillés : la médiane des offres."
             link={{ href: '/occupations', label: `Voir les ${k.n_showcase} métiers` }}>
-            <div className="h-[340px] lg:h-full"><DemandChart data={demand} /></div>
+            <div className="h-[340px] lg:h-full lg:min-h-[240px]"><DemandChart data={demand} /></div>
           </Panel>
 
-          <div className="grid grid-rows-[auto_1fr] gap-2">
-            <Panel title="Que font-ils ?" subtitle="Les 5 tâches automatisables les plus demandées."
-              link={{ href: '/taches', label: `Voir les ${data.tasks.n_tasks} tâches` }}>
-              <TopTasks data={data.tasks} />
-            </Panel>
-            <Panel title="Comment un cabinet peut intervenir ?"
-              subtitle={`${iv.nInterventions} interventions proposées dans ${iv.nProfiles} fiches, par approche.`}
-              link={{ href: '/taches', label: 'Voir par tâche' }}>
-              <InterventionsSummary data={iv} />
-            </Panel>
-          </div>
+          <Panel title="Que font-ils ?" subtitle="Les 5 tâches automatisables les plus demandées."
+            link={{ href: '/taches', label: `Voir les ${data.tasks.n_tasks} tâches` }}>
+            <TopTasks data={data.tasks} />
+          </Panel>
+          <Panel title="Comment un cabinet peut intervenir ?"
+            subtitle={`${iv.nInterventions} interventions proposées dans ${iv.nProfiles} fiches, par approche.`}
+            link={{ href: '/taches', label: 'Voir par tâche' }}>
+            <InterventionsSummary data={iv} />
+          </Panel>
         </div>
       </div>
     </div>
