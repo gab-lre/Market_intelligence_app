@@ -11,6 +11,7 @@ L'app répond à 3 questions : quels métiers automatisables sont encore demand�
 - `taches-index-donnees` (sur `non-classe-11201`, PR #45) : étape 11j, page Tâches en index des fiches, propositions IA retirées (tag local `propositions-v1`), rapport simplifié.
 - `familles-filtre` (sur `taches-index-donnees`) : étape 11k, page Familles supprimée, filtre `?famille=` sur la liste des métiers.
 - `tableau-de-bord-3-questions` (sur `familles-filtre`) : étape 11l, tableau de bord en 3 blocs (graphique Demande × évolution, 5 tâches, interventions par approche), colonne de droite et familles retirées.
+- `frontend-polish` (sur `main`) : retouche visuelle des pages du MVP, styles seulement (graisses, bordures au lieu des ombres, arrondis 16 px, cartes aplaties, libellés en casse normale, contrastes, menu, graphique). Captures avant/après dans `screenshots/polish/` (non commitées). Non traité : l'app n'a pas de version mobile.
 - 👉 Gabriel : pousser les 3 branches et le tag, ouvrir les 3 PR (11j et 11k : descriptions du 7 décembre ; 11l : description du 10 décembre).
 
 ## Prochaine action

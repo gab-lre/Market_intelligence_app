@@ -5,7 +5,7 @@ import CardTitle from '@/components/CardTitle'
 // Le texte est limité en largeur (environ 80 caractères par ligne) pour rester lisible.
 
 export const TEXT = 'text-[13px] text-[#1A1C1E] leading-relaxed'
-const CARD = 'bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]'
+const CARD = 'bg-white rounded-2xl p-6 border border-[#E6E9EC]'
 
 export function Section({ title, lead, children }: { title: string; lead: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -22,7 +22,7 @@ export function Section({ title, lead, children }: { title: string; lead: React.
 export function Sub({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-[13px] font-black text-[#1A1C1E]">{title}</h3>
+      <h3 className="text-[13px] font-bold text-[#1A1C1E]">{title}</h3>
       {children}
     </div>
   )

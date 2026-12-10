@@ -6,21 +6,21 @@ import { APPROACH_LABEL, BADGE } from '@/components/tasks/display'
 // modèle du tableau de la page Métiers (métier, sa tâche, l'intervention possible tirée de sa fiche).
 // Le détail de l'intervention est sur la fiche. Le texte vient de src/lib/data/tasks-report.ts.
 
-const TH = 'py-3 px-6 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8]'
+const TH = 'py-3 px-6 text-[11px] font-semibold text-[#707478]'
 
 export default function ReportTask({ task }: { task: Task }) {
   return (
     <section className="flex flex-col gap-3 print:break-inside-avoid">
       <header>
         <p className="flex items-baseline gap-2">
-          <span className="text-[13px] font-black text-[#A0A4A8]">{task.rank}</span>
-          <Link href={`/taches#${task.type}`} className="text-[14px] font-black text-[#1A1C1E] hover:text-[#257b57] hover:underline">
+          <span className="text-[13px] font-bold text-[#707478]">{task.rank}</span>
+          <Link href={`/taches#${task.type}`} className="text-[14px] font-bold text-[#1A1C1E] hover:text-[#257b57] hover:underline">
             {task.label}
           </Link>
         </p>
         <p className="text-[12px] text-[#707478] mt-0.5">{task.summary}</p>
       </header>
-      <div className="rounded-2xl border border-[#F0F2F4] overflow-hidden">
+      <div className="border-t border-[#F0F2F4] overflow-hidden">
         <table className="w-full text-left">
           <thead className="border-b border-[#F4F6F8]">
             <tr>
@@ -36,7 +36,7 @@ export default function ReportTask({ task }: { task: Task }) {
                   <Link href={`/occupations/${o.code}`} className="font-bold text-[13px] text-[#1A1C1E] leading-snug hover:text-[#257b57]">
                     {o.name}
                   </Link>
-                  <p className="text-[11px] text-[#A0A4A8] font-medium mt-0.5">CNP {o.code}</p>
+                  <p className="text-[11px] text-[#707478] font-medium mt-0.5">CNP {o.code}</p>
                 </td>
                 <td className="py-4 px-6 align-top text-[13px] text-[#4A4E52] leading-snug">{o.task}</td>
                 <td className="py-4 px-6 align-top">

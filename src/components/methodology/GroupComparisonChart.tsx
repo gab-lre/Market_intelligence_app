@@ -19,7 +19,7 @@ export function GroupComparisonChart({ series }: { series: GroupComparison['seri
         <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#707478', fontWeight: 600 }} />
         <YAxis
           tickFormatter={v => `${v} %`} axisLine={false} tickLine={false}
-          tick={{ fontSize: 10, fill: '#707478', fontWeight: 500 }} width={45}
+          tick={{ fontSize: 11, fill: '#707478', fontWeight: 500 }} width={45}
         />
         <Tooltip
           formatter={value => formatShare(Number(value) / 100)}

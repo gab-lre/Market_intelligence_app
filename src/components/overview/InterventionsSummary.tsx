@@ -20,13 +20,13 @@ export default function InterventionsSummary({ data }: { data: Overview['interve
       <p className="text-[11px] text-[#707478] font-medium">
         {data.byApproach.map((a, n) => (
           <span key={a.approach}>
-            {n > 0 && ' · '}<span className="font-black text-[#1A1C1E]">{a.count}</span> {APPROACH_PLURAL[a.approach]}
+            {n > 0 && ' · '}<span className="font-bold text-[#1A1C1E]">{a.count}</span> {APPROACH_PLURAL[a.approach]}
           </span>
         ))}
       </p>
       {ex && (
         <div className="flex-1 min-h-0 flex flex-col">
-          <p className="text-[10px] font-bold text-[#A0A4A8]">Exemple&nbsp;: {ex.name}</p>
+          <p className="text-[11px] font-bold text-[#707478]">Exemple&nbsp;: {ex.name}</p>
           <p className="mt-1 flex items-center gap-2">
             <span className="text-[12px] font-bold text-[#1A1C1E] leading-snug">{ex.title}</span>
             <span className={`${BADGE} bg-[#E6F4EA] text-[#257b57]`}>{APPROACH_LABEL[ex.approach]}</span>

@@ -21,11 +21,11 @@ function Question({ number, title, where, children }: {
 }) {
   return (
     <li className="flex gap-3">
-      <span className="shrink-0 w-6 h-6 rounded-full bg-[#E6F4EA] text-[#257b57] text-[12px] font-black flex items-center justify-center">
+      <span className="shrink-0 w-6 h-6 rounded-full bg-[#E6F4EA] text-[#257b57] text-[12px] font-bold flex items-center justify-center">
         {number}
       </span>
       <div className="flex flex-col gap-1">
-        <h3 className="text-[14px] font-black text-[#1A1C1E]">{title}</h3>
+        <h3 className="text-[14px] font-bold text-[#1A1C1E]">{title}</h3>
         <p className="text-[11px] font-bold text-[#257b57]">{where}</p>
         <p className={TEXT}>{children}</p>
       </div>
@@ -67,7 +67,7 @@ export default function ReadingGuide({ facts }: { facts: GuideFacts | null }) {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
           <button onClick={close} aria-label="Fermer" className="absolute inset-0 bg-[#1A1C1E]/20 backdrop-blur-sm cursor-default" />
           <div role="dialog" aria-modal="true" aria-labelledby="guide-title"
-            className="relative w-full max-w-[680px] max-h-[85vh] bg-white rounded-[24px] shadow-[0_20px_60px_rgba(0,0,0,0.15)] flex flex-col overflow-hidden">
+            className="relative w-full max-w-[680px] max-h-[85vh] bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.15)] flex flex-col overflow-hidden">
             <button onClick={close} aria-label="Fermer"
               className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full text-[#707478] hover:bg-[#F4F6F8] hover:text-[#1A1C1E]">
               <X className="w-4 h-4" />
@@ -75,7 +75,7 @@ export default function ReadingGuide({ facts }: { facts: GuideFacts | null }) {
 
             {/* Le contenu défile ; le pied (les 2 liens) reste visible */}
             <div className="overflow-y-auto p-6 pb-5 flex flex-col gap-5">
-            <h2 id="guide-title" className="text-[22px] font-black text-[#1A1C1E] tracking-tight pr-10">{"Comment lire l'app"}</h2>
+            <h2 id="guide-title" className="text-[22px] font-bold text-[#1A1C1E] tracking-tight pr-10">{"Comment lire l'app"}</h2>
 
             <p className={TEXT}>
               {facts

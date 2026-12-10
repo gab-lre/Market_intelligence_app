@@ -26,13 +26,13 @@ export default function ScoreCards({ occupation }: { occupation: OccupationDetai
       {SCORE_KEYS.map(({ key, label }) => {
         const value = occupation.scores[key]
         return (
-          <div key={key} className="bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
-            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">{label}</p>
-            <p className="text-3xl font-black text-[#2b3652] mb-3">{formatScore(value)}</p>
+          <div key={key} className="bg-white rounded-2xl p-6 border border-[#E6E9EC]">
+            <p className="text-[11px] font-semibold text-[#707478] mb-3">{label}</p>
+            <p className="text-3xl font-bold text-[#2b3652] mb-3">{formatScore(value)}</p>
             <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
               <div className="h-full bg-[#257b57] rounded-full" style={{ width: `${Math.min(100, value ?? 0)}%` }} />
             </div>
-            <p className="text-[10px] text-slate-400 font-medium mt-2">{help[key]}</p>
+            <p className="text-[11px] text-[#707478] font-medium mt-2">{help[key]}</p>
           </div>
         )
       })}

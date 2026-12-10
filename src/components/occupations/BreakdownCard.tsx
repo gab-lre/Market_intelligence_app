@@ -14,7 +14,7 @@ export default function BreakdownCard({ title, subtitle, items, total }: {
   const restShare = rest.reduce((sum, item) => sum + item.share, 0)
 
   return (
-    <div className="bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
+    <div className="bg-white rounded-2xl p-6 border border-[#E6E9EC]">
       <CardTitle title={title} subtitle={subtitle} className="mb-5" />
       {total < MIN_POSTINGS_FOR_SHARES ? (
         <p className="text-sm text-slate-500">
@@ -26,9 +26,9 @@ export default function BreakdownCard({ title, subtitle, items, total }: {
             <li key={item.label}>
               <div className="flex items-baseline justify-between gap-3 mb-1">
                 <span className="text-[13px] font-bold text-[#1A1C1E] line-clamp-1">{item.label}</span>
-                <span className="text-[12px] font-black text-[#2b3652] shrink-0">
+                <span className="text-[12px] font-bold text-[#2b3652] shrink-0">
                   {formatShare(item.share, 0)}
-                  <span className="text-[11px] text-slate-400 font-medium"> · {formatInt(item.n_postings)}</span>
+                  <span className="text-[11px] text-[#707478] font-medium"> · {formatInt(item.n_postings)}</span>
                 </span>
               </div>
               <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
@@ -37,7 +37,7 @@ export default function BreakdownCard({ title, subtitle, items, total }: {
             </li>
           ))}
           {rest.length > 0 && (
-            <li className="text-[11px] text-slate-400 font-medium pt-1">
+            <li className="text-[11px] text-[#707478] font-medium pt-1">
               + {rest.length} autre{rest.length > 1 ? 's' : ''} ({formatShare(restShare, 0)})
             </li>
           )}

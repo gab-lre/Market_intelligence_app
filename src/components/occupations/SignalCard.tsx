@@ -11,26 +11,26 @@ import { MonthlyShareChart } from './MonthlyShareChart'
 
 const TREND_ICON = { hausse: TrendingUp, stable: ArrowRight, recul: TrendingDown }
 const LEVEL_STYLE = {
-  fort: { box: 'bg-[#F1F8F4]', title: 'text-[#257b57]' },
-  moyen: { box: 'bg-[#FFF8EC]', title: 'text-[#9A6B12]' },
-  faible: { box: 'bg-[#F7F8FA]', title: 'text-[#707478]' },
+  fort: { title: 'text-[#257b57]' },
+  moyen: { title: 'text-[#9A6B12]' },
+  faible: { title: 'text-[#707478]' },
 }
-const LABEL = 'text-[10px] font-black uppercase tracking-widest text-slate-400'
+const LABEL = 'text-[11px] font-semibold text-[#707478]'
 
 export default function SignalCard({ signal, monthly }: { signal: OccupationSignal | null; monthly: OccupationMonth[] }) {
   const Icon = signal?.trend ? TREND_ICON[signal.trend] : null
   return (
-    <div className="bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
+    <div className="bg-white rounded-2xl p-6 border border-[#E6E9EC]">
       {signal ? (
-        <div className="grid grid-cols-[2fr_1fr] gap-2">
-          <div className={`rounded-xl p-5 ${LEVEL_STYLE[signal.level].box}`}>
+        <div className="grid grid-cols-[2fr_1fr] gap-8">
+          <div>
             <h2 className={LABEL}>Signal</h2>
-            <p className={`text-[24px] font-black leading-tight mt-2 ${LEVEL_STYLE[signal.level].title}`}>{signal.title}</p>
+            <p className={`text-[24px] font-bold leading-tight mt-2 ${LEVEL_STYLE[signal.level].title}`}>{signal.title}</p>
             <p className="text-[12px] text-[#4A4E52] mt-1.5">{signal.detail}</p>
           </div>
-          <div className="rounded-xl p-5 bg-[#FAFBFC] border border-[#F0F2F4]">
+          <div className="border-l border-[#F0F2F4] pl-8">
             <p className={LABEL}>Part des offres sur un an</p>
-            <p className={`flex items-center gap-2 text-[24px] font-black leading-tight mt-2 ${changeColor(signal.changePct)}`}>
+            <p className={`flex items-center gap-2 text-[24px] font-bold leading-tight mt-2 ${changeColor(signal.changePct)}`}>
               {Icon && <Icon className="w-6 h-6" aria-hidden />}
               {formatChange(signal.changePct)}
             </p>

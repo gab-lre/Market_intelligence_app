@@ -68,16 +68,16 @@ export default function Navigation() {
   const pathname = usePathname();
 
   return (
-    <aside className="w-[220px] h-full bg-white rounded-3xl shadow-[0_4px_20px_rgba(0,0,0,0.03)] flex flex-col py-7 px-5 shrink-0 z-20 print:hidden">
+    <aside className="w-[220px] h-full bg-white rounded-2xl border border-[#E6E9EC] flex flex-col py-7 px-5 shrink-0 z-20 print:hidden">
       {/* Logo */}
       <div className="flex items-center justify-between mb-8">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 bg-[#257b57] text-white rounded-xl flex items-center justify-center shadow-sm shrink-0">
+          <div className="w-9 h-9 bg-[#257b57] text-white rounded-xl flex items-center justify-center shrink-0">
             <Sprout strokeWidth={2} className="w-4.5 h-4.5" />
           </div>
           <div>
-            <p className="text-[13px] font-black text-[#1A1C1E] leading-none">Market</p>
-            <p className="text-[10px] font-bold text-[#707478] leading-none mt-0.5">Intelligence</p>
+            <p className="text-[13px] font-bold text-[#1A1C1E] leading-none">Market</p>
+            <p className="text-[11px] font-bold text-[#707478] leading-none mt-0.5">Intelligence</p>
           </div>
         </div>
       </div>
@@ -86,7 +86,7 @@ export default function Navigation() {
       <div className="flex flex-col gap-6 flex-1 overflow-y-auto plugin-noscrollbar">
         {SECTIONS.map((section) => (
           <div key={section.section}>
-            <h4 className="text-[9px] font-black tracking-widest uppercase text-[#B0B4B8] mb-2 pl-2">
+            <h4 className="text-[11px] font-semibold text-[#707478] mb-2 pl-2">
               {section.section}
             </h4>
             <nav className="flex flex-col gap-0.5">
@@ -98,18 +98,15 @@ export default function Navigation() {
                     href={href}
                     className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-sm ${
                       active
-                        ? 'bg-[#1A1C1E] text-white font-bold shadow-sm'
+                        ? 'bg-[#E6F4EA] text-[#257b57] font-semibold'
                         : 'text-[#707478] hover:text-[#1A1C1E] hover:bg-[#F4F6F8]'
                     }`}
                   >
                     <Icon
-                      strokeWidth={active ? 2.5 : 1.8}
+                      strokeWidth={active ? 2.2 : 1.8}
                       className="w-[18px] h-[18px] shrink-0"
                     />
                     <span>{label}</span>
-                    {active && (
-                      <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[#257b57] shrink-0" />
-                    )}
                   </Link>
                 );
               })}
@@ -122,7 +119,7 @@ export default function Navigation() {
       <div className="mt-4 pt-4 border-t border-[#F4F6F8]">
         {isMvpMode ? (
           <div className="px-2">
-            <p className="text-[11px] text-[#A0A4A8]">Réalisé par</p>
+            <p className="text-[11px] text-[#707478]">Réalisé par</p>
             <p className="text-[13px] font-bold text-[#1A1C1E] mt-0.5">{AUTHOR.name}</p>
             <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2">
               {AUTHOR.links.filter(link => link.href !== null).map(link => (

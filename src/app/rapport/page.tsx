@@ -10,7 +10,7 @@ import ReportTaskTable from '@/components/report/ReportTaskTable'
 // figée, qui résume la page Tâches, rédigée dans src/lib/data/tasks-report.ts. La page n'affiche que
 // ce qu'elle reçoit. À l'impression : sans ombre, avec un filet, et une carte n'est jamais coupée
 // entre 2 pages (sauf CARD_SPLITTABLE, la carte des 5 tâches, qui se coupe entre 2 tâches).
-const CARD_SPLITTABLE = 'bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)] print:shadow-none print:border print:border-[#E5E7EB]'
+const CARD_SPLITTABLE = 'bg-white rounded-2xl p-6 border border-[#E6E9EC] print:shadow-none print:border print:border-[#E5E7EB]'
 const CARD = `${CARD_SPLITTABLE} print:break-inside-avoid`
 const TEXT = 'text-[13px] text-[#1A1C1E] leading-relaxed'
 const LINK = 'inline-block mt-3 text-[12px] font-bold text-[#257b57] hover:underline print:hidden'
@@ -26,7 +26,7 @@ export default function ReportPage() {
         <ol className="flex flex-col gap-2.5">
           {report.essentials.map((line, i) => (
             <li key={i} className={`flex gap-3 ${TEXT}`}>
-              <span className="shrink-0 w-5 h-5 rounded-full bg-[#E6F4EA] text-[#257b57] text-[11px] font-black flex items-center justify-center mt-0.5">{i + 1}</span>
+              <span className="shrink-0 w-5 h-5 rounded-full bg-[#E6F4EA] text-[#257b57] text-[11px] font-bold flex items-center justify-center mt-0.5">{i + 1}</span>
               <span>{line}</span>
             </li>
           ))}
