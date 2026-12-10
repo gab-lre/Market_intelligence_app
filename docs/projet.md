@@ -338,6 +338,16 @@ Seuls les agrégats partent en ligne. Le schéma est dans `supabase/migrations/`
 - **Liens** : sur le tableau de bord, « Voir les métiers » (carte des familles) mène à la liste, et la fenêtre d'une famille à ses métiers (`?famille=…`). L'entrée « Familles » du menu est retirée.
 - **Retirés** : `src/app/families/`, `FamilyCard` (son contenu, `FamilyContent`, passe dans `components/overview/` pour la fenêtre du tableau de bord), et les « métiers en hausse et en baisse » (`Movers`, `topMovers`), qui n'étaient que sur cette page : l'évolution de chaque métier reste dans la liste (colonne « Évolution sur 1 an », triable).
 
+## Tableau de bord en 3 questions (étape 11l)
+
+- **Décision de Gabriel** (10 décembre 2026) : le tableau de bord répond aux 3 questions de l'app, un bloc par question, titré par la question et mené vers la page qui la détaille. Sobre : moins d'éléments qu'avant.
+- **3 KPI** : offres analysées, métiers en hausse sur 1 an, et le constat (part des offres des métiers automatisables contre le groupe témoin, « pas une preuve de cause », lien vers la Méthode). La date de mise à jour passe dans le sous-titre.
+- **① Quels métiers sont encore demandés ?** Un nuage de points : offres sur 12 mois (x, échelle logarithmique, pour que les gros métiers n'écrasent pas les autres) contre évolution de la part sur 1 an (y). Ligne pointillée : la médiane des offres. Un clic ouvre la fiche. 11201 (écarté) n'est pas placé, ni les métiers sans Dynamique. `toDemandPoints` dans `dashboard.ts`, testée.
+- **② Que font-ils ?** Les 5 tâches les plus demandées (`topTasks`, déjà là), liées à la page Tâches.
+- **③ Comment un cabinet peut intervenir ?** Les interventions des fiches comptées par approche (102 dans 49 fiches, hors 11201 : 57 outils existants, 28 automatisations de processus, 17 assistants IA) et un exemple choisi par Gabriel et Claude (`DASHBOARD_EXAMPLE`) : « Tri des courriels » des adjoints administratifs (13110), un métier très demandé, une tâche que toute entreprise connaît, l'humain gardant les cas délicats. Un test vérifie qu'il est toujours dans les fiches. `summarizeInterventions`, testée.
+- **Constat visible** : 8 métiers sur 48 seulement sont en hausse ; peu de points sont au-dessus de 0 et à droite de la médiane. Le graphique le montre tel quel : c'est un résultat, pas un défaut.
+- **Retirés** : le graphique base 100 (`IndexChart`, `toIndexSeries`), le KPI « Part des offres », la colonne de droite (`MvpSidebar`), les familles du tableau de bord (`FamilyBars`, `FamilyModal`, `FamilyContent`, `?famille=` sur `/`) et le gabarit de leurs phrases (`describeFamily` ; `families-text.ts` ne garde que les formats `int`, `pct`, `signed`).
+
 ## Comment conclure
 
 On compare à un groupe témoin, on teste un effet de dose et on vérifie la robustesse. On écrit « associé à », jamais « causé par ». Les limites à afficher :
@@ -370,6 +380,7 @@ Rien n'est supprimé. Les pages Rapports, Profil, Mes Documents et Aide, et les 
     - 11h 🟠 Fiche métier refaite (branches `fiche-donnees`, `fiche-page`, `fiche-relecture` et `fiche-automatisable`, PR #41 à #44, empilées sur #38, à relire et fusionner par Gabriel) : voir la section « Fiche métier refaite ». 11201 passe en « Non classé » (PR #45).
     - 11j 🟠 Page Tâches en index des fiches (branche `taches-index-donnees`, empilée sur #45, à relire et fusionner par Gabriel) : voir la section « Page Tâches en index des fiches ».
     - 11k 🟠 Familles en filtre sur la liste des métiers (branche `familles-filtre`, empilée sur 11j, à relire et fusionner par Gabriel) : la page Familles est supprimée ; voir la section « Familles en filtre ».
+    - 11l 🟠 Tableau de bord en 3 questions (branche `tableau-de-bord-3-questions`, empilée sur 11k, à relire et fusionner par Gabriel) : voir la section « Tableau de bord en 3 questions ».
 12. ❌ IA pour les intitulés ambigus : abandonnée le 2026-12-03 (le code CNP couvre plus de 97 % des offres, et les textes de l'app viennent d'un gabarit testé).
 13. 🔴 Mise en ligne sur Vercel (Gabriel).
 14. README, CV, LinkedIn.

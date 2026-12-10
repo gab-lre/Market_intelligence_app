@@ -4,6 +4,7 @@
 
 import type { OccupationProfileView, OccupationSignal } from './occupation-profile'
 import type { TaskHeadline } from './tasks'
+import type { DemandChartData, InterventionsSummary } from './dashboard'
 
 export type OccupationVersion = 'unique' | 'all'
 
@@ -152,12 +153,6 @@ export interface TaskFamily extends TaskFamilyRow {
 }
 
 /** Une famille du tableau de bord : ses chiffres, ses métiers et ses 3 phrases (gabarit). */
-export interface OverviewFamily extends TaskFamily {
-  /** Part de la famille dans les offres de la vitrine (0 à 1). */
-  showcase_share: number
-  sentences: string[]
-}
-
 /** Les données du tableau de bord du MVP : getOverview(). */
 export interface Overview {
   publication: Publication | null
@@ -166,15 +161,13 @@ export interface Overview {
     /** Métiers de la vitrine dont la part monte sur un an, parmi ceux qui ont une Dynamique. */
     n_rising: number
     n_with_dynamic: number
-    n_falling: number
-    /** Part du groupe automatisable dans les offres du Canada, la dernière année (janvier à octobre). */
-    automatable_share: number | null
   }
-  families: OverviewFamily[]
+  /** Le graphique Demande × évolution (toDemandPoints). */
+  demand: DemandChartData
   /** Les 5 tâches les plus demandées (la page Tâches) et le nombre de tâches classées. */
   tasks: { top: TaskHeadline[]; n_tasks: number }
-  /** Part des offres des 2 groupes, base 100 la première année (janvier à octobre). */
-  indexSeries: { year: number; automatable: number | null; control: number | null }[]
+  /** Les interventions des fiches, par approche, et un exemple (summarizeInterventions). */
+  interventions: InterventionsSummary
   /** Le constat : évolution de la part des 2 groupes de la première à la dernière année, en %. */
   finding: {
     automatable_change_pct: number | null

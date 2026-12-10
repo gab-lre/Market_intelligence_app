@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   buildRestUrl, chunk, isValidNocCode, latestLoadPerMonth, toBreakdown, toGroupComparison,
-  familyChips, filterByFamily, filterOccupations, occupationsUrl, sortOccupations, summarizeRobustness, toIndexSeries, toOccupationSummary, toTaskFamilies,
+  familyChips, filterByFamily, filterOccupations, occupationsUrl, sortOccupations, summarizeRobustness, toOccupationSummary, toTaskFamilies,
 } from './transform.ts'
 
 test('buildRestUrl : adresse PostgREST avec select et filtres encodés', () => {
@@ -128,19 +128,6 @@ test('toTaskFamilies : métiers rattachés et triés, « autres » à la fin, Dy
   assert.equal(result[0].dynamic_change_pct, null)
   assert.ok(Math.abs(result[1].dynamic_change_pct - -15) < 1e-9)
   assert.deepEqual(result[2].occupations, [])
-})
-
-test('toIndexSeries : base 100 la première année', () => {
-  const result = toIndexSeries([
-    { year: 2023, automatable: 0.16, control: 0.40 },
-    { year: 2026, automatable: 0.14, control: 0.44 },
-    { year: 2027, automatable: null, control: 0.42 },
-  ])
-  assert.deepEqual(result[0], { year: 2023, automatable: 100, control: 100 })
-  assert.ok(Math.abs(result[1].automatable - 87.5) < 1e-9)
-  assert.ok(Math.abs(result[1].control - 110) < 1e-9)
-  assert.equal(result[2].automatable, null)
-  assert.deepEqual(toIndexSeries([]), [])
 })
 
 const job = (noc21_code, overall_score, n_postings_12m, dynamic_change_pct) => ({

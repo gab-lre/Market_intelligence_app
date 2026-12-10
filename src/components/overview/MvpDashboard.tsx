@@ -1,22 +1,21 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
-import { formatMillions, formatMonth, formatShare } from '@/components/occupations/display'
+import { changeColor, formatChange, formatMillions, formatMonth } from '@/components/occupations/display'
 import type { Overview } from '@/lib/data'
 import { CARD_SUBTITLE_CLASS, CARD_TITLE_CLASS } from '@/components/CardTitle'
 import PageHeader from '@/components/PageHeader'
-import FamilyBars from './FamilyBars'
-import FamilyModal from './FamilyModal'
-import { IndexChart } from './IndexChart'
-import MvpSidebar from './MvpSidebar'
+import { DemandChart } from './DemandChart'
+import InterventionsSummary from './InterventionsSummary'
+import TopTasks from './TopTasks'
 
-// Tableau de bord du MVP (étape 11b) : une vue d'ensemble fixe, qui renvoie vers les détails.
-// Un titre, 4 KPI, le résultat principal (base 100), les familles en bref (un clic en ouvre une
-// au centre, ?famille=), et à droite le constat et les 5 tâches les plus demandées.
-// L'ancien tableau de bord reste affiché sans le flag (tag Git tableau-de-bord-v0).
+// Tableau de bord du MVP (étape 11l) : un bloc par question de l'app, chacun titré par sa question et
+// mené vers la page qui la détaille. 3 KPI (dont le constat), puis ① quels métiers sont encore demandés
+// (graphique Demande × évolution), ② que font-ils (les 5 tâches), ③ comment un cabinet peut intervenir.
+// Les versions précédentes : tags Git tableau-de-bord-v0 et, pour celle de l'étape 11b, l'historique.
 
 const CARD = 'bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.02)]'
 
-function Kpi({ value, label, context }: { value: string; label: string; context: string }) {
+function Kpi({ value, label, context }: { value: React.ReactNode; label: string; context: React.ReactNode }) {
   return (
     <div className={`${CARD} p-6 h-[112px] flex flex-col justify-between`}>
       <span className="text-3xl font-black text-[#1A1C1E] leading-none whitespace-nowrap">{value}</span>
@@ -28,19 +27,17 @@ function Kpi({ value, label, context }: { value: string; label: string; context:
   )
 }
 
-// Un panneau : un titre, une phrase qui dit ce qu'on montre, et un lien facultatif vers le détail.
+// Un bloc : sa question en titre, une phrase qui dit ce qu'on montre, et un lien vers le détail.
 function Panel({ title, subtitle, link, children }: {
-  title: string; subtitle: string; link?: { href: string; label: string }; children: React.ReactNode
+  title: string; subtitle: string; link: { href: string; label: string }; children: React.ReactNode
 }) {
   return (
     <div className={`${CARD} p-6 flex flex-col min-h-0`}>
       <div className="flex items-baseline justify-between gap-3 shrink-0">
         <h3 className={CARD_TITLE_CLASS}>{title}</h3>
-        {link && (
-          <Link href={link.href} className="text-[11px] font-bold text-[#257b57] hover:underline inline-flex items-center gap-1 shrink-0">
-            {link.label} <ArrowRight className="w-3 h-3" />
-          </Link>
-        )}
+        <Link href={link.href} className="text-[11px] font-bold text-[#257b57] hover:underline inline-flex items-center gap-1 shrink-0">
+          {link.label} <ArrowRight className="w-3 h-3" />
+        </Link>
       </div>
       <p className={`${CARD_SUBTITLE_CLASS} mb-3 shrink-0`}>{subtitle}</p>
       <div className="flex-1 min-h-0">{children}</div>
@@ -48,42 +45,50 @@ function Panel({ title, subtitle, link, children }: {
   )
 }
 
-export default function MvpDashboard({ data, familyCode }: { data: Overview; familyCode?: string }) {
-  const { publication: pub, kpis: k, families, finding } = data
-  const millions = formatMillions(pub?.n_postings_unique ?? null)
-  const opened = families.find(f => f.family_code === familyCode)  // un code inconnu n'ouvre rien
-  const period = pub ? `de ${formatMonth(pub.first_month)} à ${formatMonth(pub.last_month)}` : ''
+export default function MvpDashboard({ data }: { data: Overview }) {
+  const { publication: pub, kpis: k, finding: f, demand, interventions: iv } = data
+  const updated = pub ? formatMonth(pub.last_month) : '—'
 
   return (
-    <div className="flex flex-1 h-full gap-2 shrink-0 overflow-hidden">
+    <div className="flex flex-1 h-full shrink-0 overflow-hidden">
       <div className="flex-1 flex flex-col h-full min-w-0 gap-2">
         <PageHeader
           title="Métiers automatisables au Canada"
-          subtitle={`Offres d'emploi du Guichet-Emplois pour ${k.n_showcase} métiers de bureau aux tâches faciles à automatiser, ${period}.`}
+          subtitle={`${k.n_showcase} métiers de bureau aux tâches faciles à automatiser · offres du Guichet-Emplois · à jour : ${updated}`}
         />
 
-        <div className="grid grid-cols-4 gap-2 shrink-0">
-          <Kpi value={millions} label="Offres analysées" context="Sans doublons ni republications" />
-          <Kpi value={String(k.n_showcase)} label="Métiers suivis" context="Tâches faciles à automatiser" />
-          <Kpi value={`${k.n_rising} sur ${k.n_with_dynamic}`} label="En hausse sur 1 an" context={`Les ${k.n_falling} autres reculent`} />
-          <Kpi value={formatShare(k.automatable_share)} label="Part des offres" context={`Pour ces métiers, en ${finding.last_year ?? '—'}`} />
+        <div className="grid grid-cols-3 gap-2 shrink-0">
+          <Kpi value={formatMillions(pub?.n_postings_unique ?? null)} label="Offres analysées"
+            context={pub ? `De ${formatMonth(pub.first_month)} à ${updated}, sans doublons ni republications` : ''} />
+          <Kpi value={`${k.n_rising} sur ${k.n_with_dynamic}`} label="Métiers en hausse sur 1 an"
+            context="Leur part des offres monte" />
+          <Kpi
+            value={<span className={changeColor(f.automatable_change_pct)}>{formatChange(f.automatable_change_pct)}</span>}
+            label={`Part des offres automatisables, ${f.first_year ?? '—'} à ${f.last_year ?? '—'}`}
+            context={<>Contre {formatChange(f.control_change_pct)} pour des métiers comparables. Pas une cause :{' '}
+              <Link href="/methodology" className="font-bold text-[#257b57] hover:underline">méthode</Link></>} />
         </div>
 
-        <div className="grid grid-cols-[1.25fr_1fr] gap-2 flex-1 min-h-0">
-          <Panel title="Évolution de la part des offres"
-            subtitle={`Base 100 en ${finding.first_year ?? '—'}, de janvier à octobre de chaque année.`}
-            link={{ href: '/methodology', label: 'Méthode' }}>
-            <IndexChart data={data.indexSeries} />
+        <div className="grid grid-cols-[1.35fr_1fr] gap-2 flex-1 min-h-0">
+          <Panel title="Quels métiers sont encore demandés ?"
+            subtitle="Un point par métier, un clic ouvre sa fiche. Pointillés : la médiane des offres."
+            link={{ href: '/occupations', label: `Voir les ${k.n_showcase} métiers` }}>
+            <DemandChart data={demand} />
           </Panel>
-          <Panel title="Familles de tâches" subtitle="Part des offres des 50 métiers et évolution sur 1 an."
-            link={{ href: '/occupations', label: 'Voir les métiers' }}>
-            <FamilyBars families={families} />
-          </Panel>
+
+          <div className="grid grid-rows-[auto_1fr] gap-2 min-h-0">
+            <Panel title="Que font-ils ?" subtitle="Les 5 tâches automatisables les plus demandées."
+              link={{ href: '/taches', label: `Voir les ${data.tasks.n_tasks} tâches` }}>
+              <TopTasks data={data.tasks} />
+            </Panel>
+            <Panel title="Comment un cabinet peut intervenir ?"
+              subtitle={`${iv.nInterventions} interventions proposées dans ${iv.nProfiles} fiches, par approche.`}
+              link={{ href: '/taches', label: 'Voir par tâche' }}>
+              <InterventionsSummary data={iv} />
+            </Panel>
+          </div>
         </div>
       </div>
-
-      <MvpSidebar finding={finding} lastMonth={pub?.last_month ?? null} tasks={data.tasks} />
-      {opened && <FamilyModal family={opened} />}
     </div>
   )
 }

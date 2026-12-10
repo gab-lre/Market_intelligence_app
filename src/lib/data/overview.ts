@@ -1,42 +1,27 @@
-// Les données du tableau de bord du MVP (étape 11b) : KPI, familles et leurs phrases,
-// métiers qui montent et reculent le plus, le constat (groupe automatisable contre témoin) et,
-// depuis la refonte « Tâches », les 5 tâches les plus demandées (getTasks, la page Tâches).
+// Les données du tableau de bord du MVP (étape 11l), un bloc par question de l'app : 3 KPI et le
+// constat (groupe automatisable contre témoin), le graphique Demande × évolution des métiers,
+// les 5 tâches les plus demandées (getTasks, la page Tâches) et le résumé des interventions des fiches.
 
-import { describeFamily } from './families-text'
+import { summarizeInterventions, toDemandPoints } from './dashboard'
+import { EXCLUDED_OPPORTUNITIES } from './notes'
+import type { ProfileContent } from './occupation-profile'
+import occupationProfiles from './occupation-profiles.json'
 import { getOccupations, getPublication } from './occupations'
 import { selectRows } from './supabase'
 import { topTasks } from './tasks'
 import { getTasks } from './tasks-data'
-import { toGroupComparison, toIndexSeries, toTaskFamilies } from './transform'
-import type { GroupShareYearly, OccupationFamilyRow, Overview, TaskFamilyRow } from './types-occupations'
+import { toGroupComparison } from './transform'
+import type { GroupShareYearly, Overview } from './types-occupations'
 
 export async function getOverview(): Promise<Overview> {
-  const [{ publication }, showcase, familyRows, members, yearly, { ranking }] = await Promise.all([
+  const [{ publication }, showcase, yearly, { ranking }] = await Promise.all([
     getPublication(),
     getOccupations(),
-    selectRows<TaskFamilyRow>('mi_task_families'),
-    selectRows<OccupationFamilyRow>('mi_occupation_families', {}, 'mi_occupations'),
     selectRows<GroupShareYearly>('mi_group_shares_yearly', { version: 'eq.unique', order: 'year' }),
     getTasks(),
   ])
 
   const comparison = toGroupComparison(yearly)
-  const showcaseTotal = familyRows.reduce((sum, f) => sum + f.n_postings_12m, 0)
-  const changeByCode = new Map(showcase.map(o => [o.noc21_code, o.dynamic_change_pct]))
-
-  const families = toTaskFamilies(familyRows, members).map(f => {
-    // Les métiers en hausse de la famille, du plus fort au plus faible
-    const risers = f.occupations
-      .map(o => ({ name: o.noc21_name, change_pct: changeByCode.get(o.noc21_code) ?? null }))
-      .filter((o): o is { name: string; change_pct: number } => o.change_pct !== null && o.change_pct > 0)
-      .sort((a, b) => b.change_pct - a.change_pct)
-    const showcase_share = showcaseTotal > 0 ? f.n_postings_12m / showcaseTotal : 0
-    const sentences = describeFamily({
-      ...f, risers, showcase_share, activities: [f.activity_1, f.activity_2, f.activity_3],
-    })
-    return { ...f, showcase_share, sentences }
-  })
-
   const withDynamic = showcase.filter(o => o.dynamic_change_pct !== null)
   const series = comparison.series
   return {
@@ -45,12 +30,11 @@ export async function getOverview(): Promise<Overview> {
       n_showcase: showcase.length,
       n_rising: withDynamic.filter(o => (o.dynamic_change_pct as number) > 0).length,
       n_with_dynamic: withDynamic.length,
-      n_falling: withDynamic.filter(o => (o.dynamic_change_pct as number) < 0).length,
-      automatable_share: series[series.length - 1]?.automatable ?? null,
     },
-    families,
+    demand: toDemandPoints(showcase, EXCLUDED_OPPORTUNITIES),
     tasks: { top: topTasks(ranking.tasks), n_tasks: ranking.tasks.length },
-    indexSeries: toIndexSeries(series),
+    interventions: summarizeInterventions(showcase,
+      occupationProfiles.profiles as Record<string, ProfileContent>, EXCLUDED_OPPORTUNITIES),
     finding: {
       automatable_change_pct: comparison.automatableChangePct,
       control_change_pct: comparison.controlChangePct,

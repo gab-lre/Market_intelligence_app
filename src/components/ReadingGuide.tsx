@@ -6,16 +6,19 @@ import { ArrowRight, CircleHelp, X } from 'lucide-react'
 import type { GuideFacts } from '@/lib/data'
 import { formatMillions, formatMonth } from '@/components/occupations/display'
 
-// Grille de lecture (mode MVP), « Du signal à l'action en 3 étapes », centrée sur les tâches depuis
-// la refonte « Tâches » (choisir une tâche, vérifier le signal et les métiers, ouvrir la fiche du
-// métier) : ouverte d'elle-même à la première visite (mémorisée dans le navigateur), puis rouvrable avec
-// le bouton « Guide ? » de l'en-tête. Elle ne répète pas la page Méthode. Les seuls chiffres (offres, période, métiers)
-// viennent de Supabase, et la grille reste utilisable sans eux.
+// Grille de lecture (mode MVP), « Comment lire l'app » (étape 11l) : les 3 questions auxquelles l'app
+// répond, où se trouve chaque réponse et comment la lire, sur le ton du constat (aucune consigne).
+// Ouverte d'elle-même à la première visite (mémorisée dans le navigateur), puis rouvrable avec le
+// bouton « Guide ? » de l'en-tête. Elle ne répète pas la page Méthode. Les seuls chiffres (offres,
+// période, métiers) viennent de Supabase, et la grille reste utilisable sans eux.
 
 const SEEN_KEY = 'mi-guide-vu'
 const TEXT = 'text-[13px] text-[#1A1C1E] leading-relaxed'
 
-function Step({ number, title, children }: { number: number; title: string; children: React.ReactNode }) {
+// Une question : sa pastille, la question, où se trouve la réponse (ligne verte) et comment la lire.
+function Question({ number, title, where, children }: {
+  number: number; title: string; where: string; children: React.ReactNode
+}) {
   return (
     <li className="flex gap-3">
       <span className="shrink-0 w-6 h-6 rounded-full bg-[#E6F4EA] text-[#257b57] text-[12px] font-black flex items-center justify-center">
@@ -23,6 +26,7 @@ function Step({ number, title, children }: { number: number; title: string; chil
       </span>
       <div className="flex flex-col gap-1">
         <h3 className="text-[14px] font-black text-[#1A1C1E]">{title}</h3>
+        <p className="text-[11px] font-bold text-[#257b57]">{where}</p>
         <p className={TEXT}>{children}</p>
       </div>
     </li>
@@ -71,52 +75,41 @@ export default function ReadingGuide({ facts }: { facts: GuideFacts | null }) {
 
             {/* Le contenu défile ; le pied (les 2 liens) reste visible */}
             <div className="overflow-y-auto p-6 pb-5 flex flex-col gap-5">
-            <h2 id="guide-title" className="text-[22px] font-black text-[#1A1C1E] tracking-tight pr-10">Du signal à l&apos;action en 3 étapes</h2>
+            <h2 id="guide-title" className="text-[22px] font-black text-[#1A1C1E] tracking-tight pr-10">{"Comment lire l'app"}</h2>
 
             <p className={TEXT}>
               {facts
-                ? <>L&apos;app analyse{' '}{formatMillions(facts.nPostings)}{' '}offres d&apos;emploi du Guichet-Emplois, le site d&apos;emploi du
-                  gouvernement du Canada, de{' '}{formatMonth(facts.firstMonth)}{' '}à{' '}{formatMonth(facts.lastMonth)}, et suit{' '}
-                  {facts.nShowcase}{' '}métiers de bureau aux tâches répétitives.</>
-                : <>L&apos;app analyse les offres d&apos;emploi du Guichet-Emplois, le site d&apos;emploi du gouvernement du Canada, et
-                  suit des métiers de bureau aux tâches répétitives.</>}
+                ? `L'app analyse ${formatMillions(facts.nPostings)} offres d'emploi du Guichet-Emplois (gouvernement du Canada), de ${formatMonth(facts.firstMonth)} à ${formatMonth(facts.lastMonth)}, pour ${facts.nShowcase} métiers de bureau aux tâches faciles à automatiser. Elle répond à 3 questions.`
+                : "L'app analyse les offres d'emploi du Guichet-Emplois (gouvernement du Canada) pour des métiers de bureau aux tâches faciles à automatiser. Elle répond à 3 questions."}
             </p>
 
             <ol className="flex flex-col gap-4">
-              <Step number={1} title="Choisir une tâche">
-                Partez de la page Tâches, ou des 5 tâches du tableau de bord&nbsp;: les tâches automatisables encore demandées,
-                classées par les offres des métiers qui les font. Les offres ne décrivent pas les tâches&nbsp;: la demande
-                d&apos;une tâche est celle de ses métiers.
-              </Step>
-              <Step number={2} title="Vérifier le signal et les métiers">
-                Le signal (fort, moyen, faible) dit le poids de la tâche dans les offres, et la tendance si cette part monte
-                ou recule sur un an. Dépliez la tâche&nbsp;: ses métiers, chacun avec ses tâches et un lien vers sa
-                fiche. Les scores d&apos;un métier le
-                comparent aux autres&nbsp;: aucun n&apos;est un pourcentage d&apos;automatisation.
-              </Step>
-              <Step number={3} title="Ouvrir la fiche du métier">
-                Sa fiche montre ses tâches automatisables et jusqu&apos;à 3 interventions possibles, avec ce qui reste
-                humain, rédigées par IA. C&apos;est un point de départ, pas une recommandation&nbsp;: volumes, coûts, outils
-                déjà en place et faisabilité restent à vérifier avec l&apos;employeur.
-              </Step>
+              <Question number={1} title={"Quels métiers automatisables sont encore demandés au Canada\u00a0?"} where="Tableau de bord et page Métiers">
+                {"Chaque métier a 4 scores de 0 à 100 (Demande, Dynamique, Tension, Automatisabilité) qui le comparent aux autres métiers\u00a0: aucun n'est un pourcentage d'automatisation. L'évolution sur 1 an indique si sa part des offres monte ou recule."}
+              </Question>
+              <Question number={2} title={"En quoi consiste chaque métier\u00a0?"} where="Fiche du métier et page Tâches">
+                {"La fiche présente ses tâches automatisables, tirées de sa description officielle (OaSIS). La page Tâches les regroupe en 10 types, classés par les offres des métiers qui les font."}
+              </Question>
+              <Question number={3} title={"Comment un cabinet peut-il intervenir\u00a0?"} where="Fiche du métier">
+                {"Jusqu'à 3 interventions par métier (outil existant, automatisation de processus ou assistant IA), avec ce qui reste humain. Rédigées par IA, ce sont des pistes à valider avec chaque employeur."}
+              </Question>
             </ol>
 
             <p className={`${TEXT} rounded-2xl bg-[#FAFBFC] border border-[#F0F2F4] px-4 py-3`}>
-              <b>Un signal n&apos;est pas une cause.</b>{' '}Une part d&apos;offres qui recule ne prouve pas que l&apos;automatisation
-              remplace un métier.
+              <b>{"Une association n'est pas une cause."}</b>{" Une part d'offres qui recule ne prouve pas que l'automatisation remplace un métier."}
             </p>
 
             </div>
 
             <div className="flex items-center justify-between px-6 py-4 border-t border-[#F0F2F4] shrink-0">
-              <Link href="/taches" onClick={close}
-                className="flex items-center gap-2 px-5 py-2.5 bg-[#1A1C1E] text-white rounded-xl text-[12px] font-bold hover:bg-black transition-all">
-                Explorer les tâches <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
               <Link href="/methodology" onClick={close}
                 className="text-[11px] font-bold text-[#257b57] hover:underline inline-flex items-center gap-1">
-                Voir la méthode complète <ArrowRight className="w-3 h-3" />
+                Méthode détaillée <ArrowRight className="w-3 h-3" />
               </Link>
+              <button onClick={close}
+                className="px-5 py-2.5 bg-[#1A1C1E] text-white rounded-xl text-[12px] font-bold hover:bg-black transition-all">
+                Fermer
+              </button>
             </div>
           </div>
         </div>
