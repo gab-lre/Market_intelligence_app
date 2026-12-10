@@ -1,25 +1,24 @@
-import {
-  SIGNAL_TEXT, STABLE_PCT, STRONG_DEMAND, WEAK_DEMAND, getMethodology, getPublication,
-  summarizeRobustness,
-} from '@/lib/data'
-import CardTitle from '@/components/CardTitle'
+import { getMethodology, getPublication, summarizeRobustness } from '@/lib/data'
 import PageHeader from '@/components/PageHeader'
-import { GroupComparisonChart } from '@/components/methodology/GroupComparisonChart'
-import { RobustnessTable, TaskRulesTable, WeightsTable } from '@/components/methodology/ResultTables'
-import { formatChange, formatDecimal, formatInt, formatMonth, formatShare } from '@/components/occupations/display'
+import ComparisonSection from '@/components/methodology/ComparisonSection'
+import { List, Note, P, Section, Sub, Terms } from '@/components/methodology/Prose'
+import { RobustnessTable, WeightsTable } from '@/components/methodology/ResultTables'
+import TasksSection from '@/components/methodology/TasksSection'
+import { formatDecimal, formatInt, formatMonth } from '@/components/occupations/display'
 
-// Page Méthode (étape 10) : comment les métiers sont classés, et ce qu'on peut en conclure.
-// Le texte décrit des RÈGLES (seuils, formule) ; tous les RÉSULTATS viennent de Supabase.
+// Page Méthode : comment les métiers sont choisis et classés, d'où viennent les tâches et les
+// interventions, et ce que les chiffres permettent de conclure. Chaque section s'ouvre sur une phrase
+// d'essentiel, puis des sous-parties courtes (briques dans Prose.tsx). Le texte décrit des RÈGLES
+// (seuils, formule) ; tous les RÉSULTATS viennent de Supabase.
 
-const CARD = 'bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]'
-const TEXT = 'text-[13px] text-[#1A1C1E] leading-relaxed'
+const STAT = 'flex-1 bg-[#FAFBFC] border border-[#F0F2F4] rounded-2xl p-4'
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <section className={CARD}>
-      <CardTitle title={title} />
-      <div className="space-y-3">{children}</div>
-    </section>
+    <div className={STAT}>
+      <p className="text-[20px] font-black text-[#1A1C1E] leading-none">{value}</p>
+      <p className="text-[12px] text-[#707478] font-medium mt-2">{label}</p>
+    </div>
   )
 }
 
@@ -29,195 +28,117 @@ export default async function MethodologyPage() {
     const p = m.periods.find(x => x.period === name)
     return p ? `${formatMonth(p.start_month)} – ${formatMonth(p.end_month)}` : '—'
   }
-  const dose = (sample: string) => m.doseEffect.find(d => d.version === 'unique' && d.sample_name === sample)
-  const doseAll = dose('Tous les métiers notés')
-  const doseNoCat1 = dose('Sans la grande catégorie 1')
-  const { comparison: c } = m
-  const firstYear = c.series[0]?.year
-  const lastYear = c.series[c.series.length - 1]?.year
-  const mainWeights = m.weights.find(w => w.is_main)
+  const main = m.weights.find(w => w.is_main)?.label ?? '—'
   const { minSpearman, minTop20Kept } = summarizeRobustness(m.robustness)
-  // Règle usuelle : au-delà de 2 en valeur absolue, un effet se distingue du hasard.
-  const isClear = (t: number | null) => t !== null && Math.abs(t) >= 2
 
   return (
     <div className="w-full flex-1 flex flex-col gap-2">
-      <PageHeader title="Méthode" subtitle="Comment les métiers sont classés, ce que les chiffres permettent de conclure, et leurs limites." />
+      <PageHeader title="Méthode"
+        subtitle="Comment les métiers sont choisis et classés, d'où viennent les tâches et les interventions, et ce que les chiffres permettent de conclure." />
 
-      <Section title="1. Les données">
-        <p className={TEXT}>
-          Les offres d&apos;emploi du Guichet-Emplois, de {pub ? formatMonth(pub.first_month) : '—'} à {pub ? formatMonth(pub.last_month) : '—'} :
-          {' '}{formatInt(pub?.n_postings_all ?? null)}{' '}offres. Une offre republiée (même contenu publié 1 à 60 jours plus tôt)
-          et un doublon exact ne comptent qu&apos;une fois : il reste {formatInt(pub?.n_postings_unique ?? null)} offres uniques,
-          la base de tous les calculs.
-        </p>
-        <p className={TEXT}>
-          Le nombre d&apos;offres publiées a été divisé par 2 depuis 2025 : on compare donc toujours des <b>parts</b>{' '}(les offres
-          d&apos;un métier ÷ les offres du Canada sur la même période), jamais des volumes. Fenêtres : 12 derniers mois
-          ({period('recent_12m')}) et 12 mois précédents ({period('prev_12m')}) ; 3 derniers mois ({period('recent_3m')})
-          et mêmes 3 mois un an plus tôt ({period('prev_3m')}), ce qui neutralise la saisonnalité.
-        </p>
-      </Section>
-
-      <Section title="2. L'indice d'automatisabilité">
-        <p className={TEXT}>
-          Il vise l&apos;automatisation par le logiciel et l&apos;IA, pas par les robots. Pour chaque métier (code CNP 2021),
-          on part des activités et du contexte de travail décrits par OaSIS, regroupés en 3 dimensions :
-        </p>
-        <ul className={`${TEXT} list-disc pl-5 space-y-1`}>
-          <li><b>RC, routinier cognitif</b> : traiter et consigner de l&apos;information, tâches répétitives, peu de liberté de décision.</li>
-          <li><b>NR, non routinier</b> : créativité, soin, relations, prise de décision.</li>
-          <li><b>MA, manuel</b> : activité physique, manipulation d&apos;objets.</li>
-        </ul>
-        <p className={TEXT}>
-          Indice = RC − 0,5 × NR − 0,5 × MA, puis classé en centile de 0 à 100. Soustraire le manuel est un choix : sans lui,
-          des métiers physiques et répétitifs, que le logiciel ne remplace pas, monteraient fortement.
-        </p>
-        <p className={TEXT}>
-          <b>La vitrine</b>{' '}retient les métiers au centile 75 ou plus, avec au moins 200 offres uniques sur 12 mois, et dont le
-          travail porte sur l&apos;information (catégorie « Affaires, finance et administration » de la CNP, ou traitement et
-          consignation de l&apos;information au-dessus de la moyenne).
-        </p>
-      </Section>
-
-      <Section title="3. Les 4 scores et le score général">
-        <p className={TEXT}>Chaque métier reçoit 4 notes, qui répondent chacune à une question simple :</p>
-        <ul className={`${TEXT} list-disc pl-5 space-y-1`}>
-          <li><b>Demande</b>{' '}: les employeurs en cherchent-ils beaucoup ? C&apos;est la part des offres du Canada qui visent ce métier, sur les 12 derniers mois.</li>
-          <li><b>Dynamique</b>{' '}: cette demande augmente-t-elle ? On compare sa part des 3 derniers mois à celle des mêmes mois un an plus tôt, pour ne pas confondre une tendance avec un effet de saison (au moins 30 offres sur chaque période).</li>
-          <li><b>Tension</b>{' '}: les employeurs ont-ils du mal à recruter ? Un salaire proposé qui monte sur un an en est le signe. On compare l&apos;heure avec l&apos;heure, l&apos;année avec l&apos;année (au moins 30 salaires).</li>
-          <li><b>Automatisabilité</b>{' '}: ce travail peut-il être confié à un logiciel ? C&apos;est l&apos;indice de la section 2.</li>
-        </ul>
-        <p className={TEXT}>
-          <b>Une même échelle.</b>{' '}Ces 4 mesures n&apos;ont pas la même unité (une part, un rapport, un % de salaire). On remplace
-          donc chacune par un rang de 0 à 100 parmi les métiers notés (au moins 200 offres uniques sur 12 mois). Par exemple,
-          80 en Demande signifie que le métier est plus demandé que 80 % des métiers notés.
-        </p>
-        <p className={TEXT}>
-          <b>Le score général</b>{' '}est la moyenne des 4 notes ({mainWeights?.label ?? '—'}). En tête, on trouve donc les métiers à
-          la fois recherchés, en croissance, difficiles à pourvoir et automatisables : là où un outil d&apos;automatisation a le
-          plus de valeur. S&apos;il manque une note (trop peu d&apos;offres récentes, par exemple), le métier est « non classé » :
-          une moyenne sur 3 notes pourrait le favoriser.
-        </p>
-      </Section>
-
-      <Section title="4. Robustesse du classement">
-        <p className={TEXT}>
-          Le classement repose sur 2 choix qu&apos;aucune donnée ne permet de trancher : le poids de chaque note
-          ({mainWeights?.label ?? '—'}, car aucune n&apos;est plus importante qu&apos;une autre a priori) et le retrait des
-          republications. Il n&apos;existe pas de « vrai » classement auquel se comparer : on ne cherche donc pas le meilleur
-          choix, on vérifie que <b>le résultat ne dépend pas trop du choix</b>.
-        </p>
-        <p className={TEXT}>
-          Pour cela, on refait le classement avec d&apos;autres choix raisonnables (2 autres jeux de poids, puis toutes les
-          offres) et on le compare au <b>classement principal</b>, la référence. S&apos;ils se ressemblent, on peut se fier au
-          résultat ; s&apos;ils divergent, c&apos;est le choix, et non les données, qui fait le classement.
-        </p>
-        <WeightsTable weights={m.weights} />
-        <RobustnessTable robustness={m.robustness} weights={m.weights} />
-        <ul className={`${TEXT} list-disc pl-5 space-y-1`}>
-          <li><b>Spearman</b>{' '}: mesure si 2 classements rangent les métiers dans le même ordre. 1 = exactement le même ordre, 0 = aucun rapport.</li>
-          <li><b>Restés dans le top 20</b>{' '}: parmi les 20 premiers du classement principal, combien restent dans les 20 premiers.</li>
-        </ul>
-        <p className={TEXT}>
-          <b>Ce qu&apos;on a décidé</b>{' '}: la plus faible corrélation est de {formatDecimal(minSpearman)}, donc l&apos;ordre
-          d&apos;ensemble tient : on garde le classement principal ({mainWeights?.label ?? '—'}). Mais jusqu&apos;à
-          {' '}{minTop20Kept === null ? '—' : 20 - minTop20Kept}{' '}métiers du top 20 changent selon le choix : lisez le rang
-          d&apos;un métier comme un ordre de grandeur, pas au rang près.
-        </p>
-      </Section>
-
-      <Section title="5. Comparaison avec un groupe témoin">
-        <p className={TEXT}>
-          La part d&apos;un métier peut baisser pour bien des raisons : conjoncture, règles d&apos;immigration, changement de source.
-          Pour isoler ce qui tient à l&apos;automatisation, on compare 2 groupes de métiers qui diffèrent surtout par là, comme un
-          essai médical compare des patients traités à un groupe qui ne l&apos;est pas :
-        </p>
-        <ul className={`${TEXT} list-disc pl-5 space-y-1`}>
-          <li><b>Groupe automatisable</b>{' '}: les métiers d&apos;information au centile 75 ou plus de l&apos;indice.</li>
-          <li><b>Groupe témoin</b>{' '}: des métiers peu automatisables (sous le centile 50), de mêmes niveaux de formation (FEER).</li>
-        </ul>
-        <p className={TEXT}>
-          Si les 2 groupes reculent ensemble, c&apos;est le marché qui ralentit. Si seul le groupe automatisable recule, le signal
-          est propre à ces métiers. Part de chaque groupe dans les offres uniques du Canada, de janvier à octobre de chaque
-          année (les mêmes mois, car {lastYear}{' '}s&apos;arrête en octobre) :
-        </p>
-        <div className="h-64">
-          <GroupComparisonChart series={c.series} />
+      <Section title="1. Les données"
+        lead="Tout part des offres d'emploi du Guichet-Emplois, le site d'emploi du gouvernement du Canada.">
+        <div className="flex gap-2">
+          <Stat value={pub ? `${formatMonth(pub.first_month)} – ${formatMonth(pub.last_month)}` : '—'} label="Période couverte" />
+          <Stat value={formatInt(pub?.n_postings_all ?? null)} label="Offres publiées" />
+          <Stat value={formatInt(pub?.n_postings_unique ?? null)} label="Offres uniques, la base des calculs" />
         </div>
-        <p className={TEXT}>
-          <b>Test 1, les 2 groupes</b>{' '}: de {firstYear} à {lastYear}, la part du groupe automatisable évolue de
-          {' '}<b>{formatChange(c.automatableChangePct, 1)}</b>, celle du groupe témoin de <b>{formatChange(c.controlChangePct, 1)}</b>.
-        </p>
-        {doseAll && doseNoCat1 && (
-          <p className={TEXT}>
-            <b>Test 2, métier par métier</b>{' '}: si l&apos;automatisation jouait, les métiers les plus automatisables devraient
-            reculer le plus. Ici, 10 points de plus sur l&apos;indice vont avec une variation de la Dynamique de {formatChange(doseAll.change_per_10_points, 1)}
-            {' '}(t = {formatDecimal(doseAll.t_stat)} ; au-delà de 2 en valeur absolue, un effet se distingue du hasard).
-            {' '}{isClear(doseAll.t_stat) ? "L'effet existe, mais il est faible" : "L'effet ne se distingue pas du hasard"}{' '}: l&apos;indice
-            n&apos;explique que {formatShare(doseAll.r2)}{' '}des écarts de Dynamique entre métiers. Sans la catégorie « Affaires, finance
-            et administration », il passe à {formatChange(doseNoCat1.change_per_10_points, 1)}{' '}(t = {formatDecimal(doseNoCat1.t_stat)})
-            {isClear(doseNoCat1.t_stat) ? '.' : ', ce qui ne se distingue plus du hasard : il tient surtout aux métiers de bureau.'}
+        <Sub title="Chaque offre compte une fois">
+          <P>{'Une offre republiée (le même contenu, publié 1 à 60 jours plus tôt) et un doublon exact ne comptent qu\'une fois.'}</P>
+        </Sub>
+        <Sub title="Des parts, pas des volumes">
+          <P>{'Le nombre d\'offres publiées a été divisé par 2 depuis 2025. On compare donc toujours des parts : les offres d\'un métier divisées par les offres du Canada sur la même période.'}</P>
+        </Sub>
+        <Sub title="Les périodes comparées">
+          <Terms items={[
+            { term: 'Sur 12 mois', text: `Les 12 derniers mois (${period('recent_12m')}), comparés aux 12 mois précédents (${period('prev_12m')}).` },
+            { term: 'Sur 3 mois', text: `Les 3 derniers mois (${period('recent_3m')}), comparés aux mêmes mois un an plus tôt (${period('prev_3m')}). Comparer les mêmes mois écarte les effets de saison.` },
+          ]} />
+        </Sub>
+      </Section>
+
+      <Section title="2. Les métiers suivis"
+        lead="L'app suit les métiers de bureau dont le travail peut le plus être confié à un logiciel ou à l'IA, et non à des robots.">
+        <Sub title="L'indice d'automatisabilité">
+          <P>{'Pour chaque métier (code CNP 2021), les activités et le contexte de travail décrits par OaSIS sont regroupés en 3 dimensions :'}</P>
+          <Terms items={[
+            { term: 'RC, routinier cognitif', text: 'Traiter et consigner de l\'information, des tâches répétitives, peu de liberté de décision.' },
+            { term: 'NR, non routinier', text: 'Créativité, soin, relations, prise de décision.' },
+            { term: 'MA, manuel', text: 'Activité physique, manipulation d\'objets.' },
+          ]} />
+          <p className="my-2 self-start rounded-xl bg-[#FAFBFC] border border-[#F0F2F4] px-4 py-2 text-[14px] font-bold text-[#1A1C1E]">
+            {'Indice = RC − 0,5 × NR − 0,5 × MA'}
           </p>
-        )}
-        <p className={TEXT}>
-          <b>Conclusion prudente</b>{' '}: la baisse de la part des métiers automatisables est <b>associée</b>{' '}à leur automatisabilité,
-          sans prouver qu&apos;elle en soit la cause. Elle peut aussi venir d&apos;un ralentissement propre à ces secteurs.
-        </p>
+          <P>{'L\'indice est ensuite converti en centile, de 0 à 100. Retirer le manuel est un choix : sans lui, des métiers physiques et répétitifs, que le logiciel ne remplace pas, monteraient fortement.'}</P>
+        </Sub>
+        <Sub title="Les 3 conditions pour être suivi">
+          <List items={[
+            'Être au centile 75 ou plus de l\'indice.',
+            'Avoir au moins 200 offres uniques sur 12 mois.',
+            'Avoir un travail centré sur l\'information : la catégorie « Affaires, finance et administration » de la CNP, ou un traitement et une consignation de l\'information au-dessus de la moyenne.',
+          ]} />
+        </Sub>
       </Section>
 
-      <Section title="6. Des tâches aux fiches">
-        <p className={TEXT}>
-          <b>Le type d&apos;une tâche</b>&nbsp;: chaque tâche de la description officielle du métier (OaSIS, «&nbsp;Fonctions
-          principales&nbsp;») reçoit un des 10 types selon les mots qu&apos;elle contient, par une règle écrite à la main
-          (sans IA)&nbsp;; la première règle qui correspond l&apos;emporte. Une tâche qui commence par un verbe de jugement
-          (superviser, conseiller, analyser, négocier…) n&apos;a pas de type&nbsp;: elle n&apos;est pas retenue.
-        </p>
-        <TaskRulesTable />
-        <p className={`${TEXT} pt-2`}>
-          <b>La fiche d&apos;un métier</b>&nbsp;: ses tâches automatisables (5 au plus) sont rédigées par IA (Claude, dans
-          Claude Code) à partir de ses tâches OaSIS, avec une consigne versionnée&nbsp;: un nom d&apos;action (action + objet)
-          et 1 ou 2 phrases qui s&apos;en tiennent aux tâches OaSIS. Chacune doit reprendre au moins une tâche OaSIS qui a un
-          type selon la règle ci-dessus, et ce type est affiché&nbsp;: c&apos;est celui de sa 1re source typée. L&apos;IA
-          laisse de côté les tâches surtout humaines ou de jugement&nbsp;; un métier sans tâche typée n&apos;en montre aucune.
-          Les interventions possibles, au plus 3, visent chacune une tâche différente&nbsp;: l&apos;approche (un outil
-          existant, l&apos;automatisation d&apos;un processus ou un assistant IA), comment, et ce qui reste humain. Un script
-          contrôle ces règles&nbsp;; la fidélité des phrases, elle, se relit. Une fiche n&apos;est jamais retouchée à la
-          main&nbsp;: on la supprime, puis l&apos;IA la rédige à nouveau.
-        </p>
-        <p className={TEXT}>
-          Une intervention est un point de départ, pas une recommandation&nbsp;: elle ne tient compte ni des volumes, ni des
-          coûts, ni des outils déjà en place, ni de la faisabilité.
-        </p>
-        <p className={TEXT}>
-          <b>La page Tâches</b>{' '}est l&apos;index des fiches&nbsp;: un métier compte dans un type si sa fiche montre une
-          tâche de ce type, et chaque métier mène à sa fiche. <b>La demande d&apos;une tâche</b>&nbsp;: les offres des 12
-          derniers mois des métiers classés qui la font. Les offres ne décrivent pas les tâches&nbsp;: un métier compte dans
-          chacune de ses tâches. <b>Le signal</b>{' '}est fort quand la tâche pèse{' '}{SIGNAL_TEXT.fort}, moyen{' '}
-          {SIGNAL_TEXT.moyen}, faible en dessous ({SIGNAL_TEXT.faible}).{' '}<b>La tendance</b>{' '}est l&apos;évolution sur
-          un an de la part des offres de ces métiers&nbsp;: la moyenne de leur Dynamique, pondérée par leurs offres un an plus
-          tôt, ce qui revient exactement à l&apos;évolution de la part de leur somme. Entre −{STABLE_PCT}&nbsp;% et
-          +{STABLE_PCT}&nbsp;%, elle est stable.
-        </p>
-        <p className={TEXT}>
-          <b>Le signal de la fiche</b>{' '}vient du score Demande&nbsp;: fort à partir de{' '}{STRONG_DEMAND}, faible
-          jusqu&apos;à{' '}{WEAK_DEMAND}.
-        </p>
+      <Section title="3. Le classement"
+        lead="Chaque métier reçoit 4 scores de 0 à 100, chacun répondant à une question, puis un score général.">
+        <Sub title="Les 4 scores">
+          <Terms items={[
+            { term: 'Demande', text: <><b>{'Les employeurs en cherchent-ils beaucoup ?'}</b>{' La part des offres du Canada qui visent ce métier, sur 12 mois.'}</> },
+            { term: 'Dynamique', text: <><b>{'Cette demande augmente-t-elle ?'}</b>{' Sa part des 3 derniers mois, comparée aux mêmes mois un an plus tôt (au moins 30 offres sur chaque période).'}</> },
+            { term: 'Tension', text: <><b>{'Les employeurs ont-ils du mal à recruter ?'}</b>{' L\'évolution sur un an du salaire proposé, l\'heure avec l\'heure et l\'année avec l\'année (au moins 30 salaires).'}</> },
+            { term: 'Automatisabilité', text: <><b>{'Ce travail peut-il être confié à un logiciel ?'}</b>{' L\'indice de la section 2.'}</> },
+          ]} />
+        </Sub>
+        <Sub title="Une même échelle">
+          <P>{'Ces 4 mesures n\'ont pas la même unité. Chacune devient donc un rang de 0 à 100 parmi les métiers notés (ceux qui ont au moins 200 offres uniques sur 12 mois). Par exemple, 80 en Demande signifie que le métier est plus demandé que 80 % des métiers notés.'}</P>
+        </Sub>
+        <Sub title="Le score général">
+          <P>{`C'est la moyenne des 4 scores (${main}). En tête, on trouve les métiers à la fois recherchés, en croissance, difficiles à pourvoir et automatisables.`}</P>
+          <P>{'S\'il manque un score à un métier (trop peu d\'offres récentes, par exemple), il est « non classé » : une moyenne sur 3 scores pourrait le favoriser.'}</P>
+        </Sub>
       </Section>
 
-      <Section title="7. Limites">
-        <ul className={`${TEXT} list-disc pl-5 space-y-1`}>
-          <li>Aucune période avant ChatGPT : les données commencent en janvier 2023.</li>
-          <li>Un biais lié aux travailleurs étrangers temporaires, dont les règles ont changé en 2024.</li>
-          <li>Ni employeur, ni taille d&apos;entreprise, ni description de poste dans les données.</li>
-          <li>Le secteur n&apos;est connu que pour les offres publiées directement : les sites partenaires ne le donnent pas.</li>
-          <li>Quelques anomalies de flux (des lots d&apos;offres publiés le même jour par un site partenaire) sont documentées et laissées telles quelles.</li>
-        </ul>
-        <p className={`${TEXT} pt-2`}>
-          <b>Aide de l&apos;IA</b>{' '}: le code de ce projet a été écrit avec l&apos;aide d&apos;un agent IA (Claude Code). Les choix de
-          méthode (indice, seuils, poids, groupe témoin) et la vérification des résultats sont de l&apos;auteur. Les
-          tâches et interventions des fiches métier sont rédigées par IA (section 6).
-        </p>
+      <Section title="4. La solidité du classement"
+        lead="Le classement dépend de 2 choix qu'aucune donnée ne permet de trancher. On vérifie donc qu'il change peu quand ces choix changent.">
+        <Sub title="Les 2 choix">
+          <List items={[
+            `Le poids de chaque score : ${main}, car aucun n'est plus important qu'un autre a priori.`,
+            'Le retrait des republications.',
+          ]} />
+        </Sub>
+        <Sub title="Le test">
+          <P>{'On refait le classement avec d\'autres choix raisonnables (2 autres jeux de poids, puis toutes les offres) et on le compare au classement principal.'}</P>
+          <div className="flex flex-col gap-4 mt-2">
+            <WeightsTable weights={m.weights} />
+            <RobustnessTable robustness={m.robustness} weights={m.weights} />
+          </div>
+        </Sub>
+        <Sub title="Lire le tableau">
+          <Terms items={[
+            { term: 'Spearman', text: 'Mesure si 2 classements rangent les métiers dans le même ordre : 1 pour exactement le même ordre, 0 pour aucun rapport.' },
+            { term: 'Restés dans le top 20', text: 'Parmi les 20 premiers du classement principal, combien restent dans les 20 premiers.' },
+          ]} />
+        </Sub>
+        <Note title="Résultat">
+          {`L'ordre d'ensemble tient : la plus faible corrélation est de ${formatDecimal(minSpearman)}. Mais jusqu'à ${minTop20Kept === null ? '—' : 20 - minTop20Kept} métiers du top 20 changent selon le choix : le rang d'un métier est un ordre de grandeur, pas une place exacte.`}
+        </Note>
+      </Section>
+
+      <ComparisonSection m={m} />
+      <TasksSection />
+
+      <Section title="7. Limites" lead="Ce que ces données ne permettent pas de dire.">
+        <List items={[
+          'Aucune période avant ChatGPT : les données commencent en janvier 2023.',
+          'Un biais lié aux travailleurs étrangers temporaires, dont les règles ont changé en 2024.',
+          'Ni employeur, ni taille d\'entreprise, ni description de poste dans les données.',
+          'Le secteur n\'est connu que pour les offres publiées directement : les sites partenaires ne le donnent pas.',
+          'Quelques anomalies de flux (des lots d\'offres publiés le même jour par un site partenaire) sont documentées et laissées telles quelles.',
+        ]} />
+        <Sub title="L'aide de l'IA">
+          <P>{'Le code a été écrit avec l\'aide d\'un agent IA (Claude Code). Les choix de méthode (indice, seuils, poids, groupe témoin) et la vérification des résultats sont de l\'auteur. Les tâches et les interventions des fiches sont rédigées par IA (section 6).'}</P>
+        </Sub>
       </Section>
     </div>
   )
