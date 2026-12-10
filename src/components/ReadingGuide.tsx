@@ -64,7 +64,7 @@ export default function ReadingGuide({ facts }: { facts: GuideFacts | null }) {
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
           <button onClick={close} aria-label="Fermer" className="absolute inset-0 bg-[#1A1C1E]/20 backdrop-blur-sm cursor-default" />
           <div role="dialog" aria-modal="true" aria-labelledby="guide-title"
             className="relative w-full max-w-[680px] max-h-[85vh] bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.15)] flex flex-col overflow-hidden">
@@ -74,7 +74,7 @@ export default function ReadingGuide({ facts }: { facts: GuideFacts | null }) {
             </button>
 
             {/* Le contenu défile ; le pied (les 2 liens) reste visible */}
-            <div className="overflow-y-auto p-6 pb-5 flex flex-col gap-5">
+            <div className="overflow-y-auto p-5 sm:p-6 pb-5 flex flex-col gap-5">
             <h2 id="guide-title" className="text-[22px] font-bold text-[#1A1C1E] tracking-tight pr-10">{"Comment lire l'app"}</h2>
 
             <p className={TEXT}>
@@ -101,7 +101,7 @@ export default function ReadingGuide({ facts }: { facts: GuideFacts | null }) {
 
             </div>
 
-            <div className="flex items-center justify-between px-6 py-4 border-t border-[#F0F2F4] shrink-0">
+            <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-t border-[#F0F2F4] shrink-0">
               <Link href="/methodology" onClick={close}
                 className="text-[11px] font-bold text-[#257b57] hover:underline inline-flex items-center gap-1">
                 Méthode détaillée <ArrowRight className="w-3 h-3" />

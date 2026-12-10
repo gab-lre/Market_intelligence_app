@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Ordinateur peu haut (portable) : le tableau de bord reste fixe et se resserre pour tout montrer. */
+@custom-variant short (@media (min-width: 1024px) and (max-height: 860px));
+@custom-variant shorter (@media (min-width: 1024px) and (max-height: 790px));
+@custom-variant narrow-short (@media (min-width: 1024px) and (max-width: 1359px) and (max-height: 840px));
+/* Ordinateur étroit (moins de 1360 px) : les textes des cartes prennent une ligne de plus. */
+@custom-variant narrow (@media (min-width: 1024px) and (max-width: 1359px));
+
 /* Impression (rapport « insights ») : A4, marges réduites. Le menu et la barre du haut sont
    masqués par leurs variantes print:hidden. */
 @page {

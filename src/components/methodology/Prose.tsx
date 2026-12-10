@@ -5,7 +5,7 @@ import CardTitle from '@/components/CardTitle'
 // Le texte est limité en largeur (environ 80 caractères par ligne) pour rester lisible.
 
 export const TEXT = 'text-[13px] text-[#1A1C1E] leading-relaxed'
-const CARD = 'bg-white rounded-2xl p-6 border border-[#E6E9EC]'
+const CARD = 'bg-white rounded-2xl p-5 sm:p-6 border border-[#E6E9EC]'
 
 export function Section({ title, lead, children }: { title: string; lead: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -45,7 +45,7 @@ export function Terms({ items }: { items: { term: string; text: React.ReactNode 
   return (
     <dl className="flex flex-col divide-y divide-[#F0F2F4]">
       {items.map(({ term, text }) => (
-        <div key={term} className="grid grid-cols-[180px_1fr] gap-4 py-2.5 first:pt-0 last:pb-0">
+        <div key={term} className="grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-1 sm:gap-4 py-2.5 first:pt-0 last:pb-0">
           <dt className="text-[13px] font-bold text-[#1A1C1E]">{term}</dt>
           <dd className={TEXT}>{text}</dd>
         </div>

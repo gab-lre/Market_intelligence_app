@@ -15,7 +15,7 @@ export default function SortHeader({ label, sortKey, current, order, famille, qu
     <th className={`py-3 text-[11px] font-semibold ${className}`}>
       <Link href={occupationsUrl({ tri: sortKey, ordre: next, famille, q: query })} scroll={false}
         aria-sort={active ? (order === 'desc' ? 'descending' : 'ascending') : undefined}
-        className={`inline-flex items-center gap-1 transition-colors whitespace-nowrap ${active ? 'text-[#1A1C1E]' : 'text-[#707478] hover:text-[#1A1C1E]'}`}>
+        className={`inline-flex items-center gap-1 transition-colors sm:whitespace-nowrap ${active ? 'text-[#1A1C1E]' : 'text-[#707478] hover:text-[#1A1C1E]'}`}>
         {label}
         {active && <Arrow className="w-3 h-3" strokeWidth={3} />}
       </Link>

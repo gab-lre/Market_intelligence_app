@@ -6,12 +6,13 @@ import { formatDecimal } from '@/components/occupations/display'
 
 const TH = 'py-3 px-4 text-[11px] font-semibold text-[#707478]'
 const TD = 'py-3 px-4 text-[12px] text-[#707478]'
-const TABLE_WRAP = 'overflow-hidden border-t border-[#F0F2F4] mt-4'
+// Sous 640 px, les tableaux défilent de côté plutôt que d'écraser leurs colonnes.
+const TABLE_WRAP = 'overflow-x-auto border-t border-[#F0F2F4] mt-4'
 
 export function WeightsTable({ weights }: { weights: ScoreWeights[] }) {
   return (
     <div className={TABLE_WRAP}>
-      <table className="w-full text-left">
+      <table className="w-full min-w-[560px] sm:min-w-0 text-left">
         <thead>
           <tr className="bg-[#FAFBFC] border-b border-[#F0F2F4]">
             <th className={TH}>Jeu de poids</th>
@@ -50,7 +51,7 @@ function comparisonLabel(comparison: string, weights: ScoreWeights[]): string {
 export function RobustnessTable({ robustness, weights }: { robustness: ScoreRobustness[]; weights: ScoreWeights[] }) {
   return (
     <div className={TABLE_WRAP}>
-      <table className="w-full text-left">
+      <table className="w-full min-w-[560px] sm:min-w-0 text-left">
         <thead>
           <tr className="bg-[#FAFBFC] border-b border-[#F0F2F4]">
             <th className={TH}>Ce qu&apos;on change</th>
@@ -77,7 +78,7 @@ export function RobustnessTable({ robustness, weights }: { robustness: ScoreRobu
 export function TaskRulesTable() {
   return (
     <div className={TABLE_WRAP}>
-      <table className="w-full text-left">
+      <table className="w-full min-w-[560px] sm:min-w-0 text-left">
         <thead>
           <tr className="bg-[#FAFBFC] border-b border-[#F0F2F4]">
             <th className={TH}>Type de tâche</th>

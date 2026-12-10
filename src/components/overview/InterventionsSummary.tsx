@@ -16,28 +16,30 @@ const APPROACH_PLURAL: Record<Approach, string> = {
 export default function InterventionsSummary({ data }: { data: Overview['interventions'] }) {
   const ex = data.example
   return (
-    <div className="flex flex-col h-full gap-2">
+    <div className="flex flex-col gap-2">
       <p className="text-[11px] text-[#707478] font-medium">
         {data.byApproach.map((a, n) => (
           <span key={a.approach}>
-            {n > 0 && ' · '}<span className="font-bold text-[#1A1C1E]">{a.count}</span> {APPROACH_PLURAL[a.approach]}
+            {n > 0 && ' · '}<span className="whitespace-nowrap"><span className="font-bold text-[#1A1C1E]">{a.count}</span> {APPROACH_PLURAL[a.approach]}</span>
           </span>
         ))}
       </p>
       {ex && (
-        <div className="flex-1 min-h-0 flex flex-col">
-          <p className="text-[11px] font-bold text-[#707478]">Exemple&nbsp;: {ex.name}</p>
+        <div className="flex flex-col pt-2 border-t border-[#F0F2F4]">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="text-[11px] font-bold text-[#707478] truncate">Exemple&nbsp;: {ex.name}</p>
+            <Link href={`/occupations/${ex.code}`} className="text-[11px] font-bold text-[#257b57] hover:underline inline-flex items-center gap-1 shrink-0">
+              Voir la fiche <ArrowRight className="w-3 h-3" />
+            </Link>
+          </div>
           <p className="mt-1 flex items-center gap-2">
             <span className="text-[12px] font-bold text-[#1A1C1E] leading-snug">{ex.title}</span>
             <span className={`${BADGE} bg-[#E6F4EA] text-[#257b57]`}>{APPROACH_LABEL[ex.approach]}</span>
           </p>
           <p className="text-[11px] text-[#707478] font-medium mt-1 leading-snug line-clamp-2">{ex.how}</p>
-          <p className="text-[11px] text-[#707478] font-medium mt-1 leading-snug line-clamp-1">
+          <p className="text-[11px] text-[#707478] font-medium mt-1 leading-snug line-clamp-2 lg:line-clamp-1 shorter:hidden narrow-short:hidden">
             <span className="font-bold text-[#1A1C1E]">Reste humain&nbsp;:</span> {ex.human}
           </p>
-          <Link href={`/occupations/${ex.code}`} className="mt-auto pt-2 text-[11px] font-bold text-[#257b57] hover:underline inline-flex items-center gap-1">
-            Voir la fiche <ArrowRight className="w-3 h-3" />
-          </Link>
         </div>
       )}
     </div>
