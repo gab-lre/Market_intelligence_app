@@ -13,7 +13,7 @@ import TopTasks from './TopTasks'
 // (graphique Demande × évolution), ② que font-ils (les 5 tâches), ③ comment un cabinet peut intervenir.
 // Les versions précédentes : tags Git tableau-de-bord-v0 et, pour celle de l'étape 11b, l'historique.
 // À partir de 1024 px : page fixe, sans défilement. Sur un écran peu haut, les cartes se resserrent
-// (variantes short et shorter, globals.css) ; sous ~775 px de haut, la page défile au lieu de couper
+// (variantes short, shorter et narrow-short, globals.css) ; sous ~775 px de haut, la page défile au lieu de couper
 // une carte (min-h). En dessous de 1024 px (téléphone, tablette) : une colonne qui défile.
 
 const CARD = 'bg-white rounded-2xl border border-[#E6E9EC]'

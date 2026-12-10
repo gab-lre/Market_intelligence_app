@@ -37,7 +37,7 @@ export default function InterventionsSummary({ data }: { data: Overview['interve
             <span className={`${BADGE} bg-[#E6F4EA] text-[#257b57]`}>{APPROACH_LABEL[ex.approach]}</span>
           </p>
           <p className="text-[11px] text-[#707478] font-medium mt-1 leading-snug line-clamp-2">{ex.how}</p>
-          <p className="text-[11px] text-[#707478] font-medium mt-1 leading-snug line-clamp-2 lg:line-clamp-1 shorter:hidden">
+          <p className="text-[11px] text-[#707478] font-medium mt-1 leading-snug line-clamp-2 lg:line-clamp-1 shorter:hidden narrow-short:hidden">
             <span className="font-bold text-[#1A1C1E]">Reste humain&nbsp;:</span> {ex.human}
           </p>
         </div>
