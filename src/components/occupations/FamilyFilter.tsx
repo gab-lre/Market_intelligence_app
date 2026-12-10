@@ -7,7 +7,7 @@ import { occupationsUrl, type FamilyChip } from '@/lib/data'
 function Chip({ href, label, n, active }: { href: string; label: string; n: number; active: boolean }) {
   return (
     <Link href={href} scroll={false} aria-current={active ? 'true' : undefined}
-      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold border transition-colors ${active
+      className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold border transition-colors ${active
         ? 'bg-[#257b57] border-[#257b57] text-white'
         : 'bg-[#FAFBFC] border-[#F0F2F4] text-[#1A1C1E] hover:border-[#257b57] hover:text-[#257b57]'}`}>
       {label}
@@ -20,7 +20,7 @@ export default function FamilyFilter({ chips, total, famille, tri, ordre, q }: {
   chips: FamilyChip[]; total: number; famille?: string; tri?: string; ordre?: string; q?: string
 }) {
   return (
-    <nav aria-label="Filtrer par famille" className="bg-white rounded-2xl px-6 py-4 border border-[#E6E9EC] flex flex-wrap gap-2">
+    <nav aria-label="Filtrer par famille" className="bg-white rounded-2xl px-5 sm:px-6 py-4 border border-[#E6E9EC] flex gap-2 overflow-x-auto plugin-noscrollbar sm:flex-wrap">
       <Chip href={occupationsUrl({ tri, ordre, q })} label="Tous" n={total} active={!famille} />
       {chips.map(c => (
         <Chip key={c.code} href={occupationsUrl({ tri, ordre, famille: c.code, q })}

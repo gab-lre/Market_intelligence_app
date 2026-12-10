@@ -14,7 +14,7 @@ import { capitalize, formatInt, formatScore } from '@/components/occupations/dis
 // provinces, les secteurs et les exemples d'intitulés. Les tâches et les interventions sont
 // rédigées par IA, pour les métiers de la vitrine seulement. Tout vient de getOccupation.
 
-const CARD = 'bg-white rounded-2xl p-6 border border-[#E6E9EC]'
+const CARD = 'bg-white rounded-2xl p-5 sm:p-6 border border-[#E6E9EC]'
 const BADGE = 'px-2.5 py-1 text-[11px] font-bold rounded-[8px] shadow-sm border'
 
 export default async function OccupationPage({ params }: { params: Promise<{ code: string }> }) {
@@ -43,7 +43,7 @@ export default async function OccupationPage({ params }: { params: Promise<{ cod
         />
 
         {(o.scores.unranked_reason || o.note) && (
-          <div className="bg-[#FFF8E1] border border-amber-200 rounded-2xl p-6 space-y-2">
+          <div className="bg-[#FFF8E1] border border-amber-200 rounded-2xl p-5 sm:p-6 space-y-2">
             {o.scores.unranked_reason && (
               <p className="text-sm text-[#1A1C1E]"><span className="font-bold">Non classé. </span>{o.scores.unranked_reason}.</p>
             )}
@@ -58,7 +58,7 @@ export default async function OccupationPage({ params }: { params: Promise<{ cod
 
         <SignalCard signal={o.signal} monthly={o.monthly} />
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <BreakdownCard
             title="Provinces"
             subtitle="Part des offres du métier, 12 derniers mois."

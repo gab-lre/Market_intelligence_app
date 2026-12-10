@@ -9,12 +9,12 @@ import { BADGE, NOTE, TEXT } from '@/components/tasks/display'
 
 export default function TasksCard({ tasks }: { tasks: ProfileTaskView[] }) {
   return (
-    <div className="bg-white rounded-2xl p-6 border border-[#E6E9EC]">
+    <div className="bg-white rounded-2xl p-5 sm:p-6 border border-[#E6E9EC]">
       <CardTitle title="Tâches automatisables" subtitle="Les tâches répétitives du métier, classées par type." className="mb-5" />
       {tasks.length === 0 ? (
         <p className={TEXT}>OaSIS décrit surtout des tâches de jugement pour ce métier&nbsp;: aucune tâche automatisable.</p>
       ) : (
-        <ul className="grid grid-cols-2 gap-x-8 gap-y-5">
+        <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
           {tasks.map(t => (
             <li key={t.name} className="border-t border-[#F0F2F4] pt-4 flex flex-col items-start gap-2">
               <Link href={`/taches#${t.type}`} className={`${BADGE} bg-[#E6F4EA] text-[#257b57] hover:underline`}>

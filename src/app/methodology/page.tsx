@@ -11,7 +11,7 @@ import { formatDecimal, formatInt, formatMonth } from '@/components/occupations/
 // d'essentiel, puis des sous-parties courtes (briques dans Prose.tsx). Le texte décrit des RÈGLES
 // (seuils, formule) ; tous les RÉSULTATS viennent de Supabase.
 
-const STAT = 'flex-1 border-l border-[#F0F2F4] pl-6 first:border-l-0 first:pl-0'
+const STAT = 'flex-1 border-t sm:border-t-0 sm:border-l border-[#F0F2F4] pt-4 sm:pt-0 sm:pl-6 first:border-0 first:pt-0 first:pl-0'
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
@@ -38,7 +38,7 @@ export default async function MethodologyPage() {
 
       <Section title="1. Les données"
         lead="Tout part des offres d'emploi du Guichet-Emplois, le site d'emploi du gouvernement du Canada.">
-        <div className="flex gap-6">
+        <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
           <Stat value={pub ? `${formatMonth(pub.first_month)} – ${formatMonth(pub.last_month)}` : '—'} label="Période couverte" />
           <Stat value={formatInt(pub?.n_postings_all ?? null)} label="Offres publiées" />
           <Stat value={formatInt(pub?.n_postings_unique ?? null)} label="Offres uniques, la base des calculs" />

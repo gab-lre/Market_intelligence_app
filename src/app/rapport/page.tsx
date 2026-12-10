@@ -10,7 +10,7 @@ import ReportTaskTable from '@/components/report/ReportTaskTable'
 // figée, qui résume la page Tâches, rédigée dans src/lib/data/tasks-report.ts. La page n'affiche que
 // ce qu'elle reçoit. À l'impression : sans ombre, avec un filet, et une carte n'est jamais coupée
 // entre 2 pages (sauf CARD_SPLITTABLE, la carte des 5 tâches, qui se coupe entre 2 tâches).
-const CARD_SPLITTABLE = 'bg-white rounded-2xl p-6 border border-[#E6E9EC] print:shadow-none print:border print:border-[#E5E7EB]'
+const CARD_SPLITTABLE = 'bg-white rounded-2xl p-5 sm:p-6 border border-[#E6E9EC] print:shadow-none print:border print:border-[#E5E7EB]'
 const CARD = `${CARD_SPLITTABLE} print:break-inside-avoid`
 const TEXT = 'text-[13px] text-[#1A1C1E] leading-relaxed'
 const LINK = 'inline-block mt-3 text-[12px] font-bold text-[#257b57] hover:underline print:hidden'

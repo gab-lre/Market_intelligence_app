@@ -24,7 +24,7 @@ const SOURCES = [
   },
 ]
 
-const CARD = 'bg-white rounded-2xl p-6 border border-[#E6E9EC]'
+const CARD = 'bg-white rounded-2xl p-5 sm:p-6 border border-[#E6E9EC]'
 const TH = 'py-3 px-4 text-[11px] font-semibold text-[#707478]'
 
 function formatDateTime(iso: string) {
@@ -44,7 +44,7 @@ export default function MvpSources({ info }: { info: PublicationInfo }) {
       <PageHeader title="Sources de données"
         subtitle="D'où viennent les chiffres, et quand ils ont été mis à jour. Contient des informations visées par la Licence du gouvernement ouvert – Canada." />
 
-      <div className="grid grid-cols-3 gap-2 shrink-0">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 shrink-0">
         {kpis.map(k => (
           <div key={k.label} className={CARD}>
             <p className="text-[15px] font-bold text-[#1A1C1E] leading-snug">{k.value}</p>
@@ -54,12 +54,12 @@ export default function MvpSources({ info }: { info: PublicationInfo }) {
       </div>
 
       <>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           {SOURCES.map(s => (
             <div key={s.name} className={CARD}>
               <CardTitle title={s.name} subtitle={s.publisher} className="mb-3" />
               <p className="text-[12px] text-[#1A1C1E] font-medium leading-relaxed">{s.desc}</p>
-              <div className="flex items-center gap-4 mt-4">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-4">
                 <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] font-bold text-[#257b57] hover:underline">
                   Jeu de données <ExternalLink className="w-3 h-3" />
                 </a>
@@ -77,13 +77,13 @@ export default function MvpSources({ info }: { info: PublicationInfo }) {
             subtitle={<>Le dernier chargement de chaque mois ({loadRuns.length} mois), du plus récent au plus ancien. Les offres restent hors ligne : seuls des agrégats sont publiés.</>}
             className="mb-5"
           />
-          <div className="overflow-hidden border-t border-[#F0F2F4]">
+          <div className="overflow-x-auto border-t border-[#F0F2F4]">
             <table className="w-full text-left">
               <thead>
                 <tr className="bg-[#FAFBFC] border-b border-[#F0F2F4]">
                   <th className={TH}>Mois</th>
-                  <th className={TH}>Chargé le</th>
-                  <th className={TH}>Format du fichier</th>
+                  <th className={`${TH} hidden sm:table-cell`}>Chargé le</th>
+                  <th className={`${TH} hidden sm:table-cell`}>Format du fichier</th>
                   <th className={`${TH} text-right`}>Offres</th>
                 </tr>
               </thead>
@@ -91,8 +91,8 @@ export default function MvpSources({ info }: { info: PublicationInfo }) {
                 {loadRuns.map(run => (
                   <tr key={run.month} className="border-b border-[#F4F6F8]">
                     <td className="py-3 px-4 text-[12px] font-bold text-[#1A1C1E]">{formatMonth(run.month)}</td>
-                    <td className="py-3 px-4 text-[12px] text-[#707478]">{formatDateTime(run.loaded_at)}</td>
-                    <td className="py-3 px-4 text-[11px] text-[#707478] font-mono">{run.source_format ?? '—'}</td>
+                    <td className="hidden sm:table-cell py-3 px-4 text-[12px] text-[#707478]">{formatDateTime(run.loaded_at)}</td>
+                    <td className="hidden sm:table-cell py-3 px-4 text-[11px] text-[#707478] font-mono">{run.source_format ?? '—'}</td>
                     <td className="py-3 px-4 text-right text-[13px] font-bold text-[#1A1C1E] tabular-nums">{formatInt(run.row_count)}</td>
                   </tr>
                 ))}

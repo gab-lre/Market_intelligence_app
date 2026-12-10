@@ -17,7 +17,7 @@ const CARD = 'bg-white rounded-2xl border border-[#E6E9EC]'
 
 function Kpi({ value, label, context }: { value: React.ReactNode; label: string; context: React.ReactNode }) {
   return (
-    <div className={`${CARD} p-6 min-h-[112px] flex flex-col justify-between gap-2`}>
+    <div className={`${CARD} p-5 sm:p-6 sm:min-h-[112px] flex flex-col justify-between gap-3 sm:gap-2`}>
       <span className="text-3xl font-bold text-[#1A1C1E] leading-none whitespace-nowrap">{value}</span>
       <div>
         <h4 className="text-[13px] font-bold text-[#1A1C1E] leading-tight">{label}</h4>
@@ -32,8 +32,8 @@ function Panel({ title, subtitle, link, children }: {
   title: string; subtitle: string; link: { href: string; label: string }; children: React.ReactNode
 }) {
   return (
-    <div className={`${CARD} p-6 flex flex-col min-h-0`}>
-      <div className="flex items-baseline justify-between gap-3 shrink-0">
+    <div className={`${CARD} p-5 sm:p-6 flex flex-col min-h-0`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 shrink-0">
         <h3 className={CARD_TITLE_CLASS}>{title}</h3>
         <Link href={link.href} className="text-[11px] font-bold text-[#257b57] hover:underline inline-flex items-center gap-1 shrink-0">
           {link.label} <ArrowRight className="w-3 h-3" />
@@ -57,7 +57,7 @@ export default function MvpDashboard({ data }: { data: Overview }) {
           subtitle={`${k.n_showcase} métiers de bureau aux tâches faciles à automatiser · offres du Guichet-Emplois · à jour : ${updated}`}
         />
 
-        <div className="grid grid-cols-3 gap-2 shrink-0">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 shrink-0">
           <Kpi value={formatMillions(pub?.n_postings_unique ?? null)} label="Offres analysées"
             context={pub ? `De ${formatMonth(pub.first_month)} à ${updated}, sans doublons ni republications` : ''} />
           <Kpi value={`${k.n_rising} sur ${k.n_with_dynamic}`} label="Métiers en hausse sur 1 an"
@@ -69,11 +69,11 @@ export default function MvpDashboard({ data }: { data: Overview }) {
               <Link href="/methodology" className="font-bold text-[#257b57] hover:underline">méthode</Link></>} />
         </div>
 
-        <div className="grid grid-cols-[1.35fr_1fr] gap-2 flex-1 min-h-[520px]">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-2 flex-1 lg:min-h-[520px]">
           <Panel title="Quels métiers sont encore demandés ?"
             subtitle="Un point par métier, un clic ouvre sa fiche. Pointillés : la médiane des offres."
             link={{ href: '/occupations', label: `Voir les ${k.n_showcase} métiers` }}>
-            <DemandChart data={demand} />
+            <div className="h-[340px] lg:h-full"><DemandChart data={demand} /></div>
           </Panel>
 
           <div className="grid grid-rows-[auto_1fr] gap-2">

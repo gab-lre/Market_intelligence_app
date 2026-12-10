@@ -20,15 +20,15 @@ const LABEL = 'text-[11px] font-semibold text-[#707478]'
 export default function SignalCard({ signal, monthly }: { signal: OccupationSignal | null; monthly: OccupationMonth[] }) {
   const Icon = signal?.trend ? TREND_ICON[signal.trend] : null
   return (
-    <div className="bg-white rounded-2xl p-6 border border-[#E6E9EC]">
+    <div className="bg-white rounded-2xl p-5 sm:p-6 border border-[#E6E9EC]">
       {signal ? (
-        <div className="grid grid-cols-[2fr_1fr] gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr] gap-5 md:gap-8">
           <div>
             <h2 className={LABEL}>Signal</h2>
             <p className={`text-[24px] font-bold leading-tight mt-2 ${LEVEL_STYLE[signal.level].title}`}>{signal.title}</p>
             <p className="text-[12px] text-[#4A4E52] mt-1.5">{signal.detail}</p>
           </div>
-          <div className="border-l border-[#F0F2F4] pl-8">
+          <div className="border-t border-[#F0F2F4] pt-5 md:border-t-0 md:pt-0 md:border-l md:pl-8">
             <p className={LABEL}>Part des offres sur un an</p>
             <p className={`flex items-center gap-2 text-[24px] font-bold leading-tight mt-2 ${changeColor(signal.changePct)}`}>
               {Icon && <Icon className="w-6 h-6" aria-hidden />}

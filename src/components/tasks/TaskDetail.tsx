@@ -11,8 +11,8 @@ const TH = 'py-3 px-6 text-[11px] font-semibold text-[#707478]'
 
 export default function TaskDetail({ task }: { task: TaskSummary }) {
   return (
-    <div className="mx-4 mb-4 mt-1 rounded-2xl border border-[#F0F2F4] overflow-hidden">
-      <table className="w-full text-left">
+    <div className="mx-0 sm:mx-4 mb-4 mt-1 rounded-2xl border border-[#F0F2F4] overflow-x-auto">
+      <table className="w-full min-w-[560px] sm:min-w-0 text-left">
         <thead className="border-b border-[#F4F6F8]">
           <tr>
             <th className={`${TH} w-[40%]`}>Métier</th>

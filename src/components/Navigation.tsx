@@ -64,72 +64,95 @@ const visible = (links: (typeof NAV_ITEMS)[number]['links']) =>
 const SECTIONS = NAV_ITEMS.map(section => ({ ...section, links: visible(section.links) }))
   .filter(section => section.links.length > 0);
 
-export default function Navigation() {
-  const pathname = usePathname();
-
+// Le logo, partagé par le menu de gauche (ordinateur) et la barre du haut (téléphone).
+export function Logo() {
   return (
-    <aside className="w-[220px] h-full bg-white rounded-2xl border border-[#E6E9EC] flex flex-col py-7 px-5 shrink-0 z-20 print:hidden">
-      {/* Logo */}
-      <div className="flex items-center justify-between mb-8">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 bg-[#257b57] text-white rounded-xl flex items-center justify-center shrink-0">
-            <Sprout strokeWidth={2} className="w-4.5 h-4.5" />
-          </div>
-          <div>
-            <p className="text-[13px] font-bold text-[#1A1C1E] leading-none">Market</p>
-            <p className="text-[11px] font-bold text-[#707478] leading-none mt-0.5">Intelligence</p>
-          </div>
+    <div className="flex items-center gap-2.5">
+      <div className="w-9 h-9 bg-[#257b57] text-white rounded-xl flex items-center justify-center shrink-0">
+        <Sprout strokeWidth={2} className="w-4.5 h-4.5" />
+      </div>
+      <div>
+        <p className="text-[13px] font-bold text-[#1A1C1E] leading-none">Market</p>
+        <p className="text-[11px] font-bold text-[#707478] leading-none mt-0.5">Intelligence</p>
+      </div>
+    </div>
+  );
+}
+
+// Les rubriques et leurs liens ; `large` : des liens plus hauts pour le doigt (menu du téléphone).
+export function NavSections({ large = false }: { large?: boolean }) {
+  const pathname = usePathname();
+  return (
+    <>
+      {SECTIONS.map((section) => (
+        <div key={section.section}>
+          <h4 className="text-[11px] font-semibold text-[#707478] mb-2 pl-2">
+            {section.section}
+          </h4>
+          <nav className="flex flex-col gap-0.5">
+            {section.links.map(({ href, label, icon: Icon, match }) => {
+              const active = match(pathname);
+              return (
+                <Link
+                  key={label}
+                  href={href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex items-center gap-3 px-3 rounded-xl transition-all ${large ? 'py-3.5 text-[15px]' : 'py-2.5 text-sm'} ${
+                    active
+                      ? 'bg-[#E6F4EA] text-[#257b57] font-semibold'
+                      : 'text-[#707478] hover:text-[#1A1C1E] hover:bg-[#F4F6F8]'
+                  }`}
+                >
+                  <Icon
+                    strokeWidth={active ? 2.2 : 1.8}
+                    className="w-[18px] h-[18px] shrink-0"
+                  />
+                  <span>{label}</span>
+                </Link>
+              );
+            })}
+          </nav>
         </div>
+      ))}
+    </>
+  );
+}
+
+// L'auteur et ses liens (mode MVP).
+export function AuthorBlock() {
+  return (
+    <div className="px-2">
+      <p className="text-[11px] text-[#707478]">Réalisé par</p>
+      <p className="text-[13px] font-bold text-[#1A1C1E] mt-0.5">{AUTHOR.name}</p>
+      <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2">
+        {AUTHOR.links.filter(link => link.href !== null).map(link => (
+          <a key={link.label} href={link.href as string} target="_blank" rel="noopener noreferrer"
+            className="text-[12px] font-bold text-[#257b57] hover:underline">
+            {link.label}
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Le menu de gauche. En mode MVP, il est masqué sous 1024 px : la barre du haut (MvpHeader) ouvre
+// alors le même menu en plein écran (MobileMenu).
+export default function Navigation() {
+  return (
+    <aside className={`${isMvpMode ? 'hidden lg:flex' : 'flex'} w-[220px] h-full bg-white rounded-2xl border border-[#E6E9EC] flex-col py-7 px-5 shrink-0 z-20 print:hidden`}>
+      <div className="mb-8">
+        <Logo />
       </div>
 
-      {/* Nav sections */}
       <div className="flex flex-col gap-6 flex-1 overflow-y-auto plugin-noscrollbar">
-        {SECTIONS.map((section) => (
-          <div key={section.section}>
-            <h4 className="text-[11px] font-semibold text-[#707478] mb-2 pl-2">
-              {section.section}
-            </h4>
-            <nav className="flex flex-col gap-0.5">
-              {section.links.map(({ href, label, icon: Icon, match }) => {
-                const active = match(pathname);
-                return (
-                  <Link
-                    key={label}
-                    href={href}
-                    className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-sm ${
-                      active
-                        ? 'bg-[#E6F4EA] text-[#257b57] font-semibold'
-                        : 'text-[#707478] hover:text-[#1A1C1E] hover:bg-[#F4F6F8]'
-                    }`}
-                  >
-                    <Icon
-                      strokeWidth={active ? 2.2 : 1.8}
-                      className="w-[18px] h-[18px] shrink-0"
-                    />
-                    <span>{label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
-        ))}
+        <NavSections />
       </div>
 
       {/* Pied du menu : l'auteur et ses liens en mode MVP ; la déconnexion dans l'app SaaS */}
       <div className="mt-4 pt-4 border-t border-[#F4F6F8]">
         {isMvpMode ? (
-          <div className="px-2">
-            <p className="text-[11px] text-[#707478]">Réalisé par</p>
-            <p className="text-[13px] font-bold text-[#1A1C1E] mt-0.5">{AUTHOR.name}</p>
-            <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2">
-              {AUTHOR.links.filter(link => link.href !== null).map(link => (
-                <a key={link.label} href={link.href as string} target="_blank" rel="noopener noreferrer"
-                  className="text-[12px] font-bold text-[#257b57] hover:underline">
-                  {link.label}
-                </a>
-              ))}
-            </div>
-          </div>
+          <AuthorBlock />
         ) : (
           <button className="flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-[#707478] hover:text-rose-500 hover:bg-rose-50 transition-all text-sm">
             <LogOut strokeWidth={1.8} className="w-[18px] h-[18px] shrink-0" />
