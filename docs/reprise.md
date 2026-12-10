@@ -10,10 +10,11 @@ L'app répond à 3 questions : quels métiers automatisables sont encore demand�
 ## Branches (empilées, rien de poussé ni de fusionné)
 - `taches-index-donnees` (sur `non-classe-11201`, PR #45) : étape 11j, page Tâches en index des fiches, propositions IA retirées (tag local `propositions-v1`), rapport simplifié.
 - `familles-filtre` (sur `taches-index-donnees`) : étape 11k, page Familles supprimée, filtre `?famille=` sur la liste des métiers.
-- 👉 Gabriel : pousser les 2 branches et le tag, ouvrir les 2 PR (commandes et descriptions données le 7 décembre).
+- `tableau-de-bord-3-questions` (sur `familles-filtre`) : étape 11l, tableau de bord en 3 blocs (graphique Demande × évolution, 5 tâches, interventions par approche), colonne de droite et familles retirées.
+- 👉 Gabriel : pousser les 3 branches et le tag, ouvrir les 3 PR (11j et 11k : descriptions du 7 décembre ; 11l : description du 10 décembre).
 
 ## Prochaine action
-Aucune en cours. Avant la mise en ligne : relecture des PR par Gabriel.
+Relecture des PR par Gabriel.
 
 ## Décisions ouvertes / à relire
 - « Tenue des dossiers des conducteurs » (14404) est rangée sous Facturation par la règle (`TASK_RULES`).

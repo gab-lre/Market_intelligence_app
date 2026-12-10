@@ -125,22 +125,6 @@ export function toTaskFamilies(rows: TaskFamilyRow[], members: OccupationFamilyR
       || b.n_postings_12m - a.n_postings_12m)
 }
 
-/**
- * La comparaison en base 100 : chaque part est divisée par celle de la première année, × 100.
- * 88 = la part du groupe a baissé de 12 % depuis la première année. Met 2 groupes de tailles
- * très différentes (14 % et 47 % des offres) sur la même échelle.
- */
-export function toIndexSeries(series: GroupComparison['series']): { year: number; automatable: number | null; control: number | null }[] {
-  const first = series[0]
-  const index = (value: number | null, base: number | null | undefined) =>
-    value === null || !base ? null : (value / base) * 100
-  return series.map(s => ({
-    year: s.year,
-    automatable: index(s.automatable, first?.automatable),
-    control: index(s.control, first?.control),
-  }))
-}
-
 /** Les colonnes par lesquelles on peut trier la liste des métiers (clé de l'adresse ?tri=). */
 export const SORT_KEYS = ['score', 'demande', 'dynamique', 'tension', 'automatisabilite', 'offres', 'evolution'] as const
 export type SortKey = (typeof SORT_KEYS)[number]
