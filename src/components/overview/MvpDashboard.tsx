@@ -17,7 +17,7 @@ const CARD = 'bg-white rounded-2xl border border-[#E6E9EC]'
 
 function Kpi({ value, label, context }: { value: React.ReactNode; label: string; context: React.ReactNode }) {
   return (
-    <div className={`${CARD} p-6 h-[112px] flex flex-col justify-between`}>
+    <div className={`${CARD} p-6 min-h-[112px] flex flex-col justify-between gap-2`}>
       <span className="text-3xl font-bold text-[#1A1C1E] leading-none whitespace-nowrap">{value}</span>
       <div>
         <h4 className="text-[13px] font-bold text-[#1A1C1E] leading-tight">{label}</h4>
@@ -50,8 +50,8 @@ export default function MvpDashboard({ data }: { data: Overview }) {
   const updated = pub ? formatMonth(pub.last_month) : '—'
 
   return (
-    <div className="flex flex-1 h-full shrink-0 overflow-hidden">
-      <div className="flex-1 flex flex-col h-full min-w-0 gap-2">
+    <div className="flex flex-1 shrink-0">
+      <div className="flex-1 flex flex-col min-w-0 gap-2">
         <PageHeader
           title="Métiers automatisables au Canada"
           subtitle={`${k.n_showcase} métiers de bureau aux tâches faciles à automatiser · offres du Guichet-Emplois · à jour : ${updated}`}
@@ -69,14 +69,14 @@ export default function MvpDashboard({ data }: { data: Overview }) {
               <Link href="/methodology" className="font-bold text-[#257b57] hover:underline">méthode</Link></>} />
         </div>
 
-        <div className="grid grid-cols-[1.35fr_1fr] gap-2 flex-1 min-h-0">
+        <div className="grid grid-cols-[1.35fr_1fr] gap-2 flex-1 min-h-[520px]">
           <Panel title="Quels métiers sont encore demandés ?"
             subtitle="Un point par métier, un clic ouvre sa fiche. Pointillés : la médiane des offres."
             link={{ href: '/occupations', label: `Voir les ${k.n_showcase} métiers` }}>
             <DemandChart data={demand} />
           </Panel>
 
-          <div className="grid grid-rows-[auto_1fr] gap-2 min-h-0">
+          <div className="grid grid-rows-[auto_1fr] gap-2">
             <Panel title="Que font-ils ?" subtitle="Les 5 tâches automatisables les plus demandées."
               link={{ href: '/taches', label: `Voir les ${data.tasks.n_tasks} tâches` }}>
               <TopTasks data={data.tasks} />
