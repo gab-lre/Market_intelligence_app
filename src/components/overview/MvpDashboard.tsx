@@ -11,15 +11,14 @@ import TopTasks from './TopTasks'
 // Tableau de bord du MVP (étape 11l) : un bloc par question de l'app, chacun titré par sa question et
 // mené vers la page qui la détaille. 3 KPI (dont le constat), puis ① quels métiers sont encore demandés
 // (graphique Demande × évolution), ② que font-ils (les 5 tâches), ③ comment un cabinet peut intervenir.
-// Sur ordinateur, les 3 blocs sont côte à côte et la page tient dans l'écran sans défiler (le graphique
-// prend la hauteur restante) ; sur un écran trop petit, elle défile plutôt que de couper un bloc.
 // Les versions précédentes : tags Git tableau-de-bord-v0 et, pour celle de l'étape 11b, l'historique.
+// À partir de 1024 px : page fixe, sans défilement. En dessous (téléphone, tablette) : une colonne qui défile.
 
 const CARD = 'bg-white rounded-2xl border border-[#E6E9EC]'
 
 function Kpi({ value, label, context }: { value: React.ReactNode; label: string; context: React.ReactNode }) {
   return (
-    <div className={`${CARD} p-5 sm:p-6 sm:min-h-[112px] flex flex-col justify-between gap-3 sm:gap-2`}>
+    <div className={`${CARD} p-5 sm:p-6 lg:h-[112px] flex flex-col justify-between gap-3 lg:gap-0`}>
       <span className="text-3xl font-bold text-[#1A1C1E] leading-none whitespace-nowrap">{value}</span>
       <div>
         <h4 className="text-[13px] font-bold text-[#1A1C1E] leading-tight">{label}</h4>
@@ -35,7 +34,7 @@ function Panel({ title, subtitle, link, children }: {
 }) {
   return (
     <div className={`${CARD} p-5 sm:p-6 flex flex-col min-h-0`}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 shrink-0">
+      <div className="flex flex-wrap lg:flex-nowrap items-baseline justify-between gap-x-3 gap-y-1 lg:gap-3 shrink-0">
         <h3 className={CARD_TITLE_CLASS}>{title}</h3>
         <Link href={link.href} className="text-[11px] font-bold text-[#257b57] hover:underline inline-flex items-center gap-1 shrink-0">
           {link.label} <ArrowRight className="w-3 h-3" />
@@ -52,8 +51,8 @@ export default function MvpDashboard({ data }: { data: Overview }) {
   const updated = pub ? formatMonth(pub.last_month) : '—'
 
   return (
-    <div className="flex flex-1 shrink-0">
-      <div className="flex-1 flex flex-col min-w-0 gap-2">
+    <div className="flex flex-1 lg:h-full shrink-0 lg:overflow-hidden">
+      <div className="flex-1 flex flex-col lg:h-full min-w-0 gap-2">
         <PageHeader
           title="Métiers automatisables au Canada"
           subtitle={`${k.n_showcase} métiers de bureau aux tâches faciles à automatiser · offres du Guichet-Emplois · à jour : ${updated}`}
@@ -71,22 +70,24 @@ export default function MvpDashboard({ data }: { data: Overview }) {
               <Link href="/methodology" className="font-bold text-[#257b57] hover:underline">méthode</Link></>} />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr_1fr] gap-2 flex-1">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-2 flex-1 lg:min-h-0">
           <Panel title="Quels métiers sont encore demandés ?"
             subtitle="Un point par métier, un clic ouvre sa fiche. Pointillés : la médiane des offres."
             link={{ href: '/occupations', label: `Voir les ${k.n_showcase} métiers` }}>
-            <div className="h-[340px] lg:h-full lg:min-h-[240px]"><DemandChart data={demand} /></div>
+            <div className="h-[340px] lg:h-full"><DemandChart data={demand} /></div>
           </Panel>
 
-          <Panel title="Que font-ils ?" subtitle="Les 5 tâches automatisables les plus demandées."
-            link={{ href: '/taches', label: `Voir les ${data.tasks.n_tasks} tâches` }}>
-            <TopTasks data={data.tasks} />
-          </Panel>
-          <Panel title="Comment un cabinet peut intervenir ?"
-            subtitle={`${iv.nInterventions} interventions proposées dans ${iv.nProfiles} fiches, par approche.`}
-            link={{ href: '/taches', label: 'Voir par tâche' }}>
-            <InterventionsSummary data={iv} />
-          </Panel>
+          <div className="grid lg:grid-rows-[auto_1fr] gap-2 lg:min-h-0">
+            <Panel title="Que font-ils ?" subtitle="Les 5 tâches automatisables les plus demandées."
+              link={{ href: '/taches', label: `Voir les ${data.tasks.n_tasks} tâches` }}>
+              <TopTasks data={data.tasks} />
+            </Panel>
+            <Panel title="Comment un cabinet peut intervenir ?"
+              subtitle={`${iv.nInterventions} interventions proposées dans ${iv.nProfiles} fiches, par approche.`}
+              link={{ href: '/taches', label: 'Voir par tâche' }}>
+              <InterventionsSummary data={iv} />
+            </Panel>
+          </div>
         </div>
       </div>
     </div>
