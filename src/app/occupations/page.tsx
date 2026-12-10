@@ -40,7 +40,7 @@ export default async function OccupationsPage({ searchParams }: {
       <FamilyFilter chips={chips} total={sorted.rows.length} famille={famille} tri={tri} ordre={ordre} q={query} />
 
       {query !== '' && (
-        <div className="bg-white rounded-[24px] px-6 py-3 shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex items-center justify-between text-[13px]">
+        <div className="bg-white rounded-2xl px-6 py-3 border border-[#E6E9EC] flex items-center justify-between text-[13px]">
           <p className="text-[#1A1C1E]">
             <span className="font-bold">{rows.length} {rows.length > 1 ? 'métiers' : 'métier'}</span> pour « {query} »
             {rows.length === 0 && <span className="text-[#707478]"> : essayez une partie du nom anglais ou le code CNP.</span>}
@@ -49,13 +49,13 @@ export default async function OccupationsPage({ searchParams }: {
         </div>
       )}
 
-      <div className="flex-1 bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex flex-col min-h-0 overflow-hidden">
+      <div className="flex-1 bg-white rounded-2xl border border-[#E6E9EC] flex flex-col min-h-0 overflow-hidden">
         <div className="flex-1 overflow-y-auto plugin-noscrollbar">
           <table className="w-full text-left">
             <thead className="sticky top-0 bg-white z-10 border-b border-[#F4F6F8]">
               <tr>
-                <th className="py-3 px-6 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8] w-12">#</th>
-                <th className="py-3 px-6 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8] w-[34%]">Métier</th>
+                <th className="py-3 px-6 text-[11px] font-semibold text-[#707478] w-12">#</th>
+                <th className="py-3 px-6 text-[11px] font-semibold text-[#707478] w-[34%]">Métier</th>
                 <SortHeader label="Score" sortKey="score" current={key} order={order} famille={famille} query={query} className="px-6 text-center" />
                 {SCORE_KEYS.map(s => (
                   <SortHeader key={s.key} label={s.label} sortKey={s.sort} current={key} order={order} famille={famille} query={query} className="px-3 text-center" />
@@ -72,26 +72,26 @@ export default async function OccupationsPage({ searchParams }: {
                 const href = `/occupations/${o.noc21_code}`
                 return (
                   <tr key={o.noc21_code} className="border-b border-[#F4F6F8] hover:bg-[#FAFBFC] transition-colors group">
-                    <td className="py-4 px-6 text-[12px] font-black text-[#A0A4A8]">
+                    <td className="py-4 px-6 text-[12px] font-bold text-[#707478]">
                       {o.rank ?? '—'}
                     </td>
                     <td className="py-4 px-6">
                       <Link href={href} className="font-bold text-[13px] text-[#1A1C1E] leading-snug group-hover:text-[#257b57] transition-colors line-clamp-1">
                         {o.noc21_name}
                       </Link>
-                      <p className="text-[11px] text-[#A0A4A8] font-medium mt-0.5">
+                      <p className="text-[11px] text-[#707478] font-medium mt-0.5">
                         CNP {o.noc21_code} · FEER {o.teer}
-                        {overall === null && <span className="text-[#F57F17] font-bold"> · Non classé</span>}
+                        {overall === null && <span className="text-[#9A6B12] font-bold"> · Non classé</span>}
                       </p>
                     </td>
                     <td className="py-4 px-6">
                       <div className="flex justify-center">
                         {color ? (
-                          <span className={`w-9 h-9 rounded-full flex items-center justify-center text-[12px] font-black ring-1 ${color.bg} ${color.text} ${color.ring}`}>
+                          <span className={`w-9 h-9 rounded-full flex items-center justify-center text-[12px] font-bold ring-1 ${color.bg} ${color.text} ${color.ring}`}>
                             {formatScore(overall)}
                           </span>
                         ) : (
-                          <span className="w-9 h-9 rounded-full flex items-center justify-center text-[12px] font-black ring-1 bg-[#FAFBFC] text-[#A0A4A8] ring-[#F0F2F4]">—</span>
+                          <span className="w-9 h-9 rounded-full flex items-center justify-center text-[12px] font-bold ring-1 bg-[#FAFBFC] text-[#707478] ring-[#F0F2F4]">—</span>
                         )}
                       </div>
                     </td>
@@ -100,10 +100,10 @@ export default async function OccupationsPage({ searchParams }: {
                         {formatScore(o.scores[s.key])}
                       </td>
                     ))}
-                    <td className="py-4 px-6 text-right font-black text-[13px] text-[#1A1C1E]">
+                    <td className="py-4 px-6 text-right font-bold text-[13px] text-[#1A1C1E] tabular-nums">
                       {formatInt(o.scores.n_postings_12m)}
                     </td>
-                    <td className={`py-4 px-6 text-right text-[12px] font-black ${changeColor(o.dynamic_change_pct)}`}>
+                    <td className={`py-4 px-6 text-right text-[12px] font-bold tabular-nums ${changeColor(o.dynamic_change_pct)}`}>
                       {formatChange(o.dynamic_change_pct)}
                     </td>
                     <td className="py-4 px-3">

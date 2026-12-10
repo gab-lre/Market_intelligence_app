@@ -24,8 +24,8 @@ const SOURCES = [
   },
 ]
 
-const CARD = 'bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]'
-const TH = 'py-3 px-4 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8]'
+const CARD = 'bg-white rounded-2xl p-6 border border-[#E6E9EC]'
+const TH = 'py-3 px-4 text-[11px] font-semibold text-[#707478]'
 
 function formatDateTime(iso: string) {
   return new Date(iso).toLocaleString('fr-CA', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
@@ -47,8 +47,8 @@ export default function MvpSources({ info }: { info: PublicationInfo }) {
       <div className="grid grid-cols-3 gap-2 shrink-0">
         {kpis.map(k => (
           <div key={k.label} className={CARD}>
-            <p className="text-[15px] font-black text-[#1A1C1E] leading-snug">{k.value}</p>
-            <p className="text-[10px] font-bold text-[#707478] mt-1">{k.label}</p>
+            <p className="text-[15px] font-bold text-[#1A1C1E] leading-snug">{k.value}</p>
+            <p className="text-[11px] font-bold text-[#707478] mt-1">{k.label}</p>
           </div>
         ))}
       </div>
@@ -77,7 +77,7 @@ export default function MvpSources({ info }: { info: PublicationInfo }) {
             subtitle={<>Le dernier chargement de chaque mois ({loadRuns.length} mois), du plus récent au plus ancien. Les offres restent hors ligne : seuls des agrégats sont publiés.</>}
             className="mb-5"
           />
-          <div className="overflow-hidden rounded-2xl border border-[#F0F2F4]">
+          <div className="overflow-hidden border-t border-[#F0F2F4]">
             <table className="w-full text-left">
               <thead>
                 <tr className="bg-[#FAFBFC] border-b border-[#F0F2F4]">
@@ -93,7 +93,7 @@ export default function MvpSources({ info }: { info: PublicationInfo }) {
                     <td className="py-3 px-4 text-[12px] font-bold text-[#1A1C1E]">{formatMonth(run.month)}</td>
                     <td className="py-3 px-4 text-[12px] text-[#707478]">{formatDateTime(run.loaded_at)}</td>
                     <td className="py-3 px-4 text-[11px] text-[#707478] font-mono">{run.source_format ?? '—'}</td>
-                    <td className="py-3 px-4 text-right text-[13px] font-black text-[#1A1C1E]">{formatInt(run.row_count)}</td>
+                    <td className="py-3 px-4 text-right text-[13px] font-bold text-[#1A1C1E] tabular-nums">{formatInt(run.row_count)}</td>
                   </tr>
                 ))}
               </tbody>

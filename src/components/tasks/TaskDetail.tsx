@@ -7,7 +7,7 @@ import { formatInt } from '@/components/occupations/display'
 // sur le modèle du tableau de la page Métiers. Pour chacun : son nom (lien vers sa fiche), ses offres et
 // ses tâches de ce type, telles que sa fiche les nomme. Les interventions sont sur la fiche.
 
-const TH = 'py-3 px-6 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8]'
+const TH = 'py-3 px-6 text-[11px] font-semibold text-[#707478]'
 
 export default function TaskDetail({ task }: { task: TaskSummary }) {
   return (
@@ -30,9 +30,9 @@ export default function TaskDetail({ task }: { task: TaskSummary }) {
                   <Link href={href} className="font-bold text-[13px] text-[#1A1C1E] leading-snug group-hover:text-[#257b57] transition-colors">
                     {o.name}
                   </Link>
-                  <p className="text-[11px] text-[#A0A4A8] font-medium mt-0.5">CNP {o.code}</p>
+                  <p className="text-[11px] text-[#707478] font-medium mt-0.5">CNP {o.code}</p>
                 </td>
-                <td className="py-4 px-6 align-top text-right font-black text-[13px] text-[#1A1C1E]">
+                <td className="py-4 px-6 align-top text-right font-bold text-[13px] text-[#1A1C1E]">
                   {formatInt(o.n12m)}
                 </td>
                 <td className="py-4 px-6 align-top">

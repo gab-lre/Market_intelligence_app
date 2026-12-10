@@ -10,11 +10,11 @@ const COLUMNS: Record<number, string> = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3:
 
 export default function InterventionsCard({ interventions }: { interventions: ProfileInterventionView[] }) {
   return (
-    <div className="bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
+    <div className="bg-white rounded-2xl p-6 border border-[#E6E9EC]">
       <CardTitle title="Interventions possibles" subtitle="Comment automatiser une partie de ces tâches." className="mb-5" />
-      <ul className={`grid gap-2 ${COLUMNS[interventions.length] ?? 'grid-cols-3'}`}>
+      <ul className={`grid gap-x-8 gap-y-5 ${COLUMNS[interventions.length] ?? 'grid-cols-3'}`}>
         {interventions.map(i => (
-          <li key={i.title} className="rounded-xl bg-[#F7FBF8] p-4 flex flex-col items-start gap-2">
+          <li key={i.title} className="border-t border-[#F0F2F4] pt-4 flex flex-col items-start gap-2">
             <h3 className="text-[14px] font-bold text-[#1A1C1E] leading-snug">{i.title}</h3>
             <span className={`${BADGE} bg-[#E6F4EA] text-[#257b57]`}>{APPROACH_LABEL[i.approach]}</span>
             <p className={NOTE}>Tâche&nbsp;: <span className="font-bold text-[#1A1C1E]">{i.taskName}</span></p>

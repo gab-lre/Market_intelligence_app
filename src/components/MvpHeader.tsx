@@ -24,7 +24,7 @@ export default function MvpHeader({ guide }: { guide: GuideFacts | null }) {
 
   return (
     <header className="flex justify-between items-center mb-2 shrink-0 z-30 h-12 print:hidden">
-      <div className="bg-white rounded-[40px] px-2 py-2 flex items-center w-full shadow-[0_4px_20px_rgba(0,0,0,0.02)] h-full">
+      <div className="bg-white rounded-2xl px-2 py-2 flex items-center w-full border border-[#E6E9EC] h-full">
         <div className="flex-1 flex items-center gap-4 pl-2 pr-2">
           <HistoryArrows />
           <form role="search" onSubmit={search}
@@ -36,7 +36,7 @@ export default function MvpHeader({ guide }: { guide: GuideFacts | null }) {
               onChange={e => setQuery(e.target.value)}
               placeholder="Chercher un métier : nom ou code CNP, puis Entrée"
               aria-label="Chercher un métier par son nom ou son code CNP"
-              className="bg-transparent border-none text-[13px] text-[#1A1C1E] font-medium focus:outline-none w-full placeholder:text-[#A0A4A8]"
+              className="bg-transparent border-none text-[13px] text-[#1A1C1E] font-medium focus:outline-none w-full placeholder:text-[#707478]"
             />
           </form>
         </div>

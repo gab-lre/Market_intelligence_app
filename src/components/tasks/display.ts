@@ -18,7 +18,7 @@ export const SIGNAL_BADGE: Record<TaskSignal, string> = {
 }
 
 export const BADGE = 'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold whitespace-nowrap'
-export const BLOCK_TITLE = 'text-[11px] font-black uppercase tracking-wide text-[#A0A4A8]'
+export const BLOCK_TITLE = 'text-[11px] font-semibold text-[#707478]'
 export const TEXT = 'text-[13px] text-[#1A1C1E] leading-relaxed'
 export const NOTE = 'text-[11px] text-[#707478] leading-relaxed'
 

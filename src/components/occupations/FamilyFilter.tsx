@@ -11,7 +11,7 @@ function Chip({ href, label, n, active }: { href: string; label: string; n: numb
         ? 'bg-[#257b57] border-[#257b57] text-white'
         : 'bg-[#FAFBFC] border-[#F0F2F4] text-[#1A1C1E] hover:border-[#257b57] hover:text-[#257b57]'}`}>
       {label}
-      <span className={active ? 'text-white/70' : 'text-[#A0A4A8]'}>{n}</span>
+      <span className={active ? 'text-white/70' : 'text-[#707478]'}>{n}</span>
     </Link>
   )
 }
@@ -20,7 +20,7 @@ export default function FamilyFilter({ chips, total, famille, tri, ordre, q }: {
   chips: FamilyChip[]; total: number; famille?: string; tri?: string; ordre?: string; q?: string
 }) {
   return (
-    <nav aria-label="Filtrer par famille" className="bg-white rounded-[24px] px-6 py-4 shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex flex-wrap gap-2">
+    <nav aria-label="Filtrer par famille" className="bg-white rounded-2xl px-6 py-4 border border-[#E6E9EC] flex flex-wrap gap-2">
       <Chip href={occupationsUrl({ tri, ordre, q })} label="Tous" n={total} active={!famille} />
       {chips.map(c => (
         <Chip key={c.code} href={occupationsUrl({ tri, ordre, famille: c.code, q })}

@@ -13,15 +13,15 @@ import TopTasks from './TopTasks'
 // (graphique Demande × évolution), ② que font-ils (les 5 tâches), ③ comment un cabinet peut intervenir.
 // Les versions précédentes : tags Git tableau-de-bord-v0 et, pour celle de l'étape 11b, l'historique.
 
-const CARD = 'bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.02)]'
+const CARD = 'bg-white rounded-2xl border border-[#E6E9EC]'
 
 function Kpi({ value, label, context }: { value: React.ReactNode; label: string; context: React.ReactNode }) {
   return (
     <div className={`${CARD} p-6 h-[112px] flex flex-col justify-between`}>
-      <span className="text-3xl font-black text-[#1A1C1E] leading-none whitespace-nowrap">{value}</span>
+      <span className="text-3xl font-bold text-[#1A1C1E] leading-none whitespace-nowrap">{value}</span>
       <div>
         <h4 className="text-[13px] font-bold text-[#1A1C1E] leading-tight">{label}</h4>
-        <p className="text-[10px] text-[#707478] leading-tight mt-0.5">{context}</p>
+        <p className="text-[11px] text-[#707478] leading-tight mt-0.5">{context}</p>
       </div>
     </div>
   )

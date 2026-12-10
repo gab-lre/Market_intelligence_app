@@ -4,9 +4,9 @@ import { formatDecimal } from '@/components/occupations/display'
 // Les 3 tableaux de la page Méthode : les jeux de poids, les tests de robustesse et la règle
 // tâche → type (lue dans TASK_RULES : le tableau suit toujours la règle de l'app).
 
-const TH = 'py-3 px-4 text-[10px] font-black uppercase tracking-widest text-[#A0A4A8]'
+const TH = 'py-3 px-4 text-[11px] font-semibold text-[#707478]'
 const TD = 'py-3 px-4 text-[12px] text-[#707478]'
-const TABLE_WRAP = 'overflow-hidden rounded-2xl border border-[#F0F2F4] mt-4'
+const TABLE_WRAP = 'overflow-hidden border-t border-[#F0F2F4] mt-4'
 
 export function WeightsTable({ weights }: { weights: ScoreWeights[] }) {
   return (
@@ -26,7 +26,7 @@ export function WeightsTable({ weights }: { weights: ScoreWeights[] }) {
             <tr key={w.weight_set} className="border-b border-[#F4F6F8]">
               <td className={`${TD} font-bold text-[#1A1C1E]`}>
                 {w.label ?? w.weight_set}
-                {w.is_main && <span className="ml-2 text-[10px] font-black uppercase tracking-widest text-[#257b57]">principal</span>}
+                {w.is_main && <span className="ml-2 text-[11px] font-semibold text-[#257b57]">principal</span>}
               </td>
               {[w.demand, w.dynamic, w.tension, w.automation].map((v, i) => (
                 <td key={i} className={`${TD} text-right font-bold`}>{v === null ? '—' : `${v} %`}</td>
@@ -64,7 +64,7 @@ export function RobustnessTable({ robustness, weights }: { robustness: ScoreRobu
             <tr key={`${r.comparison}-${r.scope}`} className="border-b border-[#F4F6F8]">
               <td className={`${TD} font-bold text-[#1A1C1E]`}>{comparisonLabel(r.comparison, weights)}</td>
               <td className={TD}>{r.scope} ({r.n_occupations ?? '—'})</td>
-              <td className={`${TD} text-right font-black text-[#1A1C1E]`}>{formatDecimal(r.spearman)}</td>
+              <td className={`${TD} text-right font-bold text-[#1A1C1E]`}>{formatDecimal(r.spearman)}</td>
               <td className={`${TD} text-right font-bold`}>{r.top20_kept ?? '—'} sur 20</td>
             </tr>
           ))}
