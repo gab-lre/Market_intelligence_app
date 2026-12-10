@@ -12,13 +12,15 @@ import TopTasks from './TopTasks'
 // mené vers la page qui la détaille. 3 KPI (dont le constat), puis ① quels métiers sont encore demandés
 // (graphique Demande × évolution), ② que font-ils (les 5 tâches), ③ comment un cabinet peut intervenir.
 // Les versions précédentes : tags Git tableau-de-bord-v0 et, pour celle de l'étape 11b, l'historique.
-// À partir de 1024 px : page fixe, sans défilement. En dessous (téléphone, tablette) : une colonne qui défile.
+// À partir de 1024 px : page fixe, sans défilement. Sur un écran peu haut, les cartes se resserrent
+// (variantes short et shorter, globals.css) ; sous ~775 px de haut, la page défile au lieu de couper
+// une carte (min-h). En dessous de 1024 px (téléphone, tablette) : une colonne qui défile.
 
 const CARD = 'bg-white rounded-2xl border border-[#E6E9EC]'
 
 function Kpi({ value, label, context }: { value: React.ReactNode; label: string; context: React.ReactNode }) {
   return (
-    <div className={`${CARD} p-5 sm:p-6 lg:h-[112px] flex flex-col justify-between gap-3 lg:gap-0`}>
+    <div className={`${CARD} p-5 sm:p-6 lg:h-[112px] short:h-[104px] short:py-5 flex flex-col justify-between gap-3 lg:gap-0`}>
       <span className="text-3xl font-bold text-[#1A1C1E] leading-none whitespace-nowrap">{value}</span>
       <div>
         <h4 className="text-[13px] font-bold text-[#1A1C1E] leading-tight">{label}</h4>
@@ -33,14 +35,14 @@ function Panel({ title, subtitle, link, children }: {
   title: string; subtitle: string; link: { href: string; label: string }; children: React.ReactNode
 }) {
   return (
-    <div className={`${CARD} p-5 sm:p-6 flex flex-col min-h-0`}>
+    <div className={`${CARD} p-5 sm:p-6 short:py-5 flex flex-col min-h-0`}>
       <div className="flex flex-wrap lg:flex-nowrap items-baseline justify-between gap-x-3 gap-y-1 lg:gap-3 shrink-0">
         <h3 className={CARD_TITLE_CLASS}>{title}</h3>
         <Link href={link.href} className="text-[11px] font-bold text-[#257b57] hover:underline inline-flex items-center gap-1 shrink-0">
           {link.label} <ArrowRight className="w-3 h-3" />
         </Link>
       </div>
-      <p className={`${CARD_SUBTITLE_CLASS} mb-3 shrink-0`}>{subtitle}</p>
+      <p className={`${CARD_SUBTITLE_CLASS} mb-3 short:mb-2 shrink-0`}>{subtitle}</p>
       <div className="flex-1 min-h-0">{children}</div>
     </div>
   )
@@ -51,7 +53,7 @@ export default function MvpDashboard({ data }: { data: Overview }) {
   const updated = pub ? formatMonth(pub.last_month) : '—'
 
   return (
-    <div className="flex flex-1 lg:h-full shrink-0 lg:overflow-hidden">
+    <div className="flex flex-1 lg:h-full lg:min-h-[672px] narrow:min-h-[692px] shrink-0 lg:overflow-hidden">
       <div className="flex-1 flex flex-col lg:h-full min-w-0 gap-2">
         <PageHeader
           title="Métiers automatisables au Canada"
