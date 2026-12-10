@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Frontend de Market Intelligence. Le MVP Guichet-Emplois lit les résultats publiés dans Supabase (lecture seule) ; le reste de l'ancienne app (opportunités B2B, rapports, profil) utilise encore des données factices. Lis `NOTES.md` pour l'état du projet et ce qui reste à brancher.
+Frontend de Market Intelligence. Le MVP Guichet-Emplois lit les résultats publiés dans Supabase (lecture seule) ; le reste de l'ancienne app (opportunités B2B, rapports, profil) utilise encore des données factices. Pour savoir où on en est, lis d'abord `docs/reprise.md` (court) ; voir « Sobriété » plus bas.
 
 ## Stack
 
@@ -66,7 +66,7 @@ Avant toute tâche sur `pipeline/` ou sur les données, lis `docs/projet.md` (bu
 
 Gabriel ne code pas, mais il doit pouvoir expliquer chaque étape en entrevue. Il est débutant en Python, avec de bonnes bases en SQL et en statistiques (HEC). Quand il écrit « Réalise l'étape N » :
 
-1. Lis docs/projet.md (le but, les décisions, la liste des étapes) et NOTES.md.
+1. Lis `docs/reprise.md`, puis seulement les sections utiles de docs/projet.md et de NOTES.md (trouvées avec grep, jamais lues en entier : docs/projet.md fait ~100 Ko).
 2. Git : git switch main, git pull, supprime les branches locales déjà fusionnées, puis crée une branche au nom de l'étape. Si des changements ne sont pas commités, arrête-toi et demande.
 3. Présente le plan de l'étape en sous-étapes courtes, avec les décisions à prendre et ta recommandation pour chacune. Pour une étape 🔴, n'écris aucun code avant son accord.
 4. Avant chaque sous-étape, explique en 2 ou 3 phrases simples CE QUE tu fais et POURQUOI. Définis chaque terme technique la première fois, et explique chaque requête ou calcul important en 2 phrases.
@@ -76,3 +76,18 @@ Gabriel ne code pas, mais il doit pouvoir expliquer chaque étape en entrevue. I
 8. Avant le commit : tests ajoutés et pytest qui passe, npm run lint et npm run build qui passent, rien de data/ ni de secret dans git status, docs/projet.md, CLAUDE.md et NOTES.md à jour, l'étape cochée. Si la PR dépasse 400 lignes, donne le détail par fichier.
 9. Commit en français. Donne-lui la commande git push, le lien pour créer la PR et une description prête à coller.
 10. Termine par un récap court : ce qui a été fait (3 puces), les fichiers, la preuve que ça marche, 1 concept expliqué simplement, et les 3 phrases qu'il peut dire en entrevue.
+
+## Sobriété (la qualité passe d'abord)
+
+Gabriel veut le meilleur rendu possible, avec le moins de tokens possible. Chaque règle ci-dessous cède dès qu'elle dégraderait la qualité : dans le doute, la qualité gagne.
+
+- **Superpowers, quand il apporte une qualité nettement meilleure** : nouvelle fonctionnalité ou refonte sur plusieurs fichiers, décision de conception à prendre avec Gabriel, bug dont la cause est inconnue, relecture finale d'une branche avant sa PR. Sinon (retouche de texte ou de style, petite correction, doc, git), travailler directement, sans brainstorming, plan écrit ni sous-agent. Le TDD reste la règle pour toute fonction de `src/lib/data` et du pipeline. Au plus un relecteur en sous-agent par branche, jamais un par tâche.
+- **Reprise après un `/clear`** : `docs/reprise.md` dit où on en est (branches, étape en cours, prochaine action, décisions ouvertes, fichiers clés). Le lire en premier, puis seulement les fichiers qu'il cite et ceux que la tâche touche. Pas d'exploration large du dépôt. Les sections de docs/projet.md et de NOTES.md se trouvent avec grep.
+- **Tenir `docs/reprise.md` à jour** (40 lignes au plus) : à la fin de chaque étape ou sous-étape commitée, et quand Gabriel annonce qu'il va effacer la session. On y remplace l'état, on n'y empile pas d'historique : l'historique est dans NOTES.md et docs/projet.md.
+- **Pas de tokens inutiles** :
+  - réponses courtes, sans répéter ce qui a déjà été dit ;
+  - modifications par petites éditions, sans réécrire un fichier entier ni relire un fichier qu'on vient d'écrire ;
+  - lire un extrait (grep, plage de lignes) plutôt qu'un gros fichier entier ;
+  - sorties longues (build, tests) dans un fichier du scratchpad, dont on ne lit que la fin ou les erreurs ;
+  - pas de code ni de commentaire superflu, pas de fonctionnalité non demandée ;
+  - le récap de fin d'étape (point 10) reste court.
