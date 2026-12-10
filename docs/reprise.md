@@ -24,3 +24,4 @@ Aucune en cours. Avant la mise en ligne : relecture des PR par Gabriel.
 - Pages : `src/app/occupations/`, `src/app/taches/`, `src/app/rapport/`, `src/components/overview/MvpDashboard.tsx`.
 - Fiches IA : `src/lib/data/occupation-profiles.json`, `npm run fiches -- verifier`.
 - Vérifier : `npm test`, `npm run lint -- --max-warnings=0`, `npm run build`.
+- Détail des pages et des scripts : `docs/carte-du-code.md` (par extrait, au besoin).
