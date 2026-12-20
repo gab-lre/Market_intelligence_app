@@ -1,0 +1,39 @@
+# Garde la base Supabase éveillée : le plan gratuit met en pause un projet sans activité
+# pendant 7 jours. Une fois par semaine, GitHub fait UNE lecture légère (une ligne, une colonne)
+# avec la clé publishable (lecture seule grâce à la RLS). Aucune écriture, aucune boucle.
+# Les 2 valeurs viennent des GitHub Secrets du dépôt, jamais du code.
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: "0 12 * * 1"   # chaque lundi à 12 h UTC (7 h ou 8 h à Montréal)
+  workflow_dispatch:        # bouton « Run workflow » pour le lancer à la main
+
+# Le robot n'a besoin d'aucun droit sur le code.
+permissions: {}
+
+jobs:
+  ping:
+    name: Lecture légère de mi_occupations
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Une requête GET, échec si la réponse n'est pas 200
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::Secrets SUPABASE_URL ou SUPABASE_PUBLISHABLE_KEY absents (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          # Seule l'origine de l'URL est gardée (une URL copiée avec /rest/v1/ fonctionne aussi).
+          origin=$(echo "$SUPABASE_URL" | sed -E 's#^(https://[^/]+).*#\1#')
+          status=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            "$origin/rest/v1/mi_occupations?select=noc21_code&limit=1")
+          echo "Réponse de Supabase : $status"
+          if [ "$status" != "200" ]; then
+            echo "::error::Supabase a répondu $status au lieu de 200."
+            exit 1
+          fi

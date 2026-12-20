@@ -6,7 +6,7 @@ Frontend de Market Intelligence. Le MVP Guichet-Emplois lit les résultats publi
 
 Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, Recharts, lucide-react.
 Commandes : `npm run dev`, `npm run build`, `npm run lint`, `npm test` (tous les `src/**/*.test.mjs` : fonctions pures de `src/lib/data` et formats d'affichage, avec `node --test`, intégré à Node 24), `npm run fiches -- a-faire` / `verifier` (les fiches métier IA, voir « Fiches métier IA »). `build`, `lint` et `test` doivent passer sans erreur ni avertissement.
-CI : `.github/workflows/ci.yml` lance `npm run lint -- --max-warnings=0`, `npm test`, `npm run build` et `pytest` à chaque PR vers `main`. Elle n'a aucun secret : n'y ajoute jamais `SUPABASE_DB_URL`. Si tu changes la version de Node ou de Python, change-la aussi dans ce fichier.
+CI : `.github/workflows/ci.yml` lance `npm run lint -- --max-warnings=0`, `npm test`, `npm run build` et `pytest` à chaque PR vers `main`. Elle n'a aucun secret : n'y ajoute jamais `SUPABASE_DB_URL`. `.github/workflows/supabase-keepalive.yml` fait chaque lundi une lecture d'une ligne avec la clé publishable (GitHub Secrets `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY`) pour que le plan gratuit ne mette pas la base en pause. Si tu changes la version de Node ou de Python, change-la aussi dans ce fichier.
 
 ## Règle d'architecture
 
